@@ -1,4 +1,4 @@
-import { useState, memo } from 'react';
+import { useState, useCallback, memo } from 'react';
 import { REL_ICONS } from '../../constants/gameConstants';
 import { TagsEditor } from '../../shared/ui';
 import { useT, useLang } from '../../i18n/translations';
@@ -9,6 +9,7 @@ import ListToolbar from '../../shared/ListToolbar';
 import EntityCard, { FieldGrid, TagList } from '../../shared/EntityCard';
 import EntityEditModal, { ChoiceChips, RichTextArea } from '../../shared/EntityEditModal';
 import RichText from '../../shared/RichText';
+import { Mentions } from '../../shared/Links';
 import { matchesSearch } from '../../utils/search';
 import { plainText } from '../../utils/markdown';
 
@@ -27,7 +28,8 @@ function NPCsScreen({ npcs, setNPCs, openEntity }) {
   const [editing, setEditing] = useState(null);
 
   const { expanded, setExpanded, activeTag, setActiveTag, allTags, upd, toggle } = useEntityList(npcs, setNPCs);
-  useScrollToEntity(openEntity, npcs, setExpanded);
+  const showAll = useCallback(() => { setSearch(''); setFilterRel(null); setActiveTag(null); }, [setActiveTag]);
+  useScrollToEntity(openEntity, npcs, setExpanded, { tab: "npcs", onReveal: showAll });
 
   const saveNPC   = n => setNPCs(l => n.id ? l.map(x => x.id === n.id ? n : x) : [...l, { ...n, id: Date.now(), pinned: false }]);
   const deleteNPC = id => setNPCs(l => l.filter(x => x.id !== id));
@@ -59,6 +61,7 @@ function NPCsScreen({ npcs, setNPCs, openEntity }) {
         {visible.map(npc => {
           const open = !!expanded[npc.id];
           const rel  = npc.relation || "unknown";
+          const self = { tab: "npcs", name: npc.name };
           return (
             <EntityCard key={npc.id} id={npc.id}
               icon={REL_ICONS[rel]} iconTone={rel} title={npc.name}
@@ -71,11 +74,12 @@ function NPCsScreen({ npcs, setNPCs, openEntity }) {
                 {npc.role && !open && <span className="meta-sub">{npc.role}</span>}
               </>}
               preview={!open && npc.notes ? plainText(npc.notes) : (npc.affiliation || null)}>
-              <FieldGrid fields={[
+              <FieldGrid self={self} fields={[
                 [N.role, npc.role], [N.affiliation, npc.affiliation],
                 [N.metAt, npc.metAt], [N.connections, npc.connections],
               ]}/>
-              <RichText text={npc.notes}/>
+              <RichText text={npc.notes} self={self}/>
+              <Mentions self={self}/>
               <TagList tags={npc.tags}/>
             </EntityCard>
           );

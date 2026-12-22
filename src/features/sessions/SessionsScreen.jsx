@@ -1,7 +1,7 @@
-import { useState, useMemo, memo } from 'react';
+import { useState, useCallback, memo } from 'react';
 import { LEGEND_ITEMS } from '../../constants/gameConstants';
-import { EntityLinkedText } from '../../shared/ui';
-import { buildLinkMatcher, linkableEntities } from '../../utils/entityLinks';
+import { LinkedText } from '../../shared/Links';
+import { useScrollToEntity } from '../../hooks/useScrollToEntity';
 import { useT, useLang } from '../../i18n/translations';
 import ListToolbar from '../../shared/ListToolbar';
 import EntityCard from '../../shared/EntityCard';
@@ -15,7 +15,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 /* Kronika (P35) — te same karty i pasek narzędzi co w pozostałych listach.
    Edycja zostaje W KARCIE i zapisuje się na bieżąco (nie w oknie z „Zapisz"),
    bo notatki powstają w trakcie gry i nie mogą zginąć przy zamknięciu okna. */
-function SessionsScreen({ sessions, setSessions, npcs, locations, quests, inventory, skills, onNavigate }) {
+function SessionsScreen({ sessions, setSessions, npcs, locations, factions, quests, inventory, skills, openEntity }) {
   const T = useT();
   const lang = useLang();
   const S = T.SESSIONS;
@@ -24,8 +24,8 @@ function SessionsScreen({ sessions, setSessions, npcs, locations, quests, invent
   const [editingId, setEditingId] = useState(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [search, setSearch] = useState('');
-  const matcher = useMemo(() => buildLinkMatcher(linkableEntities(npcs, locations, quests, inventory, skills)),
-    [npcs, locations, quests, inventory, skills]);
+  const showAll = useCallback(() => setSearch(''), []);
+  useScrollToEntity(openEntity, sessions, setOpenIds, { tab: "sessions", onReveal: showAll });
 
   const startEdit = id => { setConfirmDel(false); setEditingId(id); };
   const stopEdit  = () => { setConfirmDel(false); setEditingId(null); };
@@ -40,7 +40,7 @@ function SessionsScreen({ sessions, setSessions, npcs, locations, quests, invent
   const del = id => { setSessions(s => s.filter(x => x.id !== id)); stopEdit(); };
   const toggle = id => { setOpenIds(o => ({ ...o, [id]: !o[id] })); if (editingId === id) stopEdit(); };
 
-  const counts = { npc: npcs.length, location: locations.length, quest: quests.length, inventory: inventory.length, skill: skills.length };
+  const counts = { npc: npcs.length, location: locations.length, faction: factions.length, quest: quests.length, inventory: inventory.length, skill: skills.length };
   const legend = LEGEND_ITEMS.filter(li => counts[li.type]);
   /* Edytowany wpis nie znika z listy, gdy zmiana tytułu przestaje pasować do wyszukiwania */
   const visible = sessions.filter(s => s.id === editingId
@@ -108,7 +108,7 @@ function SessionsScreen({ sessions, setSessions, npcs, locations, quests, invent
                 </>
               ) : (
                 <div className="sess-rendered" data-placeholder={S.emptyNote} onClick={() => startEdit(sess.id)}>
-                  {sess.notes ? <EntityLinkedText text={sess.notes} matcher={matcher} onNavigate={onNavigate}/> : null}
+                  {sess.notes ? <LinkedText text={sess.notes}/> : null}
                 </div>
               )}
             </EntityCard>

@@ -108,6 +108,7 @@ export const TRANSLATIONS = {
     },
 
     LIST: {
+      mentions:"Pojawia się w Kronice",
       search:"Szukaj", clearSearch:"Wyczyść wyszukiwanie", filters:"Filtry", all:"Wszystkie",
       add:"Dodaj", removeFilter:"Usuń filtr", clearAll:"Wyczyść filtry",
       type:"Typ", tags:"Tagi", category:"Kategoria", relation:"Relacja", level:"Poziom", school:"Szkoła",
@@ -314,7 +315,7 @@ export const TRANSLATIONS = {
       notesPh:"Zapisuj szczegóły z gry. Imiona postaci, nazwy miast lub zadań automatycznie zamienią się w interaktywne hiperłącza encyklopedyczne…",
       title:"Tytuł", date:"Data sesji", done:"Gotowe",
       emptyNote:"Brak sporządzonych notatek. Dotknij, aby zacząć pisać kronikę sesji…",
-      legend:{ npc:"Postacie", location:"Miejsca", quest:"Zadania", inventory:"Przedmioty", skill:"Zdolności" },
+      legend:{ npc:"Postacie", location:"Miejsca", faction:"Frakcje", quest:"Zadania", inventory:"Przedmioty", skill:"Zdolności" },
     },
 
     QUESTS: {
@@ -468,6 +469,7 @@ export const TRANSLATIONS = {
           ["chevrons-updown","Karta wpisu","Zwinięta: nazwa, relacja lub stosunek i krótki podgląd. Rozwinięta: wszystkie pola i notatki."],
           ["edit","Edycja","Przycisk w rozwiniętej karcie — relację postaci, typ lokacji, typ i stosunek frakcji zmieniasz w oknie."],
           ["pin","Przypinanie","Dotknij pinezki. Przypięte wpisy są zawsze na początku listy."],
+          ["~ LINK","Linki i sesje","Imiona i nazwy w opisach prowadzą do innych wpisów. „Pojawia się w Kronice” na dole karty pokazuje sesje, w których pada ta nazwa — dotknij, aby otworzyć sesję."],
           ["# TAG","Filtr po tagu","W panelu Filtry wybierz tag; aktywny filtr widać jako chip pod paskiem."],
         ],
       },
@@ -477,7 +479,7 @@ export const TRANSLATIONS = {
         items:[
           ["plus","Nowa kronika sesji","Wpis pojawia się na górze listy z automatycznym numerem i datą, gotowy do edycji."],
           ["edit","Edycja wpisu","Rozwiń wpis i dotknij „Edytuj” albo samej notatki. Tytuł, data i tekst zapisują się na bieżąco; „Usuń” wymaga drugiego potwierdzenia."],
-          ["~ LINK","Automatyczne linki","Każde imię NPC, lokacji, zadania lub przedmiotu wpisane w tekście staje się kolorowym linkiem, także odmienione („Alistaira”) i skrócone do imienia lub przydomka. Kliknij link, aby przejść do karty."],
+          ["~ LINK","Automatyczne linki","Każde imię NPC, nazwa lokacji, frakcji, zadania lub przedmiotu wpisane w tekście staje się kolorowym linkiem, także odmienione („Alistaira”) i skrócone do imienia lub przydomka. Kliknij link, aby przejść do karty."],
           ["LEGENDA","Kolory linków","Widoczna nad listą sesji gdy masz wpisy w innych zakładkach. Pokazuje kolor dla każdego typu encji."],
         ],
       },
@@ -595,6 +597,7 @@ export const TRANSLATIONS = {
     },
 
     LIST: {
+      mentions:"Mentioned in the Chronicle",
       search:"Search", clearSearch:"Clear search", filters:"Filters", all:"All",
       add:"Add", removeFilter:"Remove filter", clearAll:"Clear filters",
       type:"Type", tags:"Tags", category:"Category", relation:"Relation", level:"Level", school:"School",
@@ -801,7 +804,7 @@ export const TRANSLATIONS = {
       notesPh:"Record game details. Character names, city or quest names will automatically become interactive encyclopedia links…",
       title:"Title", date:"Session date", done:"Done",
       emptyNote:"No notes yet. Tap to start writing the session chronicle…",
-      legend:{ npc:"Characters", location:"Locations", quest:"Quests", inventory:"Items", skill:"Abilities" },
+      legend:{ npc:"Characters", location:"Locations", faction:"Factions", quest:"Quests", inventory:"Items", skill:"Abilities" },
     },
 
     QUESTS: {
@@ -955,6 +958,7 @@ export const TRANSLATIONS = {
           ["chevrons-updown","Entry card","Collapsed: name, relation or standing and a short preview. Expanded: all fields and notes."],
           ["edit","Edit","Button inside an expanded card — change an NPC's relation, location type, faction type and standing in the window."],
           ["pin","Pin to top","Tap the pin. Pinned entries always stay at the top of the list."],
+          ["~ LINK","Links & sessions","Names in descriptions lead to other entries. “Mentioned in the Chronicle” at the bottom of a card lists the sessions where the name appears — tap one to open it."],
           ["# TAG","Filter by tag","Pick a tag in the Filters panel; the active filter shows as a chip under the bar."],
         ],
       },
@@ -964,7 +968,7 @@ export const TRANSLATIONS = {
         items:[
           ["plus","New session log","Entry appears at the top with an auto-number and today's date, ready to edit."],
           ["edit","Edit an entry","Expand the entry and tap “Edit” or the note itself. Title, date and text save as you type; “Delete” needs a second confirmation."],
-          ["~ LINK","Automatic links","Any NPC, location, quest, or item name in the text becomes a colored link, including a first name or nickname on its own. Click to navigate to that entry."],
+          ["~ LINK","Automatic links","Any NPC, location, faction, quest, or item name in the text becomes a colored link, including a first name or nickname on its own. Click to navigate to that entry."],
           ["LEGEND","Link color guide","Shown above the sessions list when you have entries in other tabs. Each color represents a type."],
         ],
       },

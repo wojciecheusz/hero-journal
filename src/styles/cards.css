@@ -128,6 +128,21 @@
 }
 .rich hr { border: none; border-top: 1px solid var(--hj-border); margin: 0.9em 0; }
 
+/* Po przejściu z linku górę karty zasłaniałby przyklejony pasek (telefon) */
+.ecard { scroll-margin-top: calc(var(--hj-safe-top, 0px) + 84px); }
+
+/* Sesje, w których pada nazwa wpisu (P38) */
+.mentions { display: flex; flex-direction: column; gap: 0.4rem; }
+.mentions-list { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.mention {
+  display: inline-flex; align-items: center; gap: 0.45rem; max-width: 100%; min-height: var(--hj-tap); padding: 0.3rem 0.8rem;
+  background: var(--hj-bg-input); border: 1px solid var(--hj-border-input); border-radius: 999px;
+  color: var(--hj-text); font-family: 'Crimson Text', Georgia, serif; font-size: max(15px, 0.86rem); text-align: left; cursor: pointer;
+}
+.mention span { min-width: 0; overflow-wrap: anywhere; }
+.mention small { flex-shrink: 0; font-size: max(13px, 0.72rem); font-style: italic; color: var(--hj-text-muted); }
+.mention svg { flex-shrink: 0; color: var(--hj-text-muted); }
+
 /* ── Formularz edycji ── */
 .form-span-2 { grid-column: span 2; }
 @media (max-width: 639px) { .form-span-2 { grid-column: auto; } }

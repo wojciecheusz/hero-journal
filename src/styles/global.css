@@ -1091,6 +1091,8 @@ textarea { overflow-y: auto; overscroll-behavior: contain; }
 .entity-link-npc:hover     { background:rgba(201,148,62,0.22); }
 .entity-link-location      { color:#4a8aaa; background:rgba(74,138,170,0.12); border-bottom:1px solid rgba(74,138,170,0.4); }
 .entity-link-location:hover{ background:rgba(74,138,170,0.22); }
+.entity-link-faction       { color:#c07a4c; background:rgba(176,104,60,0.12); border-bottom:1px solid rgba(176,104,60,0.4); }
+.entity-link-faction:hover { background:rgba(176,104,60,0.22); }
 .entity-link-quest         { color:#aa4444; background:rgba(170,68,68,0.12); border-bottom:1px solid rgba(170,68,68,0.4); }
 .entity-link-quest:hover   { background:rgba(170,68,68,0.22); }
 .entity-link-inventory     { color:#3a8a5a; background:rgba(58,138,90,0.12); border-bottom:1px solid rgba(58,138,90,0.4); }

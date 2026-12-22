@@ -1,4 +1,5 @@
 import Icon from './icons';
+import { LinkedText } from './Links';
 import { useT, useLang } from '../i18n/translations';
 import { displayTag } from '../utils/tags';
 
@@ -63,7 +64,7 @@ export default function EntityCard({
 }
 
 /* Siatka „etykieta: wartość" w rozwiniętej karcie — tylko niepuste pola. */
-export function FieldGrid({ fields }) {
+export function FieldGrid({ fields, self }) {
   const shown = fields.filter(([, v]) => v != null && String(v).trim() !== "");
   if (!shown.length) return null;
   return (
@@ -71,7 +72,7 @@ export function FieldGrid({ fields }) {
       {shown.map(([label, value]) => (
         <div key={label} className="field-cell">
           <dt>{label}</dt>
-          <dd>{value}</dd>
+          <dd>{self ? <LinkedText text={String(value)} self={self}/> : value}</dd>
         </div>
       ))}
     </dl>

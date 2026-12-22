@@ -3,7 +3,6 @@ import { useT, useLang } from '../i18n/translations';
 import { canonTag, displayTag, hasTag } from '../utils/tags';
 import Icon from './icons';
 import { clamp } from '../utils/math';
-import { splitByLinks } from '../utils/entityLinks';
 
 export function TagsEditor({ tags, onChange, suggestions }) {
   const T = useT();
@@ -82,24 +81,6 @@ export function StatBox({ label, value, onChange }) {
       <span className="stat-mod">{(() => { const m = Math.floor((value - 10) / 2); return m >= 0 ? `+${m}` : String(m); })()}</span>
     </div>
   );
-}
-
-export function EntityLink({ match, part, onNavigate }) {
-  return (
-    <span
-      className={`entity-link entity-link-${match.type}`}
-      /* Bez stopPropagation stuknięcie w link włączało też edycję notatki pod spodem */
-      onClick={e => { e.stopPropagation(); onNavigate(match.tab, match.name); }}
-      title={match.name}>
-      {part}
-    </span>
-  );
-}
-
-export function EntityLinkedText({ text, matcher, onNavigate }) {
-  return splitByLinks(text, matcher).map((part, i) => typeof part === "string"
-    ? part
-    : <EntityLink key={i} match={part.entity} part={part.text} onNavigate={onNavigate}/>);
 }
 
 export function ResetModal({ onConfirm, onCancel }) {
