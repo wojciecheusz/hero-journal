@@ -5,16 +5,14 @@ import { clamp, numMod } from '../utils/math';
 import { restoreFlattened } from '../utils/markdown';
 import { canonTag, displayTag, hasTag } from '../utils/tags';
 import { useViewport } from './useViewport';
-import { fieldsOf, fieldValue, NAME_KEY } from './schema';
-import { ENGRAVINGS, ART_KINDS, ART_KIND_FOR, artFor, engraving } from './art';
+import { fieldsOf, fieldValue, NAME_KEY, same, withPending, packDraft, openDraft } from './schema';
+import { ENGRAVINGS, ART_KINDS, ART_KIND_FOR, artFor, engraving, keepArt } from './art';
 import Engraving from './Engraving';
 
 /* ── Szkic w pamięci urządzenia (klucz spoza „hj_", więc bez chmury) ── */
 const draftKey = (pid, kind, id) => `hjdraft:${pid}:${kind}:${id}`;
 const readDraft = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const writeDraft = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch { /* brak miejsca lub tryb prywatny */ } };
-
-const same = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
 
 export function Seg({ value, options, onChange, label }) {
   return (
@@ -101,16 +99,15 @@ function LongField({ f, value, onChange, X, big, onBig, autoFocus }) {
   );
 }
 
-function TagsField({ value, onChange, X, lang, suggestions }) {
-  const [t, setT] = useState('');
+function TagsField({ value, onChange, X, lang, suggestions, text: t, onText: setT }) {
   const tags = value || [];
-  const add = x => { const c = canonTag(x.trim().toLowerCase()); if (c && !hasTag(tags, c)) onChange([...tags, c]); setT(''); };
+  const add = (x, keep) => { const c = canonTag(x.trim().toLowerCase()); if (c && !hasTag(tags, c)) onChange([...tags, c]); if (!keep) setT(''); };
   const rest = suggestions.filter(s => !hasTag(tags, s)).slice(0, 14);
   return (
     <div className="lk-tags">
       <div>{tags.map(x => <button key={x} className="lk-chip on" onClick={() => onChange(tags.filter(y => y !== x))}>{displayTag(x, lang)} <Icon name="close"/></button>)}</div>
       <form onSubmit={e => { e.preventDefault(); add(t); }}><input value={t} placeholder={X.edit_.newTag} aria-label={X.edit_.newTag} onChange={e => setT(e.target.value)}/><button type="submit" className="lk-btn" disabled={!t.trim()}>{X.edit_.addTag}</button></form>
-      {rest.length > 0 && <div>{rest.map(x => <button key={x} className="lk-chip" onClick={() => add(x)}>+ {displayTag(x, lang)}</button>)}</div>}
+      {rest.length > 0 && <div>{rest.map(x => <button key={x} className="lk-chip" onClick={() => add(x, true)}>+ {displayTag(x, lang)}</button>)}</div>}
     </div>
   );
 }
@@ -127,8 +124,7 @@ function UsesField({ f, value, onChange, X }) {
   );
 }
 
-function GoalsField({ value, onChange, X }) {
-  const [t, setT] = useState('');
+function GoalsField({ value, onChange, X, text: t, onText: setT }) {
   const goals = value || [];
   const put = (i, patch) => onChange(goals.map((g, j) => (j === i ? { ...g, ...patch } : g)));
   const add = () => { if (t.trim()) onChange([...goals, { id: Date.now(), text: t.trim(), done: false }]); setT(''); };
@@ -141,7 +137,7 @@ function GoalsField({ value, onChange, X }) {
           <button className="lk-x" aria-label={X.edit_.remove} onClick={() => onChange(goals.filter((_, j) => j !== i))}><Icon name="close"/></button>
         </div>
       ))}
-      <form onSubmit={e => { e.preventDefault(); add(); }}><input value={t} placeholder={X.goalPh} aria-label={X.addGoal} onChange={e => setT(e.target.value)} onBlur={add}/><button className="lk-btn" type="submit">{X.addGoal}</button></form>
+      <form onSubmit={e => { e.preventDefault(); add(); }}><input value={t} placeholder={X.goalPh} aria-label={X.addGoal} onChange={e => setT(e.target.value)}/><button className="lk-btn" type="submit">{X.addGoal}</button></form>
     </div>
   );
 }
@@ -173,9 +169,10 @@ export function ArtPicker({ kind, entry, value, onChange, X, lang }) {
 }
 
 function Field({ f, v, put, ctx, big, onBig, autoFocus }) {
-  const { X, lang, data, kind, allTags } = ctx;
+  const { X, lang, data, kind, allTags, pend, setPend, artEntry } = ctx;
   const val = v[f.key];
   const set = x => put(f.key, x);
+  const text = pend[f.key] || '', onText = t => setPend(p => ({ ...p, [f.key]: t, goalId: p.goalId || Date.now() }));
   const listId = f.suggest ? `lk-s-${f.suggest}` : undefined;
   if (f.type === 'long') return <LongField key={f.key} f={f} value={val} onChange={set} X={X} big={big} onBig={onBig} autoFocus={autoFocus}/>;
   return (
@@ -188,10 +185,10 @@ function Field({ f, v, put, ctx, big, onBig, autoFocus }) {
         : <span className="lk-select"><select value={val ?? ''} aria-label={f.label} onChange={e => set(e.target.value)}>{f.options.map(([o, l]) => <option key={o} value={o}>{l}</option>)}</select><Icon name="chevron-down"/></span>)}
       {f.type === 'number' && <NumberField f={f} value={val} onChange={set}/>}
       {f.type === 'toggle' && <Switch on={val} onChange={set} label={f.label}/>}
-      {f.type === 'tags' && <TagsField value={val} onChange={set} X={X} lang={lang} suggestions={allTags}/>}
+      {f.type === 'tags' && <TagsField value={val} onChange={set} X={X} lang={lang} suggestions={allTags} text={text} onText={onText}/>}
       {f.type === 'uses' && <UsesField f={f} value={val} onChange={set} X={X}/>}
-      {f.type === 'goals' && <GoalsField value={val} onChange={set} X={X}/>}
-      {f.type === 'image' && <ArtPicker kind={kind === 'sheet' ? 'char' : kind} entry={v} value={val} onChange={set} X={X} lang={lang}/>}
+      {f.type === 'goals' && <GoalsField value={val} onChange={set} X={X} text={text} onText={onText}/>}
+      {f.type === 'image' && <ArtPicker kind={kind === 'sheet' ? 'char' : kind} entry={artEntry} value={val} onChange={set} X={X} lang={lang}/>}
     </div>
   );
 }
@@ -205,8 +202,11 @@ export default function EditWindow({ edit, pid, T, X, lang, data, onSave, onDele
     return v;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [restored] = useState(() => readDraft(key));
-  const [v, setV] = useState(() => ({ ...base, ...(restored || {}) }));
+  const [{ apply: restored, conflict: old }] = useState(() => openDraft(readDraft(key), base, isNew));
+  const [conflict, setConflict] = useState(old);
+  const [raw, setV] = useState(() => ({ ...base, ...(restored || {}) }));
+  const [pend, setPend] = useState({});
+  const v = useMemo(() => withPending(raw, pend), [raw, pend]);
   const [sure, setSure] = useState(false);
   const box = useViewport();
   const bodyRef = useRef(null);
@@ -221,13 +221,18 @@ export default function EditWindow({ edit, pid, T, X, lang, data, onSave, onDele
   const [bigNew, setBigNew] = useState(null);
   const active = fields.find(f => f.key === cur) || fields[0];
 
+  /* Nierozstrzygnięta część starego szkicu zostaje w nim, dopóki gracz nie wybierze */
+  const draft = useMemo(() => {
+    const d = packDraft(base, changed);
+    return conflict ? { ...d, d: { ...conflict, ...d.d }, b: { ...Object.fromEntries(Object.keys(conflict).map(k => [k, '\u0000'])), ...d.b } } : dirty ? d : null;
+  }, [base, changed, conflict, dirty]);
   useEffect(() => {
-    const t = setTimeout(() => writeDraft(key, dirty ? changed : null), 250);
+    const t = setTimeout(() => writeDraft(key, draft), 250);
     return () => clearTimeout(t);
-  }, [key, dirty, changed]);
+  }, [key, draft]);
   /* Wyjście z aplikacji nie może zgubić ostatnich liter */
   const latest = useRef(null);
-  useEffect(() => { latest.current = dirty ? changed : null; });
+  useEffect(() => { latest.current = draft; });
   const closed = useRef(false);
   useEffect(() => {
     const flush = () => { if (!closed.current) writeDraft(key, latest.current); };
@@ -242,7 +247,7 @@ export default function EditWindow({ edit, pid, T, X, lang, data, onSave, onDele
   const cancel = () => {
     finish();
     onClose();
-    if (dirty) toast(X.discarded, () => { writeDraft(key, changed); edit.reopen(); });
+    if (draft) toast(X.discarded, () => { writeDraft(key, draft); edit.reopen(); });
   };
 
   /* Pole w długim formularzu zawsze nad klawiaturą */
@@ -257,7 +262,9 @@ export default function EditWindow({ edit, pid, T, X, lang, data, onSave, onDele
     const std = kind === 'locations' ? T.UI.SUGGESTED_LOCATION_TAGS : T.UI.SUGGESTED_ACTION_TAGS;
     return [...own, ...std.filter(t => !hasTag(own, t))];
   }, [data, kind, T]);
-  const ctx = { X, lang, data, kind, allTags };
+  const artKind = kind === 'sheet' ? 'char' : kind;
+  const artEntry = isNew ? v : { ...v, image: keepArt(artKind, base, { ...v, image: undefined }).image };
+  const ctx = { X, lang, data, kind, allTags, pend, setPend, artEntry };
   const title = kind === 'sheet' ? X.edit_.title(entry.name || X.sheet) : isNew ? X.newTitle[kind] : X.edit_.title(String(v[nameKey] || base[nameKey] || '').trim() || X.session(entry.number ?? ''));
   const status = !valid ? X.edit_.nameNeeded : !dirty ? X.edit_.noChanges : restored && same(restored, changed) ? X.edit_.draftBack : X.edit_.draftSaved;
   const keyboard = box.height < window.innerHeight - 120;
@@ -270,23 +277,26 @@ export default function EditWindow({ edit, pid, T, X, lang, data, onSave, onDele
           <div><b>{title}</b><small>{status}</small></div>
           <button className="lk-btn main" onClick={save} disabled={!valid || (!dirty && !isNew)}>{X.edit_.save}</button>
         </header>
+        {conflict && <div className="lk-clash" role="alert"><p><b>{X.edit_.clash}</b> {X.edit_.clashText(fields.filter(f => f.key in conflict).map(f => f.label).join(', '))}</p>
+          <button className="lk-btn" onClick={() => setConflict(null)}>{X.edit_.keepNow}</button>
+          <button className="lk-btn" onClick={() => { setV(o => ({ ...o, ...conflict })); setConflict(null); }}>{X.edit_.takeDraft}</button></div>}
         <div className={`lk-body ${isNew ? 'new' : 'one'}`} ref={bodyRef} onFocus={onFocus}>
           {isNew ? (bigNew ? (
             <div className="lk-main full">
               <button className="lk-link" onClick={() => setBigNew(null)}><Icon name="arrow-left"/> {X.edit_.smaller}</button>
-              <Field f={fields.find(f => f.key === bigNew)} v={v} put={put} ctx={ctx} big autoFocus/>
+              <Field f={fields.find(f => f.key === bigNew)} v={raw} put={put} ctx={ctx} big autoFocus/>
             </div>
           ) : <>
-            <div className="lk-form">{fields.filter(f => f.type !== 'image').map(f => <Field key={f.key} f={f} v={v} put={put} ctx={ctx} onBig={() => setBigNew(f.key)}/>)}</div>
+            <div className="lk-form">{fields.filter(f => f.type !== 'image').map(f => <Field key={f.key} f={f} v={raw} put={put} ctx={ctx} onBig={() => setBigNew(f.key)}/>)}</div>
             <div className="lk-side"><h3>{X.edit_.engraving}<small>{X.edit_.inLibrary(ENGRAVINGS.length)}</small></h3>
-              <ArtPicker kind={kind} entry={v} value={v.image} onChange={x => put('image', x)} X={X} lang={lang}/></div>
+              <ArtPicker kind={kind} entry={artEntry} value={v.image} onChange={x => put('image', x)} X={X} lang={lang}/></div>
           </>) : <>
             <nav className="lk-fields">
               {fields.map(f => <button key={f.key} className={f.key === active.key ? 'on' : ''} onClick={() => setCur(f.key)}><span>{f.label}</span>
-                <small>{f.type === 'image' ? (v.image === 'none' ? X.edit_.noEngraving : (engraving(v.image) || artFor(kind === 'sheet' ? 'char' : kind, v))?.[lang] || X.edit_.noEngraving) : fieldValue(f, v, X)}</small></button>)}
+                <small>{f.type === 'image' ? (v.image === 'none' ? X.edit_.noEngraving : (engraving(v.image) || artFor(artKind, artEntry))?.[lang] || X.edit_.noEngraving) : fieldValue(f, v, X)}</small></button>)}
               {onDelete && kind !== 'sheet' && <button className={`del${sure ? ' sure' : ''}`} onClick={() => { if (!sure) return setSure(true); finish(); onDelete(); onClose(); }}><span>{sure ? X.edit_.removeSure : X.edit_.remove}</span><Icon name="trash"/></button>}
             </nav>
-            <div className="lk-main"><Field key={active.key} f={active} v={v} put={put} ctx={ctx} big/></div>
+            <div className="lk-main"><Field key={active.key} f={active} v={raw} put={put} ctx={ctx} big/></div>
           </>}
         </div>
       </div>

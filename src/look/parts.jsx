@@ -36,7 +36,11 @@ export const Search = ({ v }) => (
   <label className="search"><SearchIcon/><input type="search" enterKeyHint="search" value={v.query} placeholder={v.X.search} aria-label={v.X.search} onChange={e => v.setQuery(e.target.value)}/>
     {v.query && <button onClick={() => v.setQuery('')} aria-label={v.X.clear}><Ic n="close" s={17}/></button>}</label>
 );
-export const FilterBtn = ({ v }) => <button className={`filt${v.filterCount ? ' on' : ''}`} onClick={v.openFilter}>{v.X.filters}{v.filterCount > 0 && ` (${v.filterCount})`}</button>;
+export const FilterBtn = ({ v }) => <button className={`filt${v.filterCount ? ' on' : ''}`} disabled={!v.total} onClick={v.openFilter}>{v.X.filters}{v.filterCount > 0 && ` (${v.filterCount})`}</button>;
+
+/* Pusta karta: przy pustej liście zaprasza do pierwszego wpisu */
+export const NoCard = ({ v, btn }) => (v.total ? <p className="none pad">{v.list && !v.list.shown ? v.X.nothing : v.X.noSel}</p>
+  : <div className="nocard"><p>{v.X.empty[v.kind]}</p><small>{v.X.first}</small><button className={btn} onClick={v.add}>+ {v.X.addKind[v.kind]}</button></div>);
 
 /* Teksty karty: pola krótkie i opisy z linkami */
 export function Texts({ d, X }) {

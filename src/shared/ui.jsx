@@ -83,14 +83,15 @@ export function StatBox({ label, value, onChange }) {
   );
 }
 
-export function ResetModal({ onConfirm, onCancel }) {
+export function ResetModal({ onConfirm, onCancel, onExport }) {
   const T = useT();
   return (
     <div className="modal-overlay" onClick={onCancel}>
       <div className="modal-box" onClick={e => e.stopPropagation()}>
         <div className="modal-title" style={{ display:"flex", alignItems:"center", gap:"0.4rem" }}><Icon name="warning" size="0.95em"/> {T.UI.resetTitle}</div>
         <p className="modal-text">{T.UI.resetText}</p>
-        <div className="row" style={{ justifyContent: "flex-end", gap: "0.6rem" }}>
+        <div className="row" style={{ justifyContent: "flex-end", gap: "0.6rem", flexWrap: "wrap" }}>
+          {onExport && <button className="btn-ghost" style={{ flex: "1 0 100%" }} onClick={onExport}>{T.UI.resetExport}</button>}
           <button className="btn-ghost" onClick={onCancel}>{T.UI.resetCancel}</button>
           <button className="btn-danger" onClick={onConfirm}>{T.UI.resetConfirm}</button>
         </div>

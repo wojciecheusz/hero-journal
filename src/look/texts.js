@@ -30,9 +30,10 @@ const pl = {
   skillName: { arcana: 'Wiedza tajemna', intimidation: 'Zastraszanie', sleightzhand: 'Zwinne dłonie', survival: 'Przetrwanie', animalhandling: 'Opieka nad zw.' },
   path: 'Ścieżka', list: 'Lista', sessionsN: n => `${n} ${n === 1 ? 'sesja' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'sesje' : 'sesji'}`, sessRange: (a, b, n) => `Sesje ${a}–${b} z ${n}`, session: n => `Sesja ${n}`, noNotes: 'Bez notatek', prev: 'Wcześniejsze', next: 'Późniejsze',
   questTabs: { all: 'Wszystkie', active: 'Aktywne', done: 'Zakończone' }, progress: 'Postęp', goals: 'Cele', addGoal: 'Dodaj cel', done: 'spełniony', todo: 'w toku', goalsN: (a, b) => `Cele: ${a} z ${b}`, goalPh: 'Treść celu…',
-  noSel: 'Wybierz wpis z listy.',
+  noSel: 'Wybierz wpis z listy.', noChron: 'Jeszcze nie pojawia się w Kronice.', first: 'Dodaj pierwszy wpis, a jego karta pojawi się w tym miejscu.',
   edit_: {
     cancel: 'Anuluj', save: 'Zapisz', title: n => `Edycja: ${n}`, draftSaved: 'Szkic zapisany', draftBack: 'Wczytano zapisany szkic', noChanges: 'Bez zmian', nameNeeded: 'Podaj nazwę, żeby zapisać',
+    clash: 'Wpis zmienił się od czasu tego szkicu.', clashText: f => `Widzisz obecną wersję (${f}).`, keepNow: 'Zostaw obecną', takeDraft: 'Weź szkic',
     remove: 'Usuń wpis', removeSure: 'Na pewno usunąć?', chars: n => `${n} zn.`, bigger: 'Powiększ', smaller: 'Wróć do formularza', bold: 'Pogrubienie', italic: 'Kursywa', list: 'Lista', undo: 'Cofnij', empty: 'puste', on: 'tak', off: 'nie',
     engraving: 'Rycina', noEngraving: 'Bez ryciny', auto: 'Rycina tego wpisu', chosen: 'wybrana', inLibrary: n => `${n} w bibliotece`, recharge: 'Odnawianie', max: 'Najwięcej', left: 'Zostało', newTag: 'Nowy tag…', addTag: 'Dodaj', date: 'Data',
   },
@@ -78,7 +79,7 @@ const pl = {
       ['Stan', 'Aktywne, ukończone albo nieudane. Zadanie samo przejdzie do właściwej części listy.'],
     ],
     common: [
-      ['Edycja', 'Ołówek otwiera okno edycji. Pole zawsze jest widoczne nad klawiaturą, a szkic zapisuje się sam. Zmiana wchodzi po „Zapisz”.'],
+      ['Edycja', 'Ołówek otwiera okno edycji. Pole zawsze jest widoczne nad klawiaturą, a szkic zapisuje się sam. Zmiana wchodzi po „Zapisz”. Jeśli wpis zmienił się od czasu szkicu, aplikacja zapyta, którą wersję zostawić.'],
       ['Ryciny', 'Przy dodawaniu wpisu wybierz rycinę z biblioteki albo zostaw puste. Dotknięcie ryciny na karcie pozwala ją zmienić. Unikalną rycinę zamówisz u Claude po sesji: pobierz kopię w Ustawieniach i wyślij plik.'],
     ],
   },
@@ -116,9 +117,10 @@ const en = {
   skillName: {},
   path: 'Path', list: 'List', sessionsN: n => `${n} session${n === 1 ? '' : 's'}`, sessRange: (a, b, n) => `Sessions ${a}–${b} of ${n}`, session: n => `Session ${n}`, noNotes: 'No notes', prev: 'Earlier', next: 'Later',
   questTabs: { all: 'All', active: 'Active', done: 'Finished' }, progress: 'Progress', goals: 'Goals', addGoal: 'Add goal', done: 'done', todo: 'in progress', goalsN: (a, b) => `Goals: ${a} of ${b}`, goalPh: 'Goal…',
-  noSel: 'Choose an entry from the list.',
+  noSel: 'Choose an entry from the list.', noChron: 'Not in the Chronicle yet.', first: 'Add the first entry and its card will appear here.',
   edit_: {
     cancel: 'Cancel', save: 'Save', title: n => `Editing: ${n}`, draftSaved: 'Draft saved', draftBack: 'Saved draft restored', noChanges: 'No changes', nameNeeded: 'Enter a name to save',
+    clash: 'This entry changed after the draft was saved.', clashText: f => `You see the current version (${f}).`, keepNow: 'Keep current', takeDraft: 'Use draft',
     remove: 'Delete entry', removeSure: 'Delete for good?', chars: n => `${n} chars`, bigger: 'Enlarge', smaller: 'Back to form', bold: 'Bold', italic: 'Italic', list: 'List', undo: 'Undo', empty: 'empty', on: 'yes', off: 'no',
     engraving: 'Engraving', noEngraving: 'No engraving', auto: 'Engraving for this entry', chosen: 'chosen', inLibrary: n => `${n} in library`, recharge: 'Recharge', max: 'Maximum', left: 'Left', newTag: 'New tag…', addTag: 'Add', date: 'Date',
   },
@@ -164,7 +166,7 @@ const en = {
       ['State', 'Active, completed or failed. The quest moves to the right part of the list.'],
     ],
     common: [
-      ['Editing', 'The pencil opens the editing window. The field always stays above the keyboard and the draft saves itself. Changes apply after “Save”.'],
+      ['Editing', 'The pencil opens the editing window. The field always stays above the keyboard and the draft saves itself. Changes apply after “Save”. If the entry changed since the draft, the app asks which version to keep.'],
       ['Engravings', 'When adding an entry choose an engraving from the library or leave it empty. Tap the engraving on a card to change it. For a unique one, download a backup in Settings after the session and send it to Claude.'],
     ],
   },

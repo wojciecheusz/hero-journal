@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Engraving from '../Engraving';
-import { NAV } from '../model';
-import { Ic, PinIcon, EditIcon, HelpIcon, GearIcon, ProfRow, Search, FilterBtn, Texts, Tags, CardArt } from '../parts';
+import { NAV, statBelow } from '../model';
+import { Ic, PinIcon, EditIcon, HelpIcon, GearIcon, ProfRow, Search, FilterBtn, Texts, Tags, CardArt, NoCard } from '../parts';
 import { shortDay, useSlider, goNode, boxGo, relPageOf } from '../partsLib';
 import './gwiazdy.css';
 
@@ -37,6 +37,8 @@ function Rail({ v }) {
   );
 }
 
+/* Długi rzut obrażeń (2d6+1d8+4) łamie się przed plusem, a nie wychodzi z koła */
+const brk = x => String(x).replace(/(?!^)\+/g, '\u200b+');
 const Use = ({ v, r }) => { const n = v.usesLeft(r.kind, r.entry); return n == null ? null : <button className="use" disabled={!n} onClick={() => v.use(r.kind, r.entry)}>{v.X.use}</button>; };
 const tri = a => `M${[0, 120, 240].map(d => pt(191, a + d).map(f1).join(' ')).join('L')}Z`;
 const RING = [arc(206, 0, 359.9), arc(191, 0, 359.9)].join(''), T1 = ticks(191, 206, 180, 5), T2 = ticks(186, 206, 36), T3 = ticks(248, 254, 72);
@@ -55,7 +57,7 @@ function Character({ v }) {
         <section className="pan hp"><H>{X.hp}</H><div className="num"><button className="rnd" onClick={() => h.hp.step(-1)} aria-label="−1">−</button><button className="big" onClick={h.hp.edit}>{h.hp.current}<small>{X.of} {h.hp.max}</small></button><button className="rnd" onClick={() => h.hp.step(1)} aria-label="+1">+</button></div><div className="pas good"><i style={{ width: `${h.hp.pct}%` }}/></div><button className="d" onClick={h.hp.editTemp}>{X.temp}: {h.hp.temp}</button></section>
         <section className="pan xp">{combat ? <><H>{X.deathSaves}</H>{[['successes', 'good'], ['failures', 'bad']].map(([k, tone]) => <div key={k} className={`ds t-${tone}`}><span>{X[k]}</span>{[1, 2, 3].map(i => <button key={i} aria-pressed={h.death[k] >= i} aria-label={`${X[k]} ${i}`} onClick={() => h.death.set(k, i)}><i className={h.death[k] >= i ? 'on' : ''}/></button>)}</div>)}</>
           : <><H>{X.xp}</H><div className="num"><button className="xpn" onClick={h.xp.edit}>{h.xp.xp.toLocaleString(v.lang)}<small>{X.of} {h.xp.xpNext?.toLocaleString(v.lang) ?? '—'}</small></button><button className={`rnd${h.xp.canLevelUp ? ' lit' : ''}`} onClick={h.xp.canLevelUp ? () => v.open('xp') : h.xp.edit} aria-label={h.xp.canLevelUp ? T.HERO.levelUp : X.addXp}>{h.xp.canLevelUp ? <Star s={26}/> : '+'}</button></div><div className="pas"><i style={{ width: `${h.xp.pct}%` }}/></div></>}</section>
-        <section className="pan stats">{h.stats.map(s => <button key={s.key} onClick={s.edit}><span>{s.label}</span><b>{s.text}</b></button>)}</section>
+        <section className="pan stats">{h.stats.map(s => <button key={s.key} onClick={s.edit} aria-label={`${s.label} ${s.text}`}><span>{s.short}</span><b>{s.text}</b></button>)}</section>
         <div className="two"><button className="pil" onClick={() => v.rest('short')} aria-label={X.shortRest}><Ic n="moon" s={17}/>{X.shortR}</button><button className="pil" onClick={() => v.rest('long')} aria-label={X.longRest}><Ic n="sun" s={17}/>{X.longR}</button></div>
         <div className="sts"><button onClick={() => v.open('conditions')}>{X.conditions}<b>{h.conditions.length ? h.conditions.join(', ') : X.none}</b></button><button onClick={() => v.open('exhaustion')}>{X.exhaustion}<b>{h.exhaustion} / 6</b></button></div>
       </div>
@@ -66,7 +68,7 @@ function Character({ v }) {
           <svg viewBox="0 0 560 560" aria-hidden="true">{!combat && <><circle cx="280" cy="280" r="254" opacity=".35"/><path d={T3} opacity=".4"/></>}<path d={RING}/><path d={T1} opacity=".7"/><path d={T2} strokeWidth="1.4"/><g className="vio"><circle cx="280" cy="224" r="150"/><circle cx="280" cy="336" r="150"/><path d={tri(0) + tri(60)}/></g></svg>
           <button className="face" onClick={v.artHero} aria-label={X.edit_.engraving}><Engraving art={v.heroArt} icon="user" live/></button>
           {combat ? shown.map((r, i) => { const n = v.usesLeft(r.kind, r.entry); return (
-            <div key={`${r.kind}${r.id}`} className={`nd at${r.kind === 'spells' ? ' sp' : ''}`} style={at(i, shown.length, 200)}><button onClick={() => v.go(r.kind, r.entry.name, r.id)}><Ic n={r.icon} s={18}/><span>{r.name.replace(/\s*\([^)]*\)\s*$/, '')}</span>{r.right && String(r.right).split(' / ').map((x, j) => (j ? <em key={j}>{x}</em> : <b key={j}>{x}</b>))}</button>{n != null && <button className="use" disabled={!n} onClick={() => v.use(r.kind, r.entry)}>{X.use}</button>}</div>); })
+            <div key={`${r.kind}${r.id}`} className={`nd at${r.kind === 'spells' ? ' sp' : ''}`} style={at(i, shown.length, 200)}><button onClick={() => v.go(r.kind, r.entry.name, r.id)}><Ic n={r.icon} s={18}/><span>{r.name.replace(/\s*\([^)]*\)\s*$/, '')}</span>{r.right && String(r.right).split(' / ').map((x, j) => (j ? <em key={j}>{brk(x)}</em> : <b key={j}>{x}</b>))}</button>{n != null && <button className="use" disabled={!n} onClick={() => v.use(r.kind, r.entry)}>{X.use}</button>}</div>); })
             : h.abilities.map((a, i) => <button key={a.key} className={`nd${a.score === best ? ' on' : ''}`} style={at(i, 6, 206, 30)} onClick={a.edit}><b>{a.mod}</b><span>{a.label}</span><em>{a.score}</em></button>)}
         </div></div>
         {combat && <div className="abr">{h.abilities.map(a => <button key={a.key} onClick={a.edit}><b>{a.mod}</b>{a.label}</button>)}</div>}
@@ -74,7 +76,7 @@ function Character({ v }) {
       </div>
       <div className="col r">
         <section className="pan"><H>{X.saves}</H><div className="c2">{h.saves.map(l => <ProfRow key={l.key} l={l} T={T}/>)}</div></section>
-        {combat ? [['abilities', X.abilities, X.noAbilities], ['ready', X.ready, X.noReady]].map(([k, t, none]) => <section key={k} className="pan flx"><H n={v.lists[k].length}>{t}</H><div className="lk-y fade">{v.lists[k].map(r => <div key={`${r.kind}${r.id}`} className="fr"><button onClick={() => v.go(r.kind, r.entry.name, r.id)}><b>{r.name}{r.qty > 1 && <em> ×{r.qty}</em>}{r.uses && <em> {r.uses[0]}/{r.uses[1]}</em>}</b><small>{r.sub}</small></button>{r.right && <strong>{r.right}</strong>}<Use v={v} r={r}/></div>)}{!v.lists[k].length && <p className="none">{none}</p>}</div></section>)
+        {combat ? [['abilities', X.abilities, X.noAbilities], ['ready', X.ready, X.noReady]].map(([k, t, none]) => <section key={k} className="pan flx"><H n={v.lists[k].length}>{t}</H><div className="lk-y fade">{v.lists[k].map(r => <div key={`${r.kind}${r.id}`} className="fr"><button onClick={() => v.go(r.kind, r.entry.name, r.id)}><b>{r.name}{r.qty > 1 && <em> ×{r.qty}</em>}{r.uses && <em> {r.uses[0]}/{r.uses[1]}</em>}</b><small>{statBelow(r) && <em>{r.right} </em>}{r.sub}</small></button>{r.right && !statBelow(r) && <strong>{r.right}</strong>}<Use v={v} r={r}/></div>)}{!v.lists[k].length && <p className="none">{none}</p>}</div></section>)
           : <section className="pan flx"><H>{X.skills}</H><div className="lk-y sk">{h.skills.map(l => <ProfRow key={l.key} l={l} T={T}/>)}</div></section>}
       </div>
     </div>
@@ -83,8 +85,8 @@ function Character({ v }) {
 
 const Row = ({ r, v }) => (
   <button className={`rz t-${r.tone}${r.id === v.selId ? ' on' : ''}`} onClick={() => v.pick(r.id)} aria-current={r.id === v.selId}>
-    <i><Ic n={r.icon} s={16}/></i><span><b>{r.name}{r.qty > 1 && <em> ×{r.qty}</em>}</b><small>{r.steps ? <>{Array.from({ length: Math.min(10, r.steps[1]) }, (_, i) => (i < r.steps[0] ? <Star key={i} s={14}/> : <u key={i}/>))}</> : <>{r.sub}{r.on && <em>, {(v.kind === 'inventory' ? v.X.equipped : v.kind === 'spells' ? v.X.prepared : v.X.inCombat).toLowerCase()}</em>}</>}</small></span>
-    {r.uses && <strong>{r.uses[0]}/{r.uses[1]}</strong>}{r.right && <strong>{r.right}</strong>}{r.pinned && <span className="t-gold"><PinIcon on s={15}/></span>}
+    <i><Ic n={r.icon} s={16}/></i><span><b>{r.name}{r.qty > 1 && <em> ×{r.qty}</em>}</b><small>{r.steps ? <>{Array.from({ length: Math.min(10, r.steps[1]) }, (_, i) => (i < r.steps[0] ? <Star key={i} s={14}/> : <u key={i}/>))}</> : <>{statBelow(r) ? <u className="st">{r.right}</u> : r.sub}{r.on && <em>, {(v.kind === 'inventory' ? v.X.equipped : v.kind === 'spells' ? v.X.prepared : v.X.inCombat).toLowerCase()}</em>}</>}</small></span>
+    {r.uses && <strong>{r.uses[0]}/{r.uses[1]}</strong>}{r.right && !statBelow(r) && <strong>{r.right}</strong>}{r.pinned && <span className="t-gold"><PinIcon on s={15}/></span>}
   </button>
 );
 function List({ v }) {
@@ -93,7 +95,7 @@ function List({ v }) {
     <div className="lst">
       <Seg items={v.tabs.map(t => [t.id, t.label, t.on, t.go, t.n])}/>
       <div className="tools"><Search v={v}/>{v.kind !== 'quests' && <FilterBtn v={v}/>}</div>
-      <div className="pan flx"><div className="lk-y fade" key={v.kind}>{v.list.sections.map(s => <section key={s.key}><H n={v.kind === 'quests' ? s.rows.length : null}>{s.title}</H>{s.rows.map(r => <Row key={r.id} r={r} v={v}/>)}</section>)}{!v.list.shown && <p className="none">{v.query || v.filterCount ? X.nothing : X.empty[v.kind]}</p>}</div>
+      <div className="pan flx"><div className="lk-y fade" key={v.kind}>{v.list.sections.map(s => <section key={s.key}><H n={v.kind === 'quests' ? s.rows.length : null}>{s.title}</H>{s.rows.map(r => <Row key={r.id} r={r} v={v}/>)}</section>)}{!v.list.shown && <p className="none">{v.query || v.filterCount || v.total ? X.nothing : X.empty[v.kind]}</p>}</div>
         {v.nav === 'equipment' && <footer>{v.kind === 'spells' ? <button className="slots" onClick={() => v.open('slots')}>{v.slots.map(s => <span key={s.lv}>{s.label} <b>{s.left}/{s.max}</b></span>)}{!v.slots.length && X.slotsBtn}<Ic n="chevron-right" s={16}/></button> : <><span className="t-gold"><Ic n="coins"/></span>{v.coins.map(c => <button key={c.key} onClick={c.edit}><b>{c.n}</b> {c.label}</button>)}</>}</footer>}</div>
       <button className="pil main" onClick={v.add}>+ {X.addKind[v.kind]}</button>
     </div>
@@ -137,7 +139,7 @@ function GoalRing({ v }) {
 
 function Detail({ v }) {
   const { detail: d, X, T } = v;
-  if (!d) return <div className="det"><p className="none pad">{X.noSel}</p></div>;
+  if (!d) return <div className="det"><NoCard v={v} btn="pil main"/></div>;
   const item = ['inventory', 'skills', 'spells'].includes(d.kind), rel = !item && v.view === 'rel', q = d.quest;
   const top = <div className="dtop">{!item && <Seg items={[['desc', X.desc, !rel, () => v.setView('desc')], ['rel', X.relations, rel, () => v.setView('rel'), d.rel.nodes.length]]}/>}<Actions d={d} X={X}/></div>;
   if (item) {
@@ -147,7 +149,7 @@ function Detail({ v }) {
         <div className="mid2"><div className="dt1"><Head d={d}/></div>
           <div className="sqw"><div className="sq astro"><svg viewBox="0 0 560 560" aria-hidden="true"><circle cx="280" cy="280" r="262" opacity=".35"/><path d={ticks(254, 262, 72)} opacity=".45"/><circle className="fil" cx="280" cy="280" r="234"/><path d={ticks(217, 234, 180)} opacity=".7"/></svg>
             <div className="face"><svg viewBox="0 0 560 560" className="vio" aria-hidden="true"><circle cx="280" cy="280" r="200"/><circle cx="216" cy="280" r="160"/><circle cx="344" cy="280" r="160"/><path d="M0 280H560M280 0V560"/></svg><CardArt d={d} X={X} className={tall ? 'tall' : ''}/></div>
-            {short.map(([l, x], i) => { const [a, b] = pt(232, [308, 98, 152][i]); return <div key={l} className="nd" style={{ left: `${a / 5.6}%`, top: `${b / 5.6}%` }}><b className={String(x).length > 6 ? 'xs' : String(x).length > 3 ? 's' : ''}>{x}</b><span>{l.toLowerCase()}</span></div>; })}</div></div>
+            {short.map(([l, x], i) => { const [a, b] = pt(232, [308, 98, 152][i]); return <div key={l} className="nd" style={{ left: `${a / 5.6}%`, top: `${b / 5.6}%` }}><b className={String(x).length > 6 ? 'xs' : String(x).length > 3 ? 's' : ''}>{brk(x)}</b><span>{l.toLowerCase()}</span></div>; })}</div></div>
           <div className="bot">{d.toggle && <Sw on={d.toggle.on} label={d.toggle.label} onClick={() => d.patch({ [d.toggle.key]: !d.toggle.on })}/>}</div></div>
         <div className="rcol">{top}<section className="pan flx txtc"><div className="lk-y fade" key={d.id}>
           {d.use && <div className="uses"><span>{d.entry.uses?.max > 0 ? X.charges : d.kind === 'spells' ? X.slots : X.qty}<b>{d.use.left}{d.entry.uses?.max > 0 && ` / ${d.entry.uses.max}`}</b></span><button className="pil main" disabled={!d.use.left} onClick={d.use.run}>{X.use}</button></div>}
@@ -159,9 +161,10 @@ function Detail({ v }) {
   if (rel || q) return (
     <div className="det two2">
       <div className="mid2"><div className="dtop">{top.props.children[0]}</div>{rel ? <StarMap key={d.id} v={v}/> : <GoalRing key={d.id} v={v}/>}</div>
-      <div className="rcol"><div className="dtop">{top.props.children[1]}</div><section className="pan flx txtc"><div className="lk-y fade" key={d.id}><Head d={d}/>{d.box && (q || rel) && <Box v={v} d={d}/>}<Gw/><Texts d={d} X={X}/><Tags d={d}/>
-        {q && <><H>{X.state}</H><div className="stt">{['active', 'completed', 'failed'].map(s => <button key={s} className={`pil${q.status === s ? ' on' : ''}`} aria-pressed={q.status === s} onClick={() => q.setStatus(s)}>{T.LABELS.questStatus[s]}</button>)}</div>
-          {q.goals.length > 6 && <><H>{X.goals}</H>{q.goals.map((g, i) => <button key={g.id ?? i} className={`gl${g.done ? ' on' : ''}`} role="checkbox" aria-checked={!!g.done} onClick={() => q.flip(g.id)}><Star s={22}/><span>{g.text}</span></button>)}</>}</>}</div>
+      <div className="rcol"><div className="dtop">{top.props.children[1]}</div><section className="pan flx txtc"><div className="lk-y fade" key={d.id}><Head d={d}/>{d.box && (q || rel) && <Box v={v} d={d}/>}<Gw/>
+        {q?.goals.length > 6 && <><H>{X.goals}</H><div className="gls">{q.goals.map((g, i) => <button key={g.id ?? i} className={`gl${g.done ? ' on' : ''}`} role="checkbox" aria-checked={!!g.done} onClick={() => q.flip(g.id)}><Star s={22}/><span>{g.text}</span></button>)}</div></>}
+        <Texts d={d} X={X}/><Tags d={d}/>
+        {q && <><H>{X.state}</H><div className="stt">{['active', 'completed', 'failed'].map(s => <button key={s} className={`pil${q.status === s ? ' on' : ''}`} aria-pressed={q.status === s} onClick={() => q.setStatus(s)}>{T.LABELS.questStatus[s]}</button>)}</div></>}</div>
         {q && <button className="pil main" onClick={q.addGoal}>+ {X.addGoal}</button>}</section></div>
     </div>
   );
@@ -175,14 +178,14 @@ function Detail({ v }) {
   );
 }
 
-const Y = [58, 26, 60, 22, 54, 24, 50];
+const Y = [92, 10, 100, 0, 84, 5, 74];   // 0 = najwyżej, 100 = najniżej, gdzie jeszcze mieści się podpis
 function StarPath({ v }) {
   const { chron: c, X } = v;
   const w = c.window, s = useSlider(c, 7), x = i => ((i + 0.5) / w.length) * 100;
   return (
     <div className="trail">
-      <div className="sky"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={w.map((_, i) => `${x(i)},${Y[i]}`).join(' ')}/>{c.start > 0 && <line x1="0" y1="40" x2={x(0)} y2={Y[0]}/>}{c.start + 7 < s.n && <line x1={x(6)} y1={Y[6]} x2="100" y2="38"/>}</svg>
-        {w.map((it, i) => { const on = it.id === c.sel?.id; return <button key={it.id} className={on ? 'on' : ''} style={{ left: `${x(i)}%`, top: `${Y[i]}%`, width: `${100 / w.length}%` }} onClick={() => v.pick(it.id)}><i><Star s={on ? 46 : 32}/></i><b>{it.title}</b><small>{it.day}</small></button>; })}</div>
+      <div className="sky"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points={w.map((_, i) => `${x(i)},${Y[i]}`).join(' ')}/>{c.start > 0 && <line x1="0" y1="45" x2={x(0)} y2={Y[0]}/>}{c.start + 7 < s.n && <line x1={x(6)} y1={Y[6]} x2="100" y2="45"/>}</svg>
+        {w.map((it, i) => { const on = it.id === c.sel?.id; return <button key={it.id} className={on ? 'on' : ''} style={{ left: `${x(i)}%`, top: `calc(var(--t) + (100% - var(--t) - var(--b)) * ${Y[i] / 100})`, width: `${100 / w.length}%` }} onClick={() => v.pick(it.id)}><i><Star s={on ? 46 : 32}/></i><b>{it.title}</b><small>{it.day}</small></button>; })}</div>
       {s.n > 7 && <div className="slide"><button className="rnd" disabled={c.start === 0} onClick={() => c.setStart(c.start - 6)} aria-label={X.prev}><Ic n="chevron-right" className="flip"/></button>
         <div className="track" {...s.props} aria-label={X.path}><span style={{ left: `${s.left}%`, width: `${s.width}%` }}/>{s.n <= 90 && c.items.map((it, i) => { const inW = i >= c.start && i < c.start + 7, l = `${((i + 0.5) / s.n) * 100}%`; return inW ? <em key={it.id} style={{ left: l }}><Star s={it.id === c.sel?.id ? 22 : 14}/></em> : <u key={it.id} style={{ left: l }}/>; })}{c.items.map((it, i) => (it.n === 1 || it.n % 10 === 0) && <small key={it.id} style={{ left: `${((i + 0.5) / s.n) * 100}%` }}>{it.n}</small>)}</div>
         <button className="rnd" disabled={c.start >= s.max} onClick={() => c.setStart(c.start + 6)} aria-label={X.next}><Ic n="chevron-right"/></button></div>}
@@ -197,7 +200,7 @@ function Chronicle({ v }) {
   return (
     <div className={`kron ${c.view}`}>
       <div className="ktop"><h1>{X.nav.sessions}</h1><Seg items={[['path', X.path, !list, () => c.setView('path')], ['list', X.list, list, () => c.setView('list')]]}/><span>{!list && c.items.length > 7 ? X.sessRange(c.window[0].n, c.window[c.window.length - 1].n, c.total) : X.sessionsN(c.items.length)}</span><Search v={v}/><button className="pil main" onClick={v.add}>+ {X.newEntry}</button></div>
-      {!c.items.length ? <p className="none pad">{c.total ? X.nothing : X.empty.sessions}</p> : list ? (
+      {!c.items.length ? (c.total ? <p className="none pad">{X.nothing}</p> : <NoCard v={v} btn="pil main"/>) : list ? (
         <div className="kl"><section className="pan flx"><div className="lk-y fade">{c.months.map(m => <section key={m.key}><H>{m.title}</H>{m.items.map(it => <button key={it.id} className={`ent${it.id === c.sel?.id ? ' on' : ''}`} onClick={() => v.pick(it.id)}><i>{it.n}</i><span><b>{it.title}</b><small>{it.day}</small>{it.snippet && <p>{it.snippet}</p>}</span></button>)}</section>)}</div></section>
           <div className="kr"><div className="nag"><Disc><CardArt d={d} X={X}/></Disc>{links('lnk lk-y')}</div>{card}</div></div>
       ) : <><StarPath v={v}/><div className="kp"><div className="sqw"><Disc className="fit" stars><CardArt d={d} X={X}/></Disc></div>{card}</div></>}
