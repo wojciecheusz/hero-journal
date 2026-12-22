@@ -1,0 +1,83 @@
+import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
+import { TRANSLATIONS } from '../i18n/translations';
+import { TEXTS } from '../look/texts';
+import { ENGRAVINGS, artFor, artUrl } from '../look/art';
+import { normalizeLook, DEFAULT_LOOK } from '../look/useLook';
+import { chronicleOf, monthsOf, windowStart, sectionsOf, searchIn, applyFilters, combatLists, usesLeft, withProf, withOverride, profState, nextProf } from '../look/model';
+
+const T = TRANSLATIONS.pl, X = TEXTS.pl;
+
+describe('ustawienia wyglądu', () => {
+  it('uszkodzony zapis wraca do ustawień domyślnych', () => {
+    expect(normalizeLook(null)).toMatchObject(DEFAULT_LOOK);
+    expect(normalizeLook({ style: 'x', mode: 'light', anim: 7 })).toMatchObject({ style: 'mroczne', mode: 'light', anim: 'full' });
+  });
+  it('poprzedni wygląd pamięta ostatni nowy styl', () => {
+    expect(normalizeLook({ style: 'klasyczny', last: 'gwiazdy' })).toMatchObject({ style: 'klasyczny', last: 'gwiazdy' });
+  });
+  it('polska i angielska wersja mają te same teksty', () => {
+    const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
+    const main = t => keys(t).filter(k => !k.startsWith('skillName.')).sort();   // skróty nazw są tylko po polsku
+    expect(main(TEXTS.en)).toEqual(main(TEXTS.pl));
+  });
+});
+
+describe('biblioteka rycin', () => {
+  it('każda rycina ma plik i niepowtarzalne id', () => {
+    expect(new Set(ENGRAVINGS.map(e => e.id)).size).toBe(ENGRAVINGS.length);
+    ENGRAVINGS.forEach(e => { expect(artUrl(e)).toBeTruthy(); expect(existsSync(`src/look/art/${e.file}.webp`)).toBe(true); });
+  });
+  it('wybór gracza ma pierwszeństwo przed ryciną wpisu', () => {
+    expect(artFor('npcs', { name: ' malakor ' }).id).toBe('malakor');
+    expect(artFor('npcs', { name: 'Malakor', image: 'kot' }).id).toBe('kot');
+    expect(artFor('npcs', { name: 'Malakor', image: 'none' })).toBeNull();
+    expect(artFor('npcs', { name: 'Malakor', image: 'usunieta' }).id).toBe('malakor');
+    expect(artFor('npcs', { name: 'Ktoś' })).toBeNull();
+    expect(artFor('locations', { name: 'Karczma "Pod Lipą"' }).id).toBe('karczma');
+    expect(artFor('locations', { name: '' })).toBeNull();
+  });
+});
+
+describe('kronika przy 50 sesjach', () => {
+  const sessions = Array.from({ length: 50 }, (_, i) => ({ id: i, number: 50 - i, title: `S${50 - i}`, date: `2026-${String(12 - Math.floor(i / 5)).padStart(2, '0')}-10` }));
+  it('idzie od najstarszej i grupuje miesiące od najnowszego', () => {
+    const c = chronicleOf(sessions);
+    expect([c[0].n, c[49].n]).toEqual([1, 50]);
+    const m = monthsOf(c, 'pl', X);
+    expect(m).toHaveLength(10);
+    expect(m[0].title).toMatch(/^Grudzień/);
+    expect(m.flatMap(x => x.items)).toHaveLength(50);
+  });
+  it('niespójna numeracja liczy się od nowa', () => {
+    expect(chronicleOf([{ id: 1, number: 2 }, { id: 2, number: 2 }]).map(c => c.n)).toEqual([1, 2]);
+  });
+  it('okno siedmiu wpisów nie wychodzi poza listę', () => {
+    expect([windowStart(0, 50), windowStart(25, 50), windowStart(49, 50), windowStart(2, 3)]).toEqual([0, 22, 43, 0]);
+  });
+});
+
+describe('listy, walka i biegłości', () => {
+  const npcs = [{ id: 1, name: 'Anna', relation: 'ally' }, { id: 2, name: 'Zły', relation: 'hostile', pinned: true }, { id: 3, name: 'Kto', relation: 'nieznana-wartość' }];
+  it('żaden wpis nie znika z sekcji', () => {
+    const ids = sectionsOf('npcs', npcs, T, X).flatMap(s => s.items.map(e => e.id));
+    expect(ids.sort()).toEqual([1, 2, 3]);
+  });
+  it('szukanie i puste filtry', () => {
+    expect(searchIn('npcs', npcs, 'ann').map(e => e.id)).toEqual([1]);
+    expect(applyFilters(npcs, [])).toHaveLength(3);
+  });
+  it('w walce widać tylko wyposażone i przygotowane', () => {
+    const c = combatLists({ inventory: [{ id: 1, type: 'weapon', equipped: true }, { id: 2, type: 'weapon' }, { id: 3, type: 'armor', equipped: true }], spells: [{ id: 4, inUse: true }, { id: 5 }], skills: [{ id: 6, inUse: true }] });
+    expect([c.attacks, c.abilities, c.ready].map(l => l.map(x => x.entry.id))).toEqual([[1, 4], [6], [3]]);
+  });
+  it('czar bez własnych użyć liczy komórki', () => {
+    expect(usesLeft('spells', { level: 'level1' }, { spellSlots: { level1: { max: 2, used: 1 } } })).toBe(1);
+    expect(usesLeft('spells', { level: 'cantrip' }, {})).toBeNull();
+  });
+  it('biegłość przechodzi cykl i kasuje ręczną wartość', () => {
+    let c = withOverride({}, 'skill', 'stealth', 9);
+    for (const want of ['prof', 'exp', 'none']) { c = withProf(c, 'skill', 'stealth', nextProf[profState(c, 'skill', 'stealth')]); expect(profState(c, 'skill', 'stealth')).toBe(want); }
+    expect(c.skillOverride.stealth).toBeUndefined();
+  });
+});

@@ -33,6 +33,10 @@ import { buildLinkMatcher, linkableEntities } from '../utils/entityLinks';
 import { setQuotaExceededHook } from '../utils/storage';
 import Icon from '../shared/icons';
 import { totalLevelOf } from '../utils/character';
+import { useLook, CLASSIC } from '../look/useLook';
+
+/* Nowy wygląd (tablet, komputer); stary interfejs poniżej zostaje w rezerwie */
+const LookApp = lazy(() => import('../look/LookApp'));
 
 /* ── Lazy imports — każdy tab ładowany na żądanie ─────────────── */
 const CharacterScreen  = lazy(() => import('../features/character/CharacterScreen'));
@@ -64,6 +68,7 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
   /* ── Custom hooks ────────────────────────────────────────────── */
   const { theme, setTheme }            = useTheme();
   const { lang, toggleLanguage } = useLanguage();
+  const { look, setLook, active: newLook, wide } = useLook();
 
   const {
     profiles, setProfiles, activeId, screen, setScreen,
@@ -251,6 +256,26 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
         </div>
       )}
       {showTutorial && <TutorialModal theme={theme} onClose={() => { setShowTutorial(false); save("hj_tutorial_seen","1"); }}/>}
+      {newLook && (
+        <ErrorBoundary>
+        <Suspense fallback={<TabLoader/>}>
+          <LookApp key={activeId} pid={activeId} lang={lang} data={data} tab={tab} setTab={setTab} openEntity={openEntity}
+            onNavigate={handleNavigate} matcher={matcher} look={look} setLook={setLook}
+            setters={{ setChar, setInventory, setNPCs, setLocations, setSkills, setSpells, setSessions, setQuests, setFactions }}
+            api={{ user, onLogout, onCloudRefresh, toggleLanguage, onExport: handleExport, onImport: handleImport,
+              changeHero: () => setScreen("profiles"), openReset: () => setShowReset(true) }}/>
+        </Suspense>
+        </ErrorBoundary>
+      )}
+
+      {quotaWarning && (
+        <div role="alert" style={{ position:"fixed", bottom:"4.5rem", left:"50%", transform:"translateX(-50%)", zIndex:9999, background:"var(--hj-accent,#cc2233)", color:"#fff", fontFamily:"Cinzel,serif", fontSize:"0.6rem", letterSpacing:"0.08em", textTransform:"uppercase", padding:"0.5rem 1rem", borderRadius:"2px", display:"flex", gap:"0.75rem", alignItems:"center", boxShadow:"0 2px 12px rgba(0,0,0,0.5)" }}>
+          <span>{T.UI.storageFull}</span>
+          <button onClick={() => setQuotaWarning(false)} style={{ background:"none", border:"none", color:"inherit", cursor:"pointer", lineHeight:1, padding:0, display:"flex" }}><Icon name="close" size="0.9em"/></button>
+        </div>
+      )}
+
+      {!newLook && <>
       {/* Pomoc kontekstowa — szuflada na każdej szerokości (P29/D7) */}
       {showHelp && <HelpPanel tab={tab} onClose={closeHelp}/>}
       {/* Ustawienia — popover w portalu, nie przycinany przez sidebar (P29/D8) */}
@@ -259,7 +284,8 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
           <SettingsMenu T={T} theme={theme} setTheme={setTheme} toggleLanguage={toggleLanguage}
             setScreen={setScreen} setShowReset={setShowReset} onClose={closeSettings}
             user={user} onCloudRefresh={onCloudRefresh} onLogout={onLogout}
-            onExport={handleExport} onImport={handleImport}/>
+            onExport={handleExport} onImport={handleImport}
+            onNewLook={wide && look.style === CLASSIC ? () => setLook({ style: look.last }) : null}/>
         </Popover>
       )}
 
@@ -274,13 +300,6 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
       {/* ── Górny pasek (telefon / tablet w pionie) ── */}
       <Header T={T} char={char} setChar={setChar}
         showHelp={showHelp} setShowHelp={setShowHelp} showSettings={showSettings} setShowSettings={setShowSettings}/>
-
-      {quotaWarning && (
-        <div role="alert" style={{ position:"fixed", bottom:"4.5rem", left:"50%", transform:"translateX(-50%)", zIndex:9999, background:"var(--hj-accent,#cc2233)", color:"#fff", fontFamily:"Cinzel,serif", fontSize:"0.6rem", letterSpacing:"0.08em", textTransform:"uppercase", padding:"0.5rem 1rem", borderRadius:"2px", display:"flex", gap:"0.75rem", alignItems:"center", boxShadow:"0 2px 12px rgba(0,0,0,0.5)" }}>
-          <span>{T.UI.storageFull}</span>
-          <button onClick={() => setQuotaWarning(false)} style={{ background:"none", border:"none", color:"inherit", cursor:"pointer", lineHeight:1, padding:0, display:"flex" }}><Icon name="close" size="0.9em"/></button>
-        </div>
-      )}
 
       <main className="hj-content">
       <ErrorBoundary>
@@ -330,6 +349,7 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
         </button>
       )}
       {DICE_FAB_ENABLED && showDice && <DiceRoller onClose={() => setShowDice(false)}/>}
+      </>}
     </div>
     </LinksContext.Provider>
     </LangContext.Provider>

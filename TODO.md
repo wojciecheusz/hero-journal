@@ -3,6 +3,17 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P39 — Nowy wygląd na iPada: trzy style (2026-12-22) — UKOŃCZONE
+- [x] `src/look/`: nowy interfejs obok starego, na tych samych danych. Style
+      Mroczne fantasy, Iluminowany manuskrypt, Magia i gwiazdy (każdy z własnym
+      układem, jasny i ciemny), wybór w Ustawieniach, zapis w `hj_look`.
+- [x] Biblioteka rycin (`look/art.js`, pliki w `look/art/`): instrukcja dodawania
+      na górze `art.js`. Wpis może mieć własny wybór w polu `image`.
+- [x] Edycja na iPadzie: okno nad klawiaturą, własna klawiatura liczb, szkic
+      zapisywany na urządzeniu (`hjdraft:…`).
+- [x] Poprzedni wygląd zostaje w rezerwie („Poprzedni wygląd” w Ustawieniach)
+      i nadal działa na telefonie.
+
 ### ✅ P38 — Linki w całym Świecie (2026-12-22) — UKOŃCZONE
 - [x] Nazwy w opisach i polach postaci, miejsc i frakcji są linkami do innych
       wpisów (`shared/Links.jsx`, dane z `LinksContext`); wpis nie linkuje do siebie.

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 
-const resize = ta => { ta.style.height = 'auto'; ta.style.height = `${ta.scrollHeight}px`; };
+/* Okno edycji nowego interfejsu samo pilnuje wysokości pól (data-no-autoresize) */
+const resize = ta => { if ('noAutoresize' in ta.dataset) return; ta.style.height = 'auto'; ta.style.height = `${ta.scrollHeight}px`; };
 
 /**
  * Auto-rozszerzanie pól <textarea> w miarę wpisywania tekstu oraz po zmianie

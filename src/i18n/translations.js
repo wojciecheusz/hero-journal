@@ -67,7 +67,7 @@ export const TRANSLATIONS = {
       "compendium-monsters":"Potwory","compendium-equipment":"Przedmioty",
     },
     UI: {
-      themeColor:"Motyw kolorystyczny", resetChar:"Reset postaci", syncData:"Synchronizuj dane",
+      themeColor:"Motyw kolorystyczny", newLook:"Włącz nowy wygląd", resetChar:"Reset postaci", syncData:"Synchronizuj dane",
       close:"Zamknij", help:"Pomoc", settings:"Ustawienia", support:"Wesprzyj",
       loadingTab:"Wczytywanie…", iconCredits:"Ikony:", andOthers:"i inni", storageFull:"Brak miejsca w pamięci — dane nie zostały zapisane", removeTag:"Usuń tag", dangerZone:"Strefa niebezpieczna",
       langLabel:"Język", langName:"Polski",
@@ -559,7 +559,7 @@ export const TRANSLATIONS = {
       close:"Close", help:"Help", settings:"Settings", support:"Support",
       loadingTab:"Loading…", iconCredits:"Icons:", andOthers:"and others", storageFull:"Storage full — data not saved", removeTag:"Remove tag", dangerZone:"Danger zone",
       langLabel:"Language", langName:"English",
-      themeColor:"Color theme", resetChar:"Reset character", syncData:"Sync data",
+      newLook:"Turn on the new look", themeColor:"Color theme", resetChar:"Reset character", syncData:"Sync data",
       logout:"Log out", changeHero:"Change hero", hero:"Hero", langToggle:"PL",
       buyBeer:"Buy the innkeeper a beer", buyBeerSoon:"Coming soon — thanks for wanting to chip in!",
       confirmDelete:"Delete?",
