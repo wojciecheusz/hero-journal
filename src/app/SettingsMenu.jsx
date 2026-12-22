@@ -12,7 +12,7 @@ export default function SettingsMenu({
   T, theme, setTheme, toggleLanguage,
   setScreen, setShowReset, onClose,
   user, onCloudRefresh, onLogout,
-  onExport, onImport,
+  onExport, onImport, onNewLook,
 }) {
   const fileInputRef = useRef(null);
   const [importError, setImportError] = useState(null);
@@ -40,6 +40,13 @@ export default function SettingsMenu({
 
   return (
     <>
+      {onNewLook && (
+        <div className="settings-section">
+          <button className="settings-btn" onClick={run(onNewLook)}>
+            <Icon name="sparkles" size="1.1em"/> {T.UI.newLook}
+          </button>
+        </div>
+      )}
       <div className="settings-section">
         <button className="settings-btn" onClick={run(() => setScreen("profiles"))}>
           <Icon name="users" size="1.1em"/> {T.UI.changeHero}
