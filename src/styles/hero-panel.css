@@ -408,6 +408,8 @@
    żeby dłuższe polskie słowa („Ustawienia", „Zmień bohatera") mieściły się
    bez łamania w środku wyrazu. */
 .hero-chip { font-size: max(13px, 0.68rem); gap: 0.3rem; }
+/* „Zmień bohatera" jest dłuższe niż „Szczegóły" — szerokość według treści */
+.sb-top .hero-id-actions { grid-template-columns: auto auto; }
 
 
 /* ════════════════════════════════════════════════════════════════
@@ -470,6 +472,8 @@
 /* P34: zwarte wiersze stanów i przyciski odpoczynku — po pogrubieniu
    etykiet (P32) podpisy łamały się na dwie linie i panel przestawał się mieścić */
 .vp-status-label, .vp-status-value { white-space: nowrap; }
-.vp-status-label { letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.vp-status-label { letter-spacing: 0.04em; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  /* P35: zapas na znaki diakrytyczne (overflow ucinał kreski nad Ś i Ć) */
+  padding-block: 0.25em; margin-block: -0.25em; }
 .vp-rest-btn { flex-direction: row; flex-wrap: wrap; column-gap: 0.4rem; row-gap: 0.1rem; align-content: center; }
 .vp-rest-sub { flex-basis: 100%; text-align: center; }

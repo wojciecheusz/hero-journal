@@ -295,8 +295,12 @@
   font-family: 'Crimson Text', Georgia, serif; font-size: max(16px, 0.85rem);
   background: transparent; border: none; border-bottom: 1px dashed var(--hj-border-input); outline: none; color: inherit;
 }
-.sess-title-input, .sess-date-input { min-height: var(--hj-tap-sm); }
-@media (pointer: coarse) { .sess-title-input, .sess-date-input { min-height: var(--hj-tap); } }
+/* Kronika: tytuł i data obok siebie, na telefonie jedno pod drugim */
+.sess-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(11rem, auto); gap: 0 0.8rem; }
+@media (max-width: 560px) { .sess-fields { grid-template-columns: minmax(0, 1fr); } }
+.sess-date { min-height: var(--hj-tap); }
+/* Systemowa ikona kalendarza jest czarna — szarość widać na każdym motywie */
+.sess-date::-webkit-calendar-picker-indicator { filter: invert(0.6); cursor: pointer; }
 .hcv2-stat-box .hcv2-stat-label { display: inline-flex; align-items: center; gap: 0.3rem; }
 .cond-chip svg { flex-shrink: 0; }
 
