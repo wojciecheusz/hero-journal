@@ -3,12 +3,22 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P37 — Linki dla odmienionych imion i czytelna góra ekranu na iPadzie (2026-12-22) — UKOŃCZONE
+- [x] `utils/entityLinks.js`: linki w Kronice łapią polską odmianę („Alistaira”,
+      „Valerius'a Thorne'a”), nazwę bez dopisku w nawiasie, przydomek z cudzysłowu
+      i samo imię postaci (tylko gdy wskazuje jedną). Koniec z linkami w środku
+      słów („pas-jon-at”). Testy w `__tests__/entityLinks.test.js`.
+- [x] Stuknięcie w link nie włącza już przy okazji edycji notatki.
+- [x] iPad (aplikacja z ekranu początkowego): 18px zapasu pod paskiem stanu,
+      bo iPadOS 27 rozmywa górę nagłówka.
+- [ ] Potwierdzić górę ekranu na iPadzie.
+
 ### ✅ P36 — Pole daty w Kronice wychodziło poza kartę na iPadzie (2026-12-22) — UKOŃCZONE
 Zgłoszenie: zrzut z iPada A16 (Safari/PWA) po wdrożeniu P35.
 - [x] Ramka i odstępy przeniesione z natywnego pola daty na otoczkę, bo Safari
       dolicza je do szerokości pola; data wyrównana do lewej, ta sama wysokość
       co pole tytułu.
-- [ ] Potwierdzić na iPadzie (w Chromium błąd nie występuje sam z siebie).
+- [x] Potwierdzone na iPadzie (w Chromium błąd nie występuje sam z siebie).
 
 ### ✅ P35 — Dopracowanie widoku na iPadzie: Kronika i Zadania (2026-12-22) — UKOŃCZONE
 Zgłoszenie: główne urządzenie to iPad A16; Kronika i Zadania odstawały od reszty.

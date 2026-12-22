@@ -14,6 +14,14 @@
   --hj-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* P37: iPadOS 27 w aplikacji z ekranu początkowego rozmywa treść także ok. 30px
+   PONIŻEJ zgłaszanego paska stanu (zmierzone na zrzucie z iPada A16) i nie da
+   się tego wyłączyć z CSS. Góra ekranu dostaje więc zapas; bez paska stanu
+   (inset = 0) zapas też wynosi 0. */
+@media (display-mode: standalone) and (min-width: 700px) and (min-height: 700px) {
+  :root { --hj-safe-top: calc(env(safe-area-inset-top, 0px) + min(env(safe-area-inset-top, 0px), 18px)); }
+}
+
 @media (min-width: 1024px) {
   :root { --hj-sidebar-w: 14.5rem; }
 }

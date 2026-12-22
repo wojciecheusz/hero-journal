@@ -1,0 +1,99 @@
+/* Rozpoznawanie nazw wpisów w notatkach Kroniki (P37).
+   Poza pełną nazwą łapie też:
+   - nazwę bez dopisku w nawiasie: „Valerius Thorne" dla `Valerius Thorne ("Złoty Język")`,
+   - przydomek w cudzysłowie: „Złoty Język",
+   - samo imię postaci, jeśli wskazuje dokładnie jedną: „Valerius",
+   - polską odmianę: „Alistaira", „Elary", „Złotego Języka", „Thorne'a". */
+
+const LETTER = /[\p{L}\p{N}]/u;
+const QUOTES = '"„”“';
+/* Końcówki rzeczowników i przymiotników po odcięciu końcowej samogłoski */
+const ENDINGS = ["iego","iemu","owie","owi","ego","emu","ami","ach","iej","iem","imi","ymi","ej","em","ie","ze","om","ów","ym","im","ia","ią","ię","iu","io","a","ą","e","ę","i","o","u","y"];
+const ENDING = `(?:${ENDINGS.join('|')})`;
+const VOWEL_END = /[aąeęioóuy]$/iu;
+
+/* Pierwsze słowo, które nie jest imieniem: tytuły i określenia */
+const TITLES = new Set(["arcymag","baron","biskup","brat","dama","doktor","dr","dziadek","elf","exarh","generał","hrabia","hrabina","inżynier","kapitan","kapłan","kapłanka","karczmarz","kowal","król","królowa","książę","księżna","księżniczka","kucharka","kucharz","kupiec","lord","lady","mag","matka","mistrz","mistrzyni","mnich","ojciec","pan","pani","prof","profesor","rycerz","sir","siostra","strażnik","uczeń","uczniowie","wódz","captain","king","queen","prince","princess","master","father","mother","brother","sister","the","old","young","black","white","red","professor"]);
+
+const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/* Wzorzec jednego słowa: dokładnie albo z polską końcówką */
+function wordPattern(word) {
+  if (!/^\p{L}+$/u.test(word)) return escape(word).replace(/["„”“]/g, `[${QUOTES}]`).replace(/['’]/g, "['’]");
+  if (word.length < 3) return word;
+  const inflected = `${word}(?:['’]?${ENDING})?`;
+  return word.length > 3 && VOWEL_END.test(word) ? `(?:${inflected}|${word.slice(0, -1)}${ENDING})` : inflected;
+}
+const phrasePattern = phrase => phrase.split(/\s+/).map(wordPattern).join('\\s+');
+
+const clean = s => s.replace(/\s+/g, ' ').trim();
+
+/* Dodatkowe nazwy, pod którymi wpis może paść w tekście */
+function aliases(name, type) {
+  const out = [];
+  const base = clean(name.replace(/\([^)]*\)/g, ' '));
+  if (base && base !== name) out.push(base);
+  for (const [, quoted] of name.matchAll(/["„”“]([^"„”“]+)["„”“]/gu)) if (clean(quoted).length >= 4) out.push(clean(quoted));
+  if (type === 'npc') {
+    const words = base.split(' ');
+    const first = words[0];
+    if (words.length > 1 && /^\p{Lu}\p{L}{3,}$/u.test(first) && !/[yi]$/u.test(first) && !TITLES.has(first.toLowerCase())) out.push(first);
+  }
+  return out;
+}
+
+/**
+ * @param {Array<{name:string, tab:string, type:string}>} entities – przy tej samej nazwie wygrywa późniejszy
+ * @returns {{regex:RegExp, candidates:Array}|null}
+ */
+export function buildLinkMatcher(entities) {
+  const exact = new Map();
+  for (const e of entities) if (clean(e.name || '').length > 1) exact.set(clean(e.name).toLowerCase(), e);
+
+  /* Skrót pasujący do dwóch różnych wpisów nie wskazuje żadnego */
+  const short = new Map();
+  for (const e of exact.values()) for (const a of new Set(aliases(clean(e.name), e.type))) {
+    const key = a.toLowerCase();
+    if (exact.has(key)) continue;
+    short.set(key, short.has(key) && short.get(key)?.entity !== e ? null : { phrase: a, entity: e });
+  }
+
+  const candidates = [
+    ...[...exact.values()].map(entity => ({ phrase: clean(entity.name), entity })),
+    ...[...short.values()].filter(Boolean),
+  ].sort((a, b) => b.phrase.length - a.phrase.length);
+  if (!candidates.length) return null;
+  return { regex: new RegExp(candidates.map(c => `(${phrasePattern(c.phrase)})(?![\\p{L}\\p{N}])`).join('|'), 'giu'), candidates };
+}
+
+/** Dzieli tekst na kawałki: zwykły tekst (string) i trafienia ({ text, entity }). */
+export function splitByLinks(text, matcher) {
+  if (!text) return [];
+  if (!matcher) return [text];
+  const out = [];
+  const re = new RegExp(matcher.regex.source, matcher.regex.flags);
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    const found = m[0];
+    const cand = matcher.candidates[m.slice(1).findIndex(g => g !== undefined)];
+    /* Środek innego słowa albo pospolite słowo małą literą („jony" dla postaci Jon) */
+    const inWord = m.index > 0 && LETTER.test(text[m.index - 1]);
+    const isName = cand.entity.type === 'npc' || cand.entity.type === 'location';
+    const lowercase = isName && found.toLowerCase() !== cand.entity.name.toLowerCase() && found[0] !== found[0].toUpperCase();
+    if (inWord || lowercase) { re.lastIndex = m.index + 1; continue; }
+    if (m.index > last) out.push(text.slice(last, m.index));
+    out.push({ text: found, entity: cand.entity });
+    last = m.index + found.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+/* Lista wpisów, do których prowadzą linki z notatek; ta sama nazwa → wygrywa późniejsza lista */
+export function linkableEntities(npcs, locations, quests, inventory, skills) {
+  const of = (list, tab, type) => list.filter(e => e.name).map(e => ({ name: e.name, tab, type }));
+  return [
+    ...of(npcs, "npcs", "npc"), ...of(locations, "locations", "location"), ...of(quests, "quests", "quest"),
+    ...of(inventory, "inventory", "inventory"), ...of(skills, "skills", "skill"),
+  ];
+}
