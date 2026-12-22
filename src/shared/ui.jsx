@@ -3,6 +3,7 @@ import { useT, useLang } from '../i18n/translations';
 import { canonTag, displayTag, hasTag } from '../utils/tags';
 import Icon from './icons';
 import { clamp } from '../utils/math';
+import { splitByLinks } from '../utils/entityLinks';
 
 export function TagsEditor({ tags, onChange, suggestions }) {
   const T = useT();
@@ -87,31 +88,18 @@ export function EntityLink({ match, part, onNavigate }) {
   return (
     <span
       className={`entity-link entity-link-${match.type}`}
-      onClick={() => onNavigate(match.tab, match.name)}
+      /* Bez stopPropagation stuknięcie w link włączało też edycję notatki pod spodem */
+      onClick={e => { e.stopPropagation(); onNavigate(match.tab, match.name); }}
       title={match.name}>
       {part}
     </span>
   );
 }
 
-export function parseEntityLinksWithTooltips(text, npcs, locations, quests, inventory, skills, onNavigate) {
-  if (!text) return null;
-  const entityMap = new Map();
-  const add = (list, tab, type) =>
-    list.forEach(e => e.name?.trim().length > 1 && entityMap.set(e.name.toLowerCase(), { name: e.name, tab, type }));
-  add(npcs,      "npcs",      "npc");
-  add(locations, "locations", "location");
-  add(quests,    "quests",    "quest");
-  add(inventory, "inventory", "inventory");
-  add(skills,    "skills",    "skill");
-  const sorted = [...entityMap.values()].sort((a, b) => b.name.length - a.name.length);
-  if (!sorted.length) return text;
-  const pattern = new RegExp(`(${sorted.map(e => e.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi');
-  return text.split(pattern).map((part, i) => {
-    const match = entityMap.get(part.toLowerCase());
-    if (match) return <EntityLink key={i} match={match} part={part} onNavigate={onNavigate}/>;
-    return part;
-  });
+export function EntityLinkedText({ text, matcher, onNavigate }) {
+  return splitByLinks(text, matcher).map((part, i) => typeof part === "string"
+    ? part
+    : <EntityLink key={i} match={part.entity} part={part.text} onNavigate={onNavigate}/>);
 }
 
 export function ResetModal({ onConfirm, onCancel }) {

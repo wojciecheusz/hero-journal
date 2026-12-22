@@ -477,7 +477,7 @@ export const TRANSLATIONS = {
         items:[
           ["plus","Nowa kronika sesji","Wpis pojawia się na górze listy z automatycznym numerem i datą, gotowy do edycji."],
           ["edit","Edycja wpisu","Rozwiń wpis i dotknij „Edytuj” albo samej notatki. Tytuł, data i tekst zapisują się na bieżąco; „Usuń” wymaga drugiego potwierdzenia."],
-          ["~ LINK","Automatyczne linki","Każde imię NPC, lokacji, zadania lub przedmiotu wpisane w tekście staje się kolorowym linkiem. Kliknij link aby przejść do karty."],
+          ["~ LINK","Automatyczne linki","Każde imię NPC, lokacji, zadania lub przedmiotu wpisane w tekście staje się kolorowym linkiem, także odmienione („Alistaira”) i skrócone do imienia lub przydomka. Kliknij link, aby przejść do karty."],
           ["LEGENDA","Kolory linków","Widoczna nad listą sesji gdy masz wpisy w innych zakładkach. Pokazuje kolor dla każdego typu encji."],
         ],
       },
@@ -964,7 +964,7 @@ export const TRANSLATIONS = {
         items:[
           ["plus","New session log","Entry appears at the top with an auto-number and today's date, ready to edit."],
           ["edit","Edit an entry","Expand the entry and tap “Edit” or the note itself. Title, date and text save as you type; “Delete” needs a second confirmation."],
-          ["~ LINK","Automatic links","Any NPC, location, quest, or item name in the text becomes a colored link. Click to navigate to that entry."],
+          ["~ LINK","Automatic links","Any NPC, location, quest, or item name in the text becomes a colored link, including a first name or nickname on its own. Click to navigate to that entry."],
           ["LEGEND","Link color guide","Shown above the sessions list when you have entries in other tabs. Each color represents a type."],
         ],
       },

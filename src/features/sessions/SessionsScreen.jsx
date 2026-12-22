@@ -1,6 +1,7 @@
-import { useState, memo } from 'react';
+import { useState, useMemo, memo } from 'react';
 import { LEGEND_ITEMS } from '../../constants/gameConstants';
-import { parseEntityLinksWithTooltips } from '../../shared/ui';
+import { EntityLinkedText } from '../../shared/ui';
+import { buildLinkMatcher, linkableEntities } from '../../utils/entityLinks';
 import { useT, useLang } from '../../i18n/translations';
 import ListToolbar from '../../shared/ListToolbar';
 import EntityCard from '../../shared/EntityCard';
@@ -23,6 +24,8 @@ function SessionsScreen({ sessions, setSessions, npcs, locations, quests, invent
   const [editingId, setEditingId] = useState(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [search, setSearch] = useState('');
+  const matcher = useMemo(() => buildLinkMatcher(linkableEntities(npcs, locations, quests, inventory, skills)),
+    [npcs, locations, quests, inventory, skills]);
 
   const startEdit = id => { setConfirmDel(false); setEditingId(id); };
   const stopEdit  = () => { setConfirmDel(false); setEditingId(null); };
@@ -105,7 +108,7 @@ function SessionsScreen({ sessions, setSessions, npcs, locations, quests, invent
                 </>
               ) : (
                 <div className="sess-rendered" data-placeholder={S.emptyNote} onClick={() => startEdit(sess.id)}>
-                  {sess.notes ? parseEntityLinksWithTooltips(sess.notes, npcs, locations, quests, inventory, skills, onNavigate) : null}
+                  {sess.notes ? <EntityLinkedText text={sess.notes} matcher={matcher} onNavigate={onNavigate}/> : null}
                 </div>
               )}
             </EntityCard>
