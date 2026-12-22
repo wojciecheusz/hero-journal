@@ -298,9 +298,19 @@
 /* Kronika: tytuł i data obok siebie, na telefonie jedno pod drugim */
 .sess-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(11rem, auto); gap: 0 0.8rem; }
 @media (max-width: 560px) { .sess-fields { grid-template-columns: minmax(0, 1fr); } }
-.sess-date { min-height: var(--hj-tap); }
+/* P36: Safari na iPadzie dolicza padding i ramkę natywnego pola daty do jego
+   szerokości i pole wychodziło poza kartę. Ramkę i odstępy ma więc otoczka,
+   a samo pole jest bez nich — nie ma co się doliczyć. */
+.sess-date { flex: 1 0 auto; display: flex; align-items: center; min-width: 0; padding-block: 0; overflow: hidden; }
+.sess-date:focus-within { border-color: var(--hj-accent-border); box-shadow: 0 0 0 1px var(--hj-accent-border); }
+.sess-date input {
+  -webkit-appearance: none; appearance: none;
+  flex: 1; width: 100%; min-width: 0; min-height: calc(var(--hj-tap) - 2px); margin: 0; padding: 0;
+  border: 0; outline: 0; background: transparent; color: inherit; font: inherit; text-align: left;
+}
+.sess-date input::-webkit-date-and-time-value { text-align: left; }
 /* Systemowa ikona kalendarza jest czarna — szarość widać na każdym motywie */
-.sess-date::-webkit-calendar-picker-indicator { filter: invert(0.6); cursor: pointer; }
+.sess-date input::-webkit-calendar-picker-indicator { filter: invert(0.6); cursor: pointer; }
 .hcv2-stat-box .hcv2-stat-label { display: inline-flex; align-items: center; gap: 0.3rem; }
 .cond-chip svg { flex-shrink: 0; }
 
