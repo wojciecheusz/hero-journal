@@ -3,6 +3,21 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P35 — Dopracowanie widoku na iPadzie: Kronika i Zadania (2026-12-22) — UKOŃCZONE
+Zgłoszenie: główne urządzenie to iPad A16; Kronika i Zadania odstawały od reszty.
+- [x] Kronika: wspólny pasek narzędzi (wyszukiwarka + „Nowy wpis”), karty
+      `EntityCard` w siatce, data słownie (`utils/dates.js`), edycja w karcie
+      z zapisem na bieżąco, usuwanie w dwóch krokach.
+- [x] Zadania: wyszukiwarka, karty w grupach według statusu, status zmieniany
+      stuknięciem w plakietkę, kroki w karcie (pola dotyku 44px), dodawanie
+      i edycja w `EntityEditModal`. Format zapisanych danych bez zmian.
+- [x] Drobiazgi: większe podpisy i jaśniejsze ikony dolnej nawigacji, „Zmień
+      bohatera” bez ucinania, podzakładki na pełną szerokość poniżej 1024px,
+      kreski nad Ś i Ć w „Rzuty vs śmierć” (ucinał je `overflow: hidden`).
+- [x] Pomoc i teksty PL/EN, test `__tests__/dates.test.js`.
+- [x] Weryfikacja w Chromium: 1180×820, 820×1180, 390×844, bez poziomego
+      przewijania i błędów konsoli. Do potwierdzenia na prawdziwym iPadzie.
+
 ### ✅ P34 — Zakładki główne na górnym pasku aplikacji (2026-10-06) — UKOŃCZONE
 Zgłoszenie: nawigacja w sidebarze zabiera miejsce, przez co panel Życia trzeba przewijać.
 - [x] `app/AppBar.jsx` (≥1024px): górny pasek nad obszarem roboczym — Postać,

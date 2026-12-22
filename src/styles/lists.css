@@ -12,6 +12,7 @@
 @media (max-width: 1023px) {
   /* Pod przyklejonym paskiem mobilnym nie przyklejamy drugiego paska */
   .subtabs { position: static; }
+  .subtabs-inner { max-width: none; }
 }
 @media (min-width: 1024px) {
   /* Pod górnym paskiem aplikacji (P34) */
