@@ -86,7 +86,9 @@ function SessionsScreen({ sessions, setSessions, npcs, locations, quests, invent
                     </label>
                     <label className="form-field">
                       <span className="form-label">{S.date}</span>
-                      <input type="date" className="g-input sess-date" value={sess.date} onChange={e => upd(sess.id, "date", e.target.value)}/>
+                      <span className="g-input sess-date">
+                        <input type="date" value={sess.date} onChange={e => upd(sess.id, "date", e.target.value)}/>
+                      </span>
                     </label>
                   </div>
                   <textarea className="g-textarea" rows={8} autoFocus aria-label={T.LIST.notes}

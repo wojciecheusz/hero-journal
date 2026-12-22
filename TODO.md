@@ -3,6 +3,13 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P36 — Pole daty w Kronice wychodziło poza kartę na iPadzie (2026-12-22) — UKOŃCZONE
+Zgłoszenie: zrzut z iPada A16 (Safari/PWA) po wdrożeniu P35.
+- [x] Ramka i odstępy przeniesione z natywnego pola daty na otoczkę, bo Safari
+      dolicza je do szerokości pola; data wyrównana do lewej, ta sama wysokość
+      co pole tytułu.
+- [ ] Potwierdzić na iPadzie (w Chromium błąd nie występuje sam z siebie).
+
 ### ✅ P35 — Dopracowanie widoku na iPadzie: Kronika i Zadania (2026-12-22) — UKOŃCZONE
 Zgłoszenie: główne urządzenie to iPad A16; Kronika i Zadania odstawały od reszty.
 - [x] Kronika: wspólny pasek narzędzi (wyszukiwarka + „Nowy wpis”), karty
