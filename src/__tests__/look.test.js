@@ -2,9 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { TRANSLATIONS } from '../i18n/translations';
 import { TEXTS } from '../look/texts';
-import { ENGRAVINGS, artFor, artUrl } from '../look/art';
+import { ENGRAVINGS, artFor, artUrl, keepArt } from '../look/art';
+import { withPending, packDraft, openDraft } from '../look/schema';
 import { normalizeLook, DEFAULT_LOOK } from '../look/useLook';
-import { chronicleOf, monthsOf, windowStart, sectionsOf, searchIn, applyFilters, combatLists, usesLeft, withProf, withOverride, profState, nextProf } from '../look/model';
+import { chronicleOf, monthsOf, windowStart, sectionsOf, searchIn, applyFilters, combatLists, usesLeft, statBelow, withProf, withOverride, profState, nextProf } from '../look/model';
 
 const T = TRANSLATIONS.pl, X = TEXTS.pl;
 
@@ -79,5 +80,42 @@ describe('listy, walka i biegłości', () => {
     let c = withOverride({}, 'skill', 'stealth', 9);
     for (const want of ['prof', 'exp', 'none']) { c = withProf(c, 'skill', 'stealth', nextProf[profState(c, 'skill', 'stealth')]); expect(profState(c, 'skill', 'stealth')).toBe(want); }
     expect(c.skillOverride.stealth).toBeUndefined();
+  });
+});
+
+describe('zapis wpisu i szkice', () => {
+  it('niedodany tag i cel trafiają do zapisu bez dubli', () => {
+    const v = { tags: ['port'], kroks: [] };
+    const out = withPending(v, { tags: ' Smok ', kroks: ' Znaleźć mapę ', goalId: 'g1' });
+    expect(out.tags).toEqual(['port', 'smok']);
+    expect(out.kroks).toEqual([{ id: 'g1', text: 'Znaleźć mapę', done: false }]);
+    expect(withPending(v, { tags: 'PORT' }).tags).toEqual(['port']);
+    expect(withPending(v, {})).toEqual(v);
+  });
+
+  it('szkic nie nadpisuje pól zmienionych później', () => {
+    const base = { name: 'A', desc: 'stare' };
+    const raw = packDraft(base, { name: 'B', desc: 'szkic' });
+    expect(openDraft(raw, base)).toEqual({ apply: { name: 'B', desc: 'szkic' }, conflict: null });
+    expect(openDraft(raw, { name: 'A', desc: 'nowsze' })).toEqual({ apply: { name: 'B' }, conflict: { desc: 'szkic' } });
+    expect(openDraft(raw, { name: 'A', desc: 'szkic' })).toEqual({ apply: { name: 'B' }, conflict: null });
+    expect(openDraft(null, base)).toEqual({ apply: null, conflict: null });
+  });
+
+  it('szkic z poprzedniej wersji nadal się otwiera', () => {
+    expect(openDraft({ name: 'B' }, { name: 'A' })).toEqual({ apply: { name: 'B' }, conflict: null });
+  });
+
+  it('własna rycina zostaje po zmianie nazwy', () => {
+    const before = { name: 'Malakor' };
+    expect(keepArt('npcs', before, { name: 'Malakor Zdrajca' }).image).toBe(artFor('npcs', before).id);
+    expect(keepArt('npcs', before, { name: 'Malakor', role: 'x' })).toEqual({ name: 'Malakor', role: 'x' });
+    expect(keepArt('npcs', { name: 'Ktoś' }, { name: 'Inny' }).image).toBeUndefined();
+  });
+
+  it('długa nazwa przenosi liczby pod spód', () => {
+    expect(statBelow({ name: 'Rapier', right: '+7 / 1d8+4' })).toBe(false);
+    expect(statBelow({ name: 'Runiczny miecz dwuręczny', right: '+12 / 2d6+4' })).toBe(true);
+    expect(statBelow({ name: 'Bardzo długa nazwa zbroi paradnej', right: 'AC 13' })).toBe(false);
   });
 });

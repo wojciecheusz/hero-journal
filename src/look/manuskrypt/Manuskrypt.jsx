@@ -1,7 +1,8 @@
 import Engraving from '../Engraving';
 import { decor } from '../art';
-import { NAV } from '../model';
-import { Ic, PinIcon, EditIcon, HelpIcon, GearIcon, ProfRow, Search, FilterBtn, Texts, Tags, CardArt } from '../parts';
+import { NAV, statBelow } from '../model';
+import { formatDay } from '../../utils/dates';
+import { Ic, PinIcon, EditIcon, HelpIcon, GearIcon, ProfRow, Search, FilterBtn, Texts, Tags, CardArt, NoCard } from '../parts';
 import { useSlider, goNode, boxGo, relPageOf } from '../partsLib';
 import './manuskrypt.css';
 
@@ -35,14 +36,14 @@ function Top({ v }) {
   return (
     <header className="top">
       <nav>{NAV.map(n => <button key={n} className={n === v.nav ? 'on' : ''} aria-current={n === v.nav ? 'page' : undefined} onClick={() => v.navTo(n)}><Ic n={ICON[n]} s={19}/><span>{X.nav[n]}</span></button>)}</nav>
-      <div>{v.nav !== 'character' && <button className="heart" onClick={() => v.navTo('character')} aria-label={`${X.hp} ${h.hp.current} / ${h.hp.max}`}><Ic n="heart" s={18}/>{h.hp.current} / {h.hp.max}</button>}
+      <div><button className="heart" style={v.nav === 'character' ? { visibility: 'hidden' } : undefined} onClick={() => v.navTo('character')} aria-label={`${X.hp} ${h.hp.current} / ${h.hp.max}`}><Ic n="heart" s={18}/>{h.hp.current} / {h.hp.max}</button>
         <button onClick={() => v.open('help')} aria-label={v.T.UI.help}><HelpIcon/></button><button onClick={() => v.open('settings')} aria-label={v.T.UI.settings}><GearIcon/></button></div>
     </header>
   );
 }
 const Use = ({ v, r }) => { const n = v.usesLeft(r.kind, r.entry); return n == null ? null : <button className="use" disabled={!n} onClick={() => v.use(r.kind, r.entry)}>{v.X.use}</button>; };
 const FRow = ({ v, r, line }) => (
-  <div className={`fr${line ? ' line' : ''}`}><button onClick={() => v.go(r.kind, r.entry.name, r.id)}>{line && <Ic n={r.icon}/>}<b>{r.name}{r.qty > 1 && <em> ×{r.qty}</em>}{r.uses && <em> {r.uses[0]}/{r.uses[1]}</em>}</b><small>{r.sub}</small>{line && <Dots/>}</button>{r.right && <strong>{r.right}</strong>}<Use v={v} r={r}/></div>
+  <div className={`fr${line ? ' line' : ''}${statBelow(r) ? ' two' : ''}`}><button onClick={() => v.go(r.kind, r.entry.name, r.id)}>{line && <Ic n={r.icon}/>}<b>{r.name}{r.qty > 1 && <em> ×{r.qty}</em>}{r.uses && <em> {r.uses[0]}/{r.uses[1]}</em>}</b>{statBelow(r) ? <small className="st"><strong>{r.right}</strong>{r.sub && `, ${r.sub}`}</small> : <><small>{r.sub}</small>{line && <Dots/>}</>}</button>{r.right && !statBelow(r) && <strong>{r.right}</strong>}<Use v={v} r={r}/></div>
 );
 
 function Character({ v }) {
@@ -70,7 +71,7 @@ function Character({ v }) {
       <div className="roses">{h.abilities.map(a => <div key={a.key}><button onClick={a.edit}><Rose s={78} tone={a.score === best ? 'red' : ''}><b>{a.mod}</b></Rose><span>{a.label}</span>{!combat && <small>{a.score}</small>}</button>{combat && <button onClick={a.save.edit}><small>{X.saveShort} <b className={a.strong ? 'r' : ''}>{a.save.text}</b></small></button>}</div>)}</div>
       <Rule/><div className="stats">{h.stats.map(s => <button key={s.key} onClick={s.edit}><b>{s.text}</b><span>{s.short}</span></button>)}</div><Rule/>
       {combat ? <div className="lists">{[['abilities', X.abilities, X.noAbilities], ['ready', X.ready, X.noReady]].map(([k, t, none]) => <section key={k}><Rub n={v.lists[k].length}>{t}</Rub><div className="lk-y fade">{v.lists[k].map(r => <FRow key={`${r.kind}${r.id}`} v={v} r={r}/>)}{!v.lists[k].length && <p className="none">{none}</p>}</div></section>)}</div>
-        : <div className="profs lk-y"><Rub>{X.saves}</Rub><div className="cols">{h.saves.map(l => <ProfRow key={l.key} l={l} T={T}><Dots/></ProfRow>)}</div><Rub>{X.skills}</Rub><div className="cols">{h.skills.map(l => <ProfRow key={l.key} l={l} T={T}><Dots/></ProfRow>)}</div></div>}
+        : <div className="profs lk-y"><Rub>{X.saves}</Rub><div className="cols sv">{h.saves.map(l => <ProfRow key={l.key} l={l} T={T}><Dots/></ProfRow>)}</div><Rub>{X.skills}</Rub><div className="cols">{h.skills.map(l => <ProfRow key={l.key} l={l} T={T}><Dots/></ProfRow>)}</div></div>}
     </section>
   </>;
 }
@@ -78,7 +79,7 @@ function Character({ v }) {
 function Row({ r, v }) {
   const quest = v.kind === 'quests';
   return (
-    <button className={`row${r.id === v.selId ? ' on' : ''}${quest ? ' q' : ''}`} onClick={() => v.pick(r.id)} aria-current={r.id === v.selId}>
+    <button className={`row${r.id === v.selId ? ' on' : ''}${quest ? ' q' : ''}${statBelow(r) ? ' two' : ''}`} onClick={() => v.pick(r.id)} aria-current={r.id === v.selId}>
       {quest ? <Rose s={46} thin tone={{ completed: 'green', failed: 'red' }[r.entry.status] || ''}>{r.steps ? <b>{r.steps[0]}/{r.steps[1]}</b> : <Ic n={r.icon} s={20}/>}</Rose> : <span className={`t-${r.tone}`}><Ic n={r.icon}/></span>}
       <b>{r.name}{r.qty > 1 && <em> ×{r.qty}</em>}</b>{!quest && <Dots/>}{r.sub && <small>{r.sub}</small>}
       {r.uses && <strong>{r.uses[0]}/{r.uses[1]}</strong>}{r.right && <strong>{r.right}</strong>}{r.on && <Rose s={17} thin tone="red"/>}{r.pinned && <span className="t-gold"><PinIcon on s={16}/></span>}
@@ -92,7 +93,7 @@ function ListPage({ v }) {
       <div className="tabs" role="tablist">{v.tabs.map(t => <button key={t.id} role="tab" aria-selected={t.on} className={t.on ? 'on' : ''} onClick={t.go}>{t.label}<em>{t.n}</em></button>)}</div>
       <div className="tools"><Search v={v}/>{v.kind !== 'quests' && <FilterBtn v={v}/>}<button className="add" onClick={v.add}>+ {X.add}</button></div>
       <div className="lk-y fade rows" key={v.kind}>{v.list.sections.map(s => <section key={s.key}><Rub n={v.kind === 'quests' ? s.rows.length : null}>{s.title}</Rub>{s.rows.map(r => <Row key={r.id} r={r} v={v}/>)}</section>)}
-        {!v.list.shown && <p className="none">{v.query || v.filterCount ? X.nothing : X.empty[v.kind]}</p>}</div>
+        {!v.list.shown && <p className="none">{v.query || v.filterCount || v.total ? X.nothing : X.empty[v.kind]}</p>}</div>
       {(v.nav === 'equipment' || v.kind === 'npcs') && <footer><Rule/><div>
         {v.kind === 'npcs' ? v.relCounts.filter(([k, n]) => n && k !== 'hostile').map(([k, n]) => <span key={k}>{X.rel[k]} <b>{n}</b></span>)
           : v.kind === 'spells' ? <button className="slots" onClick={() => v.open('slots')}>{v.slots.map(s => <span key={s.lv}>{s.label} <b>{s.left}/{s.max}</b></span>)}<u>{X.slotsBtn}</u></button>
@@ -133,7 +134,7 @@ function Tree({ v }) {
 
 function CardPage({ v }) {
   const { detail: d, X, T } = v;
-  if (!d) return <section className="pg right"><p className="none pad">{X.noSel}</p></section>;
+  if (!d) return <section className="pg right"><NoCard v={v} btn="add"/></section>;
   const name = d.row.name;
   if (['inventory', 'skills', 'spells'].includes(d.kind)) return (
     <section className="pg right item">
@@ -157,7 +158,7 @@ function CardPage({ v }) {
       {rel ? <Tree key={d.id} v={v}/> : <>
         <Body d={d} X={X} className="cap">{d.quest && <div className="goals"><Rub end={<button className="use" onClick={d.quest.addGoal}>{X.addGoal.toLowerCase()}</button>}>{X.goals}</Rub>{d.quest.goals.map((g, i) => <button key={g.id ?? i} className={`goal${g.done ? ' on' : ''}`} role="checkbox" aria-checked={!!g.done} onClick={() => d.quest.flip(g.id)}><em>{ROMAN[i] || i + 1}</em><span>{g.text}</span><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="3" width="20" height="20"/>{g.done && <path d="M8 13 l4 4 l7 -9"/>}</svg></button>)}</div>}</Body>
         {d.quest ? <div className="seg3">{['active', 'completed', 'failed'].map(s => <button key={s} className={d.quest.status === s ? 'on' : ''} aria-pressed={d.quest.status === s} onClick={() => d.quest.setStatus(s)}>{T.LABELS.questStatus[s]}</button>)}</div>
-          : d.rel.sessions.length > 0 && <footer><Rule/><Rub n={d.rel.sessions.length} end={d.rel.sessions.length > 2 && <button className="use" onClick={() => v.setView('rel')}>{X.all}</button>}>{X.inChronicle}</Rub><div className="wk">{d.rel.sessions.slice(0, 2).map(s => <button key={s.id} onClick={() => v.go('sessions', s.title, s.id)}><em>{s.number}</em><span><b>{s.title?.trim() || X.session(s.number)}</b><small>{s.date}</small></span></button>)}</div></footer>}
+          : d.rel.sessions.length > 0 && <footer><Rule/><Rub n={d.rel.sessions.length} end={d.rel.sessions.length > 2 && <button className="use" onClick={() => v.setView('rel')}>{X.all}</button>}>{X.inChronicle}</Rub><div className="wk">{d.rel.sessions.slice(0, 2).map(s => <button key={s.id} onClick={() => v.go('sessions', s.title, s.id)}><em>{s.number}</em><span><b>{s.title?.trim() || X.session(s.number)}</b><small>{formatDay(s.date, v.lang)}</small></span></button>)}</div></footer>}
       </>}
     </section>
   );
@@ -200,7 +201,7 @@ function Chronicle({ v }) {
       <h1 className={sizeOf(c.sel.title)}>{c.sel.title}</h1><p className="sday">{X.session(c.sel.n)}, {c.sel.day}</p><Rule/>
       <Body d={d} X={X} className="cap"/>
       {c.inThis.length > 0 && <footer><Rule/><div className="lk-y ith">{c.inThis.map(n => <button key={n.key} onClick={() => goNode(v, n)}><span className={`t-${n.tone}`}><Ic n={n.icon} s={19}/></span>{n.name}</button>)}</div></footer>}
-    </> : <p className="none pad">{X.noSel}</p>}</section>
+    </> : <NoCard v={v} btn="add"/>}</section>
   </>;
 }
 

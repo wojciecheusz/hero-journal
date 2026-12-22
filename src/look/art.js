@@ -52,4 +52,12 @@ export function artFor(kind, entry) {
   return id ? byId.get(id) : null;
 }
 
+/* Rycina unikalna należy do wpisu, nie do jego nazwy: po zmianie nazwy
+   zapisuje się na stałe w polu `image` (chyba że nowa nazwa ma własną). */
+export function keepArt(kind, before, after) {
+  if (after.image !== undefined || (before.name ?? before.title) === (after.name ?? after.title)) return after;
+  const own = artFor(kind, { ...before, image: undefined });
+  return own && !artFor(kind, after) ? { ...after, image: own.id } : after;
+}
+
 export const ART_KIND_FOR = { npcs: 'person', factions: 'person', locations: 'place', inventory: 'item', skills: 'event', spells: 'event', sessions: 'event', quests: 'event', char: 'person' };

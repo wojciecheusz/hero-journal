@@ -1,3 +1,4 @@
+import { canonTag, hasTag } from '../utils/tags';
 import { today } from '../constants/gameConstants';
 import { SKILL_CATS_ENUM, ITEM_TYPES_ENUM, LOC_TYPES_ENUM, FACTION_TYPES_ENUM, FACTION_RANKS_ENUM, SPELL_LEVELS_ENUM, SPELL_SCHOOLS_ENUM, DAMAGE_TYPES_ENUM } from '../constants/enums';
 import { RECHARGE } from '../utils/items';
@@ -50,6 +51,33 @@ export function fieldsOf(kind, v, T, X) {
     },
   };
   return fields[kind]();
+}
+
+/* Tekst wpisany w pole „Nowy tag” albo „Treść celu”, ale jeszcze nie dodany,
+   liczy się jak dodany: „Zapisz” nie może go zgubić. */
+export function withPending(v, pend) {
+  const out = { ...v };
+  const tag = canonTag((pend.tags || '').trim().toLowerCase());
+  if (tag && !hasTag(v.tags || [], tag)) out.tags = [...(v.tags || []), tag];
+  const goal = (pend.kroks || '').trim();
+  if (goal) out.kroks = [...(v.kroks || []), { id: pend.goalId, text: goal, done: false }];
+  return out;
+}
+
+export const same = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
+
+/* Szkic pamięta też wartości, od których zaczęła się edycja. Jeśli wpis zmienił
+   się w międzyczasie, te pola czekają na decyzję zamiast nadpisać nowsze dane. */
+export const packDraft = (base, changed) => ({ v: 2, d: changed, b: Object.fromEntries(Object.keys(changed).map(k => [k, base[k] ?? null])) });
+export function openDraft(raw, base, isNew) {
+  if (!raw || typeof raw !== 'object') return { apply: null, conflict: null };
+  if (raw.v !== 2 || !raw.d) return { apply: raw, conflict: null };
+  const apply = {}, conflict = {};
+  Object.entries(raw.d).forEach(([k, x]) => {
+    if (isNew || same(raw.b?.[k], base[k])) apply[k] = x;
+    else if (!same(x, base[k])) conflict[k] = x;
+  });
+  return { apply: Object.keys(apply).length ? apply : null, conflict: Object.keys(conflict).length ? conflict : null };
 }
 
 /* Podsumowanie pola na liście po lewej */

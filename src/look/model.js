@@ -78,6 +78,9 @@ export function rowOf(kind, e, T) {
     default: return base;
   }
 }
+/* Długa nazwa obok liczb broni łamałaby się po jednym słowie, więc liczby idą pod nazwę */
+export const statBelow = r => !!r.right && String(r.right).length > 6 && r.name.length + String(r.right).length > 26;
+
 export function questProgress(q) {
   const k = q.kroks || [];
   return [k.filter(x => x.done).length, k.length];

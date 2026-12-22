@@ -8,7 +8,7 @@ import { consumeOnce, restoreCharges } from '../utils/items';
 import { formatDay } from '../utils/dates';
 import { plainText } from '../utils/markdown';
 import { TEXTS } from './texts';
-import { artFor } from './art';
+import { artFor, keepArt } from './art';
 import { BLANK, NAME_KEY, fieldsOf, flatSheet } from './schema';
 import {
   GROUPS, navOf, rowOf, sectionsOf, searchIn, filterGroups, applyFilters, relationsOf, isBlank,
@@ -77,7 +77,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
     if (e.id !== id) return e;
     const n = { ...e, ...p };
     if ('image' in p && p.image === undefined) delete n.image;
-    return n;
+    return keepArt(kind, e, n);
   })), [setList]);
   const create = (kind, v) => {
     const id = Date.now();
@@ -184,7 +184,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   const v = {
     T, X, lang, tab, nav, char, data, look, hero, heroArt, view, setView, combat, setCombat, lists, tabs, list, kind, detail, relPage, setRelPage,
     navTo: n => setTab(n === 'equipment' || n === 'world' ? (n === 'world' ? 'world-all' : 'equipment') : n),
-    query: q, setQuery: x => { setQuery(o => ({ ...o, [kind]: x })); setStart(null); }, filterCount: fl.length, openFilter: () => setPanel('filter'),
+    total: all.length, query: q, setQuery: x => { setQuery(o => ({ ...o, [kind]: x })); setStart(null); }, filterCount: fl.length, openFilter: () => setPanel('filter'),
     pick: id => pick(kind, id), selId: entry?.id, add: () => openNew(kind), go, use: spend, usesLeft: (k, e) => usesLeft(k, e, char),
     open: name => setPanel(name), rest: setRest, artHero: () => setPanel({ art: true, kind: 'char' }),
     coins: ['gold', 'silver', 'copper'].map(k => ({ key: k, n: parseInt(coins[k]) || 0, label: X[k], edit: e => openPad(e, { title: X.coins[k], mode: 'delta', value: parseInt(coins[k]) || 0, max: 999999, onSet: n => setChar(c => ({ ...c, coins: { ...c.coins, [k]: n } })) }) })),
@@ -208,7 +208,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
       {panel === 'help' && <HelpView X={X} nav={nav} onClose={close}/>}
       {panel === 'filter' && kind && list && <FilterView X={X} lang={lang} groups={filterGroups(kind, all, T, X)} value={fl} count={list.shown} onChange={f => setFilters(o => ({ ...o, [kind]: f }))} onClose={close}/>}
       {panel === 'sheet' && <HeroSheet T={T} X={X} char={char} onClose={close} onEdit={openSheet} onDetails={() => setPanel('details')} onArt={() => setPanel({ art: true, kind: 'char' })}/>}
-      {panel === 'details' && <HeroDetailsModal T={T} char={char} setChar={setChar} onClose={() => setPanel('sheet')}/>}
+      {panel === 'details' && <HeroDetailsModal T={T} char={char} setChar={fn => setChar(c => keepArt('char', c, typeof fn === 'function' ? fn(c) : fn))} onClose={() => setPanel('sheet')}/>}
       {panel === 'xp' && <XpModal T={T} char={char} setChar={setChar} onClose={close} startWithLevelUp/>}
       {panel === 'conditions' && <ConditionsModal T={T} char={char} setChar={setChar} onClose={close}/>}
       {panel === 'exhaustion' && <ExhaustionModal T={T} char={char} setChar={setChar} onClose={close}/>}

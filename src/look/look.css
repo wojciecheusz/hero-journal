@@ -27,7 +27,7 @@
   --gold: #c9983f; --goldT: #d3a552; --gl: 201,152,63; --fil: #e0bd68; --red: #8c2c20; --rl: 176,60,44; --redT: #e58068; --green: #9dbd84; --blue: #9ab6e6; --blueF: #27406b; --link: #e58068; --hi: #2b2524; --tab: #4b2428; --tabT: #e6d3b4; --tabI: #cfae72; --vine: #7f9a6a; --plate: #0b0b0f; --scrim: rgba(8,6,8,.62);
   --edge: 0 0 0 1px #6d5527, 6px 6px 0 -1px #a27f3c, 11px 11px 0 -2px #6d5527; --gut1: rgba(0,0,0,.35); --gut2: rgba(0,0,0,.75); --gut3: rgba(0,0,0,.30);
 }
-:root[data-look="gwiazdy"] { --fb: 'Figtree', system-ui, sans-serif; --fh: 'Marcellus', Georgia, serif; --ft: 'Marcellus', Georgia, serif; --r: 22px; --r2: 14px; --size: 17px; --ryc: rgb(214,221,250); --plate: #0a0e22; }
+:root[data-look="gwiazdy"] { --fb: 'Figtree', system-ui, sans-serif; --fh: 'Philosopher', 'Marcellus', Georgia, serif; --ft: 'Philosopher', 'Marcellus', Georgia, serif; --r: 22px; --r2: 14px; --size: 17px; --ryc: rgb(214,221,250); --plate: #0a0e22; }
 :root[data-look="gwiazdy"][data-mode="dark"] {
   color-scheme: dark;
   --bg: #0b1026; --bg2: #1d2354; --bg0: 11,16,38; --panel: #141a3e; --panel2: #0e1330; --field: #0f1533; --btn: rgba(11,16,38,.6); --prim: rgba(236,202,130,.16); --primT: #ecca82; --ink: #e9ecfb; --dim: #a3aad0; --line: #2b3360; --line2: #222a54;
@@ -35,8 +35,8 @@
 }
 :root[data-look="gwiazdy"][data-mode="light"] {
   color-scheme: light;
-  --bg: #dde3f6; --bg2: #fafaff; --bg0: 221,227,246; --panel: #f7f8fe; --panel2: #eceffb; --field: #ffffff; --btn: rgba(255,255,255,.75); --prim: #f6ecd6; --primT: #7a500c; --ink: #1c2250; --dim: #535b8c; --line: #c0c7e6; --line2: #d5daef;
-  --gold: #b07a1e; --goldT: #8a5c10; --gl: 176,122,30; --vio: #5f50c2; --vl: 95,80,194; --red: #b02f49; --rl: 176,47,73; --redT: #b02f49; --green: #1c7a64; --blue: #2b6ea8; --link: #8a5c10; --node: #ffffff; --nodeS: #e6e0fb; --bd: #8f98ca; --st: #4b52a0; --sk: #7b85c4; --rail: rgba(236,239,251,.85); --disc: #151b45; --disc2: #39408a; --halo: #eceffb; --scrim: rgba(28,34,80,.38);
+  --bg: #dde3f6; --bg2: #fafaff; --bg0: 221,227,246; --panel: #f7f8fe; --panel2: #eceffb; --field: #ffffff; --btn: rgba(255,255,255,.75); --prim: #f6ecd6; --primT: #7a500c; --ink: #1c2250; --dim: #454d7c; --line: #c0c7e6; --line2: #d5daef;
+  --gold: #b07a1e; --goldT: #744b08; --gl: 176,122,30; --vio: #5f50c2; --vl: 95,80,194; --red: #b02f49; --rl: 176,47,73; --redT: #b02f49; --green: #1c7a64; --blue: #205a8c; --link: #744b08; --node: #ffffff; --nodeS: #e6e0fb; --bd: #8f98ca; --st: #4b52a0; --sk: #7b85c4; --rail: rgba(236,239,251,.85); --disc: #151b45; --disc2: #39408a; --halo: #eceffb; --scrim: rgba(28,34,80,.38);
 }
 
 /* Stare okna (awans, stany, odpoczynek, szczegóły) dostają kolory stylu */
@@ -141,6 +141,8 @@ body:has(.lk-edit, .lk-panel, .lk-pad, .hj-modal, .modal-box) .lk-root .ryc *, .
 .lk-edit { position: fixed; left: 0; right: 0; z-index: 1000; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 400 18px/1.4 var(--fb); }
 .lk-bar { flex: none; display: grid; grid-template-columns: 1fr minmax(0, 2fr) 1fr; align-items: center; gap: 16px; padding: calc(9px + var(--hj-safe-top)) 36px 9px; border-bottom: 1px solid var(--gold); background: var(--panel); }
 .lk-edit.kb .lk-bar { padding-top: max(9px, var(--hj-safe-top)); }
+.lk-clash { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 36px; background: var(--prim); border-bottom: 1px solid var(--gold); } .lk-clash p { flex: 1; min-width: 0; line-height: 1.25; }
+.nocard { margin: auto; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; } .nocard small { max-width: 320px; } .nocard button { margin-top: 6px !important; } .filt:disabled { opacity: .45; }
 .lk-bar > .lk-btn { justify-self: start; min-width: 112px; } .lk-bar > .lk-btn:last-child { justify-self: end; }
 .lk-bar > div { text-align: center; min-width: 0; line-height: 1.2; } .lk-bar b { display: block; font: 600 20px/1.2 var(--fh); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lk-bar small { color: var(--dim); font-size: 15px; }
 .lk-body { flex: 1; min-height: 0; display: grid; gap: 28px; padding: 16px 36px calc(14px + var(--hj-safe-bottom)); }

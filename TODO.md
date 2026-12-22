@@ -3,6 +3,15 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P40 — Poprawki po audycie nowego wyglądu (2026-12-22) — UKOŃCZONE
+- [x] Edycja: „Zapisz” dołącza wpisany, niedodany tag i cel. Stary szkic nie nadpisuje
+      nowszych zmian, przy różnicy okno pyta o wersję (`packDraft`, `openDraft`).
+- [x] Własna rycina zostaje przy wpisie po zmianie nazwy (`keepArt`), a wszystkie
+      ryciny są w pamięci offline (`vite.config.js`).
+- [x] Układ: większe pola na Postaci, stałe zakładki, długie nazwy i liczby,
+      ścieżka Kroniki, etykiety Powiązań, cele zadań, kontrast jasnych Gwiazd.
+- [x] Puste listy zapraszają do dodania wpisu, reset proponuje pobranie kopii.
+
 ### ✅ P39 — Nowy wygląd na iPada: trzy style (2026-12-22) — UKOŃCZONE
 - [x] `src/look/`: nowy interfejs obok starego, na tych samych danych. Style
       Mroczne fantasy, Iluminowany manuskrypt, Magia i gwiazdy (każdy z własnym
