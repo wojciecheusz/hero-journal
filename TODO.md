@@ -3,6 +3,14 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P38 — Linki w całym Świecie (2026-12-22) — UKOŃCZONE
+- [x] Nazwy w opisach i polach postaci, miejsc i frakcji są linkami do innych
+      wpisów (`shared/Links.jsx`, dane z `LinksContext`); wpis nie linkuje do siebie.
+- [x] Frakcje też są linkowane, również w Kronice.
+- [x] „Pojawia się w Kronice” na karcie: sesje, w których pada nazwa wpisu.
+- [x] Przejście z linku czyści wyszukiwanie i filtry, które ukryłyby wpis,
+      i przewija tylko raz (wcześniej przy każdej zmianie listy).
+
 ### ✅ P37 — Linki dla odmienionych imion i czytelna góra ekranu na iPadzie (2026-12-22) — UKOŃCZONE
 - [x] `utils/entityLinks.js`: linki w Kronice łapią polską odmianę („Alistaira”,
       „Valerius'a Thorne'a”), nazwę bez dopisku w nawiasie, przydomek z cudzysłowu

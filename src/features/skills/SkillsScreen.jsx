@@ -31,7 +31,7 @@ function SkillsScreen({ skills, setSkills, openEntity }) {
   const [editing, setEditing] = useState(null);
 
   const { expanded, setExpanded, activeTag, setActiveTag, allTags, upd, toggle } = useEntityList(skills, setSkills);
-  useScrollToEntity(openEntity, skills, setExpanded);
+  useScrollToEntity(openEntity, skills, setExpanded, { tab: "skills" });
 
   const inUseCount  = skills.filter(s => s.inUse).length;
   const toggleInUse = id => setSkills(l => l.map(x => x.id === id ? { ...x, inUse: !x.inUse } : x));

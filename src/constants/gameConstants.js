@@ -147,6 +147,7 @@ export const CHAR_SLOTS = ["char","inventory","npcs","locations","skills","spell
 export const LEGEND_ITEMS = [
   { type: "npc",       color: "rgba(201,148,62,0.35)", border: "rgba(201,148,62,0.7)" },
   { type: "location",  color: "rgba(74,138,170,0.35)", border: "rgba(74,138,170,0.7)" },
+  { type: "faction",   color: "rgba(176,104,60,0.35)", border: "rgba(176,104,60,0.7)" },
   { type: "quest",     color: "rgba(170,68,68,0.35)",  border: "rgba(170,68,68,0.7)" },
   { type: "inventory", color: "rgba(58,138,90,0.35)",  border: "rgba(58,138,90,0.7)" },
   { type: "skill",     color: "rgba(122,90,170,0.35)", border: "rgba(122,90,170,0.7)" },

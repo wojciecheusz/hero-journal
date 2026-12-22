@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildLinkMatcher, splitByLinks } from '../utils/entityLinks';
+import { buildLinkMatcher, splitByLinks, linkableEntities, sessionsMentioning } from '../utils/entityLinks';
 
 const npc = name => ({ name, tab: 'npcs', type: 'npc' });
 const links = (text, entities) => splitByLinks(text, buildLinkMatcher(entities))
@@ -34,5 +34,31 @@ describe('linki w notatkach', () => {
     expect(splitByLinks(text, buildLinkMatcher(CAST)).map(p => p.text ?? p).join('')).toBe(text);
     expect(splitByLinks('tekst', buildLinkMatcher([]))).toEqual(['tekst']);
     expect(splitByLinks('', null)).toEqual([]);
+  });
+});
+
+describe('sesje, w których pada wpis', () => {
+  const matcher = buildLinkMatcher(linkableEntities({
+    factions: [{ name: 'Gildia "Cieniste Dłonie"' }, { name: 'Wspólna' }], npcs: [{ name: THORNE }, { name: 'Wspólna' }],
+    locations: [{ name: 'Turndorf' }], quests: [], inventory: [], skills: [],
+  }));
+  const sessions = [
+    { id: 1, title: 'Droga do Turndorfu', notes: 'Valerius nas zdradził Cienistym Dłoniom.' },
+    { id: 2, title: '#2' },
+    { id: 3, title: '#3', notes: 'Wspólna i Valerius Thorne' },
+  ];
+  const ids = (tab, name) => sessionsMentioning(sessions, matcher, { tab, name }).map(s => s.id);
+
+  it('szuka w tytule i notatkach, także odmienionych i skróconych nazw', () => {
+    expect(ids('npcs', THORNE)).toEqual([1, 3]);
+    expect(ids('locations', 'Turndorf')).toEqual([1]);
+    expect(ids('factions', 'Gildia "Cieniste Dłonie"')).toEqual([1]);
+  });
+  it('przy tej samej nazwie postać ma pierwszeństwo przed frakcją', () => {
+    expect(ids('npcs', 'Wspólna')).toEqual([3]);
+    expect(ids('factions', 'Wspólna')).toEqual([]);
+  });
+  it('bez wpisów niczego nie znajduje', () => {
+    expect(sessionsMentioning(sessions, null, { tab: 'npcs', name: 'Jon' })).toEqual([]);
   });
 });

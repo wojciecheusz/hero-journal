@@ -32,7 +32,7 @@ function InventoryScreen({ inventory, setInventory, openEntity }) {
   const [editing, setEditing] = useState(null); // { item, isNew }
 
   const { expanded, setExpanded, activeTag, setActiveTag, allTags, upd, toggle } = useEntityList(inventory, setInventory);
-  useScrollToEntity(openEntity, inventory, setExpanded);
+  useScrollToEntity(openEntity, inventory, setExpanded, { tab: "inventory" });
 
   const toggleEquip = id => setInventory(inv => inv.map(x => x.id === id ? { ...x, equipped: !x.equipped } : x));
   const saveItem = item => setInventory(inv => item.id

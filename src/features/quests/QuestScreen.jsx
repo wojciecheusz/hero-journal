@@ -24,7 +24,7 @@ function QuestScreen({ quests, setQuests, openEntity }) {
   const [editing, setEditing] = useState(null);
 
   const { expanded, setExpanded, upd, toggle } = useEntityList(quests, setQuests);
-  useScrollToEntity(openEntity, quests, setExpanded);
+  useScrollToEntity(openEntity, quests, setExpanded, { tab: "quests" });
 
   const saveQuest = quest => setQuests(q => quest.id
     /* Kroki edytuje się w karcie, nie w oknie — bierzemy zawsze aktualne */

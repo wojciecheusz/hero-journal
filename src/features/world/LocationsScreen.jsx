@@ -1,4 +1,4 @@
-import { useState, memo } from 'react';
+import { useState, useCallback, memo } from 'react';
 import { LOC_TYPES, LOC_TYPE_ICONS } from '../../constants/gameConstants';
 import { LOC_TYPE } from '../../constants/enums.js';
 import { TagsEditor } from '../../shared/ui';
@@ -10,6 +10,7 @@ import ListToolbar from '../../shared/ListToolbar';
 import EntityCard, { TagList } from '../../shared/EntityCard';
 import EntityEditModal, { ChoiceChips, RichTextArea } from '../../shared/EntityEditModal';
 import RichText from '../../shared/RichText';
+import { Mentions } from '../../shared/Links';
 import { matchesSearch } from '../../utils/search';
 import { plainText } from '../../utils/markdown';
 
@@ -25,7 +26,8 @@ function LocationsScreen({ locations, setLocations, openEntity }) {
   const [editing, setEditing] = useState(null);
 
   const { expanded, setExpanded, activeTag, setActiveTag, allTags, upd, toggle } = useEntityList(locations, setLocations);
-  useScrollToEntity(openEntity, locations, setExpanded);
+  const showAll = useCallback(() => { setSearch(''); setFilterType(null); setActiveTag(null); }, [setActiveTag]);
+  useScrollToEntity(openEntity, locations, setExpanded, { tab: "locations", onReveal: showAll });
 
   const displayLocType = type => T.LABELS.locType[type] || type;
   const saveLoc   = loc => setLocations(l => loc.id ? l.map(x => x.id === loc.id ? loc : x) : [...l, { ...loc, id: Date.now(), pinned: false }]);
@@ -65,7 +67,8 @@ function LocationsScreen({ locations, setLocations, openEntity }) {
               {(loc.tags || []).slice(0, 3).map(t => <span key={t} className="meta-sub">{displayTag(t, lang)}</span>)}
             </>}
             preview={loc.notes ? plainText(loc.notes) : null}>
-            <RichText text={loc.notes}/>
+            <RichText text={loc.notes} self={{ tab: "locations", name: loc.name }}/>
+            <Mentions self={{ tab: "locations", name: loc.name }}/>
             <TagList tags={loc.tags}/>
           </EntityCard>
         ))}

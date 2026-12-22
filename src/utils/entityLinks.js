@@ -78,7 +78,7 @@ export function splitByLinks(text, matcher) {
     const cand = matcher.candidates[m.slice(1).findIndex(g => g !== undefined)];
     /* Środek innego słowa albo pospolite słowo małą literą („jony" dla postaci Jon) */
     const inWord = m.index > 0 && LETTER.test(text[m.index - 1]);
-    const isName = cand.entity.type === 'npc' || cand.entity.type === 'location';
+    const isName = ['npc', 'location', 'faction'].includes(cand.entity.type);
     const lowercase = isName && found.toLowerCase() !== cand.entity.name.toLowerCase() && found[0] !== found[0].toUpperCase();
     if (inWord || lowercase) { re.lastIndex = m.index + 1; continue; }
     if (m.index > last) out.push(text.slice(last, m.index));
@@ -89,11 +89,29 @@ export function splitByLinks(text, matcher) {
   return out;
 }
 
+/* Wpisy wspomniane w sesji; sesje są niezmienne, więc wynik trzymamy przy obiekcie sesji */
+const cache = new WeakMap();
+function mentionedIn(session, matcher) {
+  if (!cache.has(matcher)) cache.set(matcher, new WeakMap());
+  const bySession = cache.get(matcher);
+  if (!bySession.has(session)) {
+    const text = `${session.title || ''}\n${session.notes || ''}`;
+    bySession.set(session, new Set(splitByLinks(text, matcher).filter(p => p.entity).map(p => p.entity)));
+  }
+  return bySession.get(session);
+}
+
+/** Sesje, w których pada nazwa wpisu { tab, name } */
+export function sessionsMentioning(sessions, matcher, { tab, name }) {
+  if (!matcher) return [];
+  return sessions.filter(s => [...mentionedIn(s, matcher)].some(e => e.tab === tab && e.name === name));
+}
+
 /* Lista wpisów, do których prowadzą linki z notatek; ta sama nazwa → wygrywa późniejsza lista */
-export function linkableEntities(npcs, locations, quests, inventory, skills) {
+export function linkableEntities({ factions, npcs, locations, quests, inventory, skills }) {
   const of = (list, tab, type) => list.filter(e => e.name).map(e => ({ name: e.name, tab, type }));
   return [
-    ...of(npcs, "npcs", "npc"), ...of(locations, "locations", "location"), ...of(quests, "quests", "quest"),
+    ...of(factions, "factions", "faction"), ...of(npcs, "npcs", "npc"), ...of(locations, "locations", "location"), ...of(quests, "quests", "quest"),
     ...of(inventory, "inventory", "inventory"), ...of(skills, "skills", "skill"),
   ];
 }

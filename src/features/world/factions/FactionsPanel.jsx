@@ -1,4 +1,4 @@
-import { useState, memo } from 'react';
+import { useState, useCallback, memo } from 'react';
 import { FACTION_TYPES, FACTION_RANKS, FACTION_RANK_ICONS, FACTION_TYPE_ICONS } from '../../../constants/gameConstants';
 import { FACTION_TYPE, FACTION_RANK } from '../../../constants/enums.js';
 import { TagsEditor } from '../../../shared/ui';
@@ -10,6 +10,7 @@ import ListToolbar from '../../../shared/ListToolbar';
 import EntityCard, { FieldGrid, TagList } from '../../../shared/EntityCard';
 import EntityEditModal, { ChoiceChips, RichTextArea } from '../../../shared/EntityEditModal';
 import RichText from '../../../shared/RichText';
+import { Mentions } from '../../../shared/Links';
 import { matchesSearch } from '../../../utils/search';
 import { plainText } from '../../../utils/markdown';
 
@@ -32,7 +33,8 @@ function FactionsPanel({ factions, setFactions, openEntity }) {
   const [editing, setEditing] = useState(null);
 
   const { expanded, setExpanded, activeTag, setActiveTag, allTags, upd, toggle } = useEntityList(factions, setFactions);
-  useScrollToEntity(openEntity, factions, setExpanded);
+  const showAll = useCallback(() => { setSearch(''); setFilterType(null); setFilterRank(null); setActiveTag(null); }, [setActiveTag]);
+  useScrollToEntity(openEntity, factions, setExpanded, { tab: "factions", onReveal: showAll });
 
   const displayFactionType = type => T.LABELS.factionType[type] || type;
   const displayFactionRank = rank => T.LABELS.factionRank[rank] || rank;
@@ -67,6 +69,7 @@ function FactionsPanel({ factions, setFactions, openEntity }) {
         {visible.map(fac => {
           const rank = fac.rank || FACTION_RANK.UNKNOWN;
           const tone = RANK_TONE[rank] || "unknown";
+          const self = { tab: "factions", name: fac.name };
           return (
             <EntityCard key={fac.id} id={fac.id}
               icon={FACTION_TYPE_ICONS[fac.type] || FACTION_RANK_ICONS[rank]} iconTone={tone} title={fac.name}
@@ -79,10 +82,11 @@ function FactionsPanel({ factions, setFactions, openEntity }) {
                 {fac.type && <span className="meta-badge">{displayFactionType(fac.type)}</span>}
               </>}
               preview={fac.goal || (fac.notes ? plainText(fac.notes) : null)}>
-              <FieldGrid fields={[
+              <FieldGrid self={self} fields={[
                 [F.leader, fac.leader], [F.headquarters, fac.headquarters], [F.goal, fac.goal],
               ]}/>
-              <RichText text={fac.notes}/>
+              <RichText text={fac.notes} self={self}/>
+              <Mentions self={self}/>
               <TagList tags={fac.tags}/>
             </EntityCard>
           );

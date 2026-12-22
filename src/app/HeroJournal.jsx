@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { useLocation } from 'wouter';
 import {
   CHAR_SLOTS, saveChar, saveProfiles, load, save,
@@ -28,6 +28,8 @@ import { LangContext, TRANSLATIONS, useT } from '../i18n/translations';
 import { ProfileScreen, HeroWizard } from '../features/profiles/ProfileScreen';
 import { ResetModal } from '../shared/ui';
 import ErrorBoundary from './ErrorBoundary';
+import { LinksContext } from '../shared/LinksContext';
+import { buildLinkMatcher, linkableEntities } from '../utils/entityLinks';
 import { setQuotaExceededHook } from '../utils/storage';
 import Icon from '../shared/icons';
 import { totalLevelOf } from '../utils/character';
@@ -131,10 +133,10 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
   const { syncWarning, syncFailed, dismissSyncError } = useCloudSaveQueue(user);
 
   /* ── Nawigacja ───────────────────────────────────────────────── */
-  const handleNavigate = useCallback((tt, name = null) => {
+  const handleNavigate = useCallback((tt, name = null, id = null) => {
     setTab(tt);
-    setOpenEntity(name ? { tab: tt, name } : null);
-  }, []);
+    setOpenEntity(name || id != null ? { tab: tt, name, id } : null);
+  }, [setTab]);
 
   /* ── Zarządzanie profilami ───────────────────────────────────── */
   const switchProfile = useCallback(id => {
@@ -199,6 +201,11 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
   const { char, inventory, npcs, locations, skills, spells, sessions, quests, factions } = data;
   const pb = char.profBonus || 2;
 
+  /* Linki między wpisami (P38): wspólne dla Kroniki i Świata */
+  const matcher = useMemo(() => buildLinkMatcher(linkableEntities({ factions, npcs, locations, quests, inventory, skills })),
+    [factions, npcs, locations, quests, inventory, skills]);
+  const links = useMemo(() => ({ matcher, sessions, onNavigate: handleNavigate }), [matcher, sessions, handleNavigate]);
+
   /* ── Zlokalizowane dane ───────────────────────────────────────── */
   const T                = TRANSLATIONS[lang];
   const navGroupsDesktop = getNavGroupsDesktop(lang);  // sidebar + dolne menu mobilne
@@ -227,6 +234,7 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
   /* ── Główny widok aplikacji ───────────────────────────────────── */
   return (
     <LangContext.Provider value={lang}>
+    <LinksContext.Provider value={links}>
     <div className="hj-root">
       {showReset && <ResetModal onConfirm={handleReset} onCancel={() => setShowReset(false)}/>}
       {restModal && <RestModal type={restModal} char={char} setChar={setChar} inventory={inventory} setInventory={setInventory} onClose={() => setRestModal(null)}/>}
@@ -305,7 +313,7 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
           {tab === "factions"  && <FactionsPanel   factions={factions}   setFactions={setFactions}   openEntity={openEntity}/>}
         </>}
 
-        {tab === "sessions"  && <SessionsScreen   sessions={sessions}   setSessions={setSessions}      npcs={npcs} locations={locations} quests={quests} inventory={inventory} skills={skills} onNavigate={handleNavigate}/>}
+        {tab === "sessions"  && <SessionsScreen   sessions={sessions}   setSessions={setSessions}      npcs={npcs} locations={locations} factions={factions} quests={quests} inventory={inventory} skills={skills} openEntity={openEntity}/>}
         {tab === "quests"    && <QuestScreen       quests={quests}       setQuests={setQuests}       openEntity={openEntity}/>}
       </Suspense>
       </ErrorBoundary>
@@ -323,6 +331,7 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
       )}
       {DICE_FAB_ENABLED && showDice && <DiceRoller onClose={() => setShowDice(false)}/>}
     </div>
+    </LinksContext.Provider>
     </LangContext.Provider>
   );
 }
