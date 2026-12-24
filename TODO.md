@@ -3,6 +3,12 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P44 — Nazwy z notatek bez własnego wpisu (2026-12-25) — UKOŃCZONE
+- [x] Podręczne → Szukaj podpowiada nazwy własne z Kroniki i opisów, które nie mają karty
+      (`look/names.js`): łączy odmiany („Alyssa”, „Alyssy”), pokazuje fragmenty tekstu.
+- [x] Jednym dotknięciem otwiera nową postać, miejsce albo frakcję z wpisaną nazwą;
+      „Pomiń na stałe” zapamiętuje urządzenie (`hjskip:…`).
+
 ### ✅ P43 — Ostatnio usunięte i codzienne kopie (2026-12-25) — UKOŃCZONE
 - [x] Usunięty wpis trafia do listy na urządzeniu (`look/trash.js`, klucz `hjtrash:…`,
       100 wpisów) i wraca z Ustawień, także po zamknięciu aplikacji.

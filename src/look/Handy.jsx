@@ -8,6 +8,7 @@ import { Seg } from './EditWindow';
 import { SearchIcon } from './parts';
 import { rowOf } from './model';
 import { today } from '../constants/gameConstants';
+import { readSkipped, unknownNames, writeSkipped } from './names';
 import DicePage from './DicePage';
 import { noteTarget, searchAll } from './handyLib';
 
@@ -36,7 +37,27 @@ function Note({ X, lang, pid, sessions, onNote }) {
   );
 }
 
-function Find({ T, X, data, onOpen }) {
+/* Nazwy z notatek, które nie mają jeszcze własnego wpisu */
+function Names({ X, pid, data, matcher, onOpen, onNew }) {
+  const N = X.handy;
+  const [skip, setSkip] = useState(() => readSkipped(pid));
+  const [cur, setCur] = useState(null);
+  const [all, setAll] = useState(false);
+  const list = useMemo(() => unknownNames(data, matcher, skip), [data, matcher, skip]);
+  if (!list.length) return null;
+  return (
+    <section className="lk-names"><h3 className="lk-h"><span>{N.names} {list.length}</span><i/></h3>
+      {!cur && <p className="lk-note">{N.namesNote}</p>}
+      <div>{(all ? list : list.slice(0, 10)).map(g => <button key={g.key} className={`lk-chip${cur?.key === g.key ? ' on' : ''}`} aria-expanded={cur?.key === g.key} onClick={() => setCur(cur?.key === g.key ? null : g)}>{g.name}{g.places.length > 1 && <small> {g.places.length}</small>}</button>)}
+        {!all && list.length > 10 && <button className="lk-chip" onClick={() => setAll(true)}>{N.namesMore(list.length - 10)}</button>}</div>
+      {cur && <div className="lk-name"><b>{cur.name}</b>
+        {cur.places.slice(0, 3).map(p => <button key={`${p.kind}${p.entry.id}`} onClick={() => onOpen(p.kind, p.entry)}><small>{(p.entry.name ?? p.entry.title ?? '').trim() || X.session(p.entry.number)}</small><span>{p.text}</span></button>)}
+        <div className="lk-opts">{['npcs', 'locations', 'factions'].map(k => <button key={k} onClick={() => onNew(k, cur.name)}>+ {N.as[k]}</button>)}<button className="skip" onClick={() => { setSkip(writeSkipped(pid, [...skip, cur.key])); setCur(null); }}>{N.skip}</button></div></div>}
+    </section>
+  );
+}
+
+function Find({ T, X, pid, data, matcher, onOpen, onNew }) {
   const N = X.handy;
   const [q, setQ] = useState('');
   const groups = useMemo(() => searchAll(data, q), [data, q]);
@@ -45,6 +66,7 @@ function Find({ T, X, data, onOpen }) {
     <label className="lk-find"><SearchIcon/><input type="search" autoFocus enterKeyHint="search" value={q} placeholder={N.findPh} aria-label={N.findPh} onChange={e => setQ(e.target.value)}/>
       {q && <button onClick={() => setQ('')} aria-label={X.clear}><Icon name="close"/></button>}</label>
     <div className="lk-found">
+      {!q.trim() && <Names X={X} pid={pid} data={data} matcher={matcher} onOpen={onOpen} onNew={onNew}/>}
       {!q.trim() && groups.length > 0 && <p className="lk-note">{N.pinned}</p>}
       {!groups.length && <p className="lk-note">{q.trim() ? X.nothing : N.findHint}</p>}
       {groups.map(g => <section key={g.kind}><h3 className="lk-h"><span>{label[g.kind]} {g.items.length}</span><i/></h3>
@@ -57,7 +79,7 @@ function Find({ T, X, data, onOpen }) {
 }
 
 /* Panel „Podręczne": notatka, szukanie i kości dostępne z każdego ekranu */
-export default function Handy({ T, X, lang, pid, data, hero, rolls, roller, page, setPage, onNote, onOpen, onClose }) {
+export default function Handy({ T, X, lang, pid, data, matcher, hero, rolls, roller, page, setPage, onNote, onOpen, onNew, onClose }) {
   useEscape(onClose);
   const box = useViewport();
   return (
@@ -66,7 +88,7 @@ export default function Handy({ T, X, lang, pid, data, hero, rolls, roller, page
       <section className={`lk-panel side handy p-${page}`} role="dialog" aria-modal="true" aria-label={X.handy.title} style={{ top: box.top, bottom: 'auto', height: box.height }}>
         <header><Seg value={page} label={X.handy.title} onChange={setPage} options={['note', 'find', 'dice'].map(k => [k, X.handy.pages[k]])}/><button className="lk-close" onClick={onClose} aria-label={X.close}><Icon name="close"/></button></header>
         <div className="lk-scroll">
-          {page === 'note' ? <Note X={X} lang={lang} pid={pid} sessions={data.sessions} onNote={onNote}/> : page === 'dice' ? <DicePage T={T} X={X} lang={lang} data={data} hero={hero} rolls={rolls} roller={roller}/> : <Find T={T} X={X} data={data} onOpen={onOpen}/>}
+          {page === 'note' ? <Note X={X} lang={lang} pid={pid} sessions={data.sessions} onNote={onNote}/> : page === 'dice' ? <DicePage T={T} X={X} lang={lang} data={data} hero={hero} rolls={rolls} roller={roller}/> : <Find T={T} X={X} pid={pid} data={data} matcher={matcher} onOpen={onOpen} onNew={onNew}/>}
         </div>
       </section>
     </Portal>
