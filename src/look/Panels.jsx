@@ -13,7 +13,7 @@ export function Toast({ toast, X, onClose }) {
   return <Portal><div className="lk-toast" role="status"><span>{toast.text}</span>{toast.undo && <button onClick={() => { toast.undo(); onClose(); }}>{X.undo}</button>}</div></Portal>;
 }
 
-function Sheet({ title, onClose, X, children, className = '' }) {
+export function Sheet({ title, onClose, X, children, className = '' }) {
   useEscape(onClose);
   return (
     <Portal>
@@ -67,6 +67,8 @@ export function SettingsView({ T, X, lang, look, setLook, hero, api, onClose }) 
           <Line title={S.exp} note={S.expNote}><button className="lk-btn main" onClick={api.onExport}>{S.expBtn}</button></Line>
           <Line title={S.imp} note={error ? <em className="bad">{T.UI.importError}</em> : S.impNote}><button className="lk-btn" onClick={() => file.current.click()}>{S.impBtn}</button></Line>
           <input ref={file} type="file" accept=".json,application/json" hidden onChange={load}/>
+          <Line title={X.rescue.backups} note={X.rescue.backupsShort}><button className="lk-btn" onClick={api.openBackups}>{S.browse}</button></Line>
+          <Line title={X.rescue.trash} note={X.rescue.trashN(api.trashN)}><button className="lk-btn" disabled={!api.trashN} onClick={api.openTrash}>{S.browse}</button></Line>
           {api.user && api.onLogout && <Line title={S.google} note={S.logged}><button className="lk-btn" onClick={run(api.onLogout)}>{S.logout}</button></Line>}
           <H>{S.danger}</H>
           <Line title={S.reset} note={S.resetNote}><button className="lk-btn bad" onClick={run(api.openReset)}>{S.resetBtn}</button></Line>
