@@ -38,12 +38,15 @@ const pl = {
     engraving: 'Rycina', noEngraving: 'Bez ryciny', auto: 'Rycina tego wpisu', chosen: 'wybrana', inLibrary: n => `${n} w bibliotece`, recharge: 'Odnawianie', max: 'Najwięcej', left: 'Zostało', newTag: 'Nowy tag…', addTag: 'Dodaj', date: 'Data',
   },
   handy: {
-    title: 'Podręczne', pages: { note: 'Notatka', find: 'Szukaj', dice: 'Kości' }, note: 'Szybka notatka', notePh: 'Co się właśnie wydarzyło? Nazwy postaci i miejsc same staną się linkami.', where: 'Gdzie zapisać',
+    title: 'Podręczne', pages: { note: 'Notatka', recap: 'Ostatnio', find: 'Szukaj', dice: 'Kości' }, note: 'Szybka notatka', notePh: 'Co się właśnie wydarzyło? Nazwy postaci i miejsc same staną się linkami.', where: 'Gdzie zapisać',
     toLast: 'Dopisz do ostatniego wpisu', toNew: 'Nowy wpis w Kronice', save: 'Zapisz notatkę', added: n => `Dopisano do: ${n}`, created: n => `Dodano wpis: ${n}`,
     findPh: 'Szukaj we wszystkich działach', findHint: 'Znajdziesz tu postacie, miejsca, frakcje, zadania, wpisy Kroniki, przedmioty, zdolności i czary.', pinned: 'Przypięte wpisy. Wpisz słowo, żeby szukać wszędzie.',
     names: 'Nazwy bez wpisu', namesNote: 'Padają w notatkach i opisach, ale nie mają jeszcze swojej karty. Dotknij nazwy, żeby ją dodać.', namesMore: n => `Jeszcze ${n}`, as: { npcs: 'Postać', locations: 'Miejsce', factions: 'Frakcja' }, skip: 'Pomiń na stałe',
     diceHint: 'Dotknij testu, ataku albo złóż własny rzut z kości.', roll: 'Rzut', throw: 'Rzuć', pickDice: 'Wybierz kości', rollCheck: m => `Rzuć k20 ${m.replace('-', '−')}`, mode: 'Rodzaj testu', normal: 'Zwykły', adv: 'Ułatwienie', dis: 'Utrudnienie',
     attacks: 'Ataki i zdolności', hit: 'trafienie', crit: 'krytyk', checks: 'Testy umiejętności', raw: 'Testy cech', history: 'Poprzednie rzuty', nat20: 'Naturalna 20', nat1: 'Naturalna 1',
+  },
+  recap: {
+    none: 'Tu pojawią się ostatnie wpisy Kroniki.', empty: 'Ten wpis nie ma jeszcze notatek.', openEntry: 'Otwórz w Kronice', quests: 'Zadania w toku', next: t => `Teraz: ${t}`, cast: 'Pojawili się', hero: 'Stan bohatera', slots: 'Komórki', fresh: 'W pełni sił: zdrowie, czary i zdolności są odnowione.',
   },
   rescue: {
     trash: 'Ostatnio usunięte', trashN: n => (n ? `Wpisów do przywrócenia: ${n}` : 'Nic tu nie ma.'), trashNote: 'Usunięte na tym iPadzie, najnowsze na górze. Mieści się tu 100 wpisów.', trashEmpty: 'Nic tu nie ma. Usunięte wpisy będą czekać w tym miejscu.', deletedOn: d => `usunięto ${d}`, restore: 'Przywróć', restored: n => `Przywrócono: ${n}`,
@@ -92,7 +95,7 @@ const pl = {
       ['Stan', 'Aktywne, ukończone albo nieudane. Zadanie samo przejdzie do właściwej części listy.'],
     ],
     common: [
-      ['Podręczne', 'Pióro obok pomocy otwiera szybką notatkę, szukanie we wszystkich działach i kości. Notatka trafia do dzisiejszego wpisu Kroniki albo zaczyna nowy. W „Szukaj” zobaczysz też nazwy z notatek, które nie mają jeszcze wpisu.'],
+      ['Podręczne', 'Pióro obok pomocy otwiera szybką notatkę, szukanie we wszystkich działach i kości. Notatka trafia do dzisiejszego wpisu Kroniki albo zaczyna nowy. „Ostatnio” przypomina przed grą ostatnie wpisy, zadania w toku i stan bohatera. W „Szukaj” zobaczysz też nazwy z notatek, które nie mają jeszcze wpisu.'],
       ['Kości', 'W Podręcznych rzucisz na umiejętność, obronę, atak i obrażenia, także z ułatwieniem. Rzut znajdziesz też na klawiaturze liczb, gdy dotkniesz umiejętności lub cechy.'],
       ['Edycja', 'Ołówek otwiera okno edycji. Pole zawsze jest widoczne nad klawiaturą, a szkic zapisuje się sam. Zmiana wchodzi po „Zapisz”. Jeśli wpis zmienił się od czasu szkicu, aplikacja zapyta, którą wersję zostawić.'],
       ['Usunięte i kopie', 'Usunięty wpis przywrócisz w Ustawieniach, w „Ostatnio usunięte”. Tam są też kopie bohatera z ostatnich 14 dni gry.'],
@@ -141,12 +144,15 @@ const en = {
     engraving: 'Engraving', noEngraving: 'No engraving', auto: 'Engraving for this entry', chosen: 'chosen', inLibrary: n => `${n} in library`, recharge: 'Recharge', max: 'Maximum', left: 'Left', newTag: 'New tag…', addTag: 'Add', date: 'Date',
   },
   handy: {
-    title: 'At hand', pages: { note: 'Note', find: 'Search', dice: 'Dice' }, note: 'Quick note', notePh: 'What just happened? Names of people and places become links on their own.', where: 'Where to save',
+    title: 'At hand', pages: { note: 'Note', recap: 'Recap', find: 'Search', dice: 'Dice' }, note: 'Quick note', notePh: 'What just happened? Names of people and places become links on their own.', where: 'Where to save',
     toLast: 'Add to the latest entry', toNew: 'New chronicle entry', save: 'Save note', added: n => `Added to: ${n}`, created: n => `Entry created: ${n}`,
     findPh: 'Search every section', findHint: 'Finds people, places, factions, quests, chronicle entries, items, abilities and spells.', pinned: 'Pinned entries. Type a word to search everywhere.',
     names: 'Names without an entry', namesNote: 'They appear in notes and descriptions but have no card yet. Tap a name to add it.', namesMore: n => `${n} more`, as: { npcs: 'Person', locations: 'Place', factions: 'Faction' }, skip: 'Always skip',
     diceHint: 'Tap a check, an attack, or build your own roll.', roll: 'Roll', throw: 'Roll', pickDice: 'Pick dice', rollCheck: m => `Roll d20 ${m.replace('-', '−')}`, mode: 'Kind of check', normal: 'Normal', adv: 'Advantage', dis: 'Disadvantage',
     attacks: 'Attacks and abilities', hit: 'to hit', crit: 'critical', checks: 'Skill checks', raw: 'Ability checks', history: 'Earlier rolls', nat20: 'Natural 20', nat1: 'Natural 1',
+  },
+  recap: {
+    none: 'Your latest chronicle entries will appear here.', empty: 'This entry has no notes yet.', openEntry: 'Open in Chronicle', quests: 'Quests in progress', next: t => `Next: ${t}`, cast: 'Who and what appeared', hero: 'Hero status', slots: 'Slots', fresh: 'Fully rested: health, spells and abilities are restored.',
   },
   rescue: {
     trash: 'Recently deleted', trashN: n => (n ? `Entries to restore: ${n}` : 'Nothing here.'), trashNote: 'Deleted on this iPad, newest first. Holds up to 100 entries.', trashEmpty: 'Nothing here. Deleted entries will wait in this place.', deletedOn: d => `deleted ${d}`, restore: 'Restore', restored: n => `Restored: ${n}`,
@@ -195,7 +201,7 @@ const en = {
       ['State', 'Active, completed or failed. The quest moves to the right part of the list.'],
     ],
     common: [
-      ['At hand', 'The quill next to help opens a quick note, a search across every section and dice. The note joins today’s chronicle entry or starts a new one. “Search” also lists names from your notes that have no entry yet.'],
+      ['At hand', 'The quill next to help opens a quick note, a search across every section and dice. The note joins today’s chronicle entry or starts a new one. “Recap” brings back the latest entries, quests in progress and hero status before a game. “Search” also lists names from your notes that have no entry yet.'],
       ['Dice', 'At hand lets you roll skills, saves, attacks and damage, with advantage too. The number pad also offers a roll when you tap a skill or an ability.'],
       ['Editing', 'The pencil opens the editing window. The field always stays above the keyboard and the draft saves itself. Changes apply after “Save”. If the entry changed since the draft, the app asks which version to keep.'],
       ['Deleted and backups', 'Restore a deleted entry in Settings, under “Recently deleted”. Hero backups from the last 14 days of play are there too.'],

@@ -3,6 +3,11 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P45 — „Ostatnio”: przypomnienie przed sesją (2026-12-25) — UKOŃCZONE
+- [x] Podręczne → Ostatnio: trzy ostatnie wpisy Kroniki, zadania w toku z najbliższym celem,
+      postacie i miejsca z tych wpisów, stan bohatera (rany, stany, zużyte ładunki i komórki).
+- [x] Link dotknięty w panelu zamyka panel i odsłania wpis.
+
 ### ✅ P44 — Nazwy z notatek bez własnego wpisu (2026-12-25) — UKOŃCZONE
 - [x] Podręczne → Szukaj podpowiada nazwy własne z Kroniki i opisów, które nie mają karty
       (`look/names.js`): łączy odmiany („Alyssa”, „Alyssy”), pokazuje fragmenty tekstu.
