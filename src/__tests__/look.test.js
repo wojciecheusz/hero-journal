@@ -8,6 +8,7 @@ import { normalizeLook, DEFAULT_LOOK } from '../look/useLook';
 import { noteTarget, appendNote, withoutNote, searchAll, snippetOf } from '../look/handyLib';
 import { putTrash, readTrash, takeTrash, restoreInto } from '../look/trash';
 import { staleKeys, renamedCopy } from '../utils/backups';
+import { castOf, lastSessions, openQuests, spent } from '../look/recap';
 import { stem, unknownNames } from '../look/names';
 import { buildLinkMatcher, linkableEntities } from '../utils/entityLinks';
 import { parseDice, formatDice, diceIn, rollDice, rollCheck, crit, addDie, random, rollables } from '../look/dice';
@@ -232,4 +233,20 @@ describe('Nazwy bez wpisu', () => {
     expect(run()[0].places[0].text).toContain('otworzyła Alyssa');
   });
   it('pominięta nazwa nie wraca', () => { expect(run([stem('Alyssa')]).map(g => g.name)).toEqual(['Srebrnej Studni']); });
+});
+
+describe('Ostatnio', () => {
+  const data = {
+    npcs: [{ id: 1, name: 'Jorun' }], factions: [{ id: 2, name: 'Szare Dłonie' }], locations: [], quests: [{ id: 5, name: 'Klucz', status: 'active', kroks: [{ id: 1, text: 'A', done: true }, { id: 2, text: 'B' }] }, { id: 6, name: 'Stare', status: 'completed' }],
+    sessions: [{ id: 9, title: 'Sen', notes: '' }, { id: 8, title: '', notes: 'Jorun zdradził. Szare Dłonie uciekły, a Jorun za nimi.' }, { id: 7, notes: 'x' }, { id: 6, notes: 'Dawne' }],
+    inventory: [{ id: 1, name: 'Różdżka', uses: { max: 3, used: 1 } }, { id: 2, name: 'Lina', qty: 1 }], skills: [{ id: 3, name: 'Szał', uses: { max: 2, used: 0 } }], spells: [],
+  };
+  const m = buildLinkMatcher(linkableEntities(data));
+  it('otwiera najnowszy wpis z notatkami', () => { const r = lastSessions(data.sessions); expect([r.open, r.list.length]).toEqual([8, 3]); expect(lastSessions([])).toEqual({ list: [], open: null }); });
+  it('zbiera postacie i frakcje bez powtórek', () => { expect(castOf(data.sessions, data, m).map(c => c.entry.name)).toEqual(['Jorun', 'Szare Dłonie']); });
+  it('pokazuje najbliższy cel', () => { expect(openQuests(data.quests).map(q => [q.entry.name, q.next, q.progress])).toEqual([['Klucz', 'B', [1, 2]]]); });
+  it('wymienia tylko to, co zużyte', () => {
+    const r = spent(data, { spellSlots: { level1: { max: 4, used: 1 }, level2: { max: 2, used: 0 } } });
+    expect([r.items.map(i => [i.name, i.left, i.max]), r.slots]).toEqual([[['Różdżka', 2, 3]], [{ lv: 'level1', left: 3, max: 4 }]]);
+  });
 });

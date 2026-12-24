@@ -67,7 +67,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   /* Wejście z linku: zaznacz wpis i pokaż go nawet przy aktywnym filtrze */
   const [seenOpen, setSeenOpen] = useState(null);
   if (openEntity && openEntity !== seenOpen) {
-    setSeenOpen(openEntity);
+    setSeenOpen(openEntity); setPanel(null);   // link dotknięty w panelu odsłania wpis
     const e = (data[openEntity.tab] || EMPTY).find(x => (openEntity.id != null ? x.id === openEntity.id : (x.name ?? x.title) === openEntity.name))
       || (data[openEntity.tab] || EMPTY).find(x => (x.name || '').replace(/\s+/g, ' ').trim() === openEntity.name?.replace(/\s+/g, ' ').trim());
     if (e) {
