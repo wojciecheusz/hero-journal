@@ -3,6 +3,14 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P42 — Kości w Podręcznych (2026-12-25) — UKOŃCZONE
+- [x] Strona „Kości” (`look/DicePage.jsx`, rachunki w `look/dice.js`): testy umiejętności,
+      obrony, cechy, inicjatywa, własna pula kości, ułatwienie i utrudnienie.
+- [x] Ataki i zdolności: premia i obrażenia z broni oraz rzuty wyczytane z opisów.
+      Po naturalnej 20 obrażenia tej broni mają podwojone kości.
+- [x] „Rzuć k20” na klawiaturze liczb przy umiejętności, obronie, cesze i inicjatywie.
+- [x] Rzuty nie zmieniają danych bohatera. Stary `features/dice/DiceRoller.jsx` bez zmian.
+
 ### ✅ P41 — Podręczne: szybka notatka i szukanie wszędzie (2026-12-25) — UKOŃCZONE
 - [x] Pióro obok pomocy (każdy styl, każdy ekran) otwiera boczny panel `look/Handy.jsx`.
 - [x] Notatka: dopisek do wpisu Kroniki z dziś lub z wczoraj, inaczej nowy wpis. Niezapisany

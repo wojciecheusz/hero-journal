@@ -17,6 +17,7 @@ import {
 import { appendNote, withoutNote } from './handyLib';
 import NumberPad from './NumberPad';
 import EditWindow from './EditWindow';
+import { rollCheck, rollDice } from './dice';
 import Handy from './Handy';
 import { Toast, SettingsView, HelpView, LibraryView, ArtChange, FilterView, HeroSheet, SlotsModal } from './Panels';
 import './look.css';
@@ -137,8 +138,15 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   const [rest, setRest] = useState(null);
   const restAll = fn => { setters.setInventory(fn); setters.setSkills(l => restoreCharges(l, rest)); setters.setSpells(l => restoreCharges(l, rest)); };
 
+  /* Kości: ostatnie rzuty zostają do zamknięcia aplikacji, nic nie trafia do danych */
+  const [rolls, setRolls] = useState(EMPTY);
+  const roller = useMemo(() => {
+    const push = r => setRolls(l => [{ ...r, id: nextKey() }, ...l].slice(0, 9));
+    return { check: (label, mod, mode = 0, key) => push({ type: 'check', label, key, ...rollCheck(mod, mode) }), dice: (label, p, key) => push({ type: 'dice', label, key, ...rollDice(p) }) };
+  }, []);
+
   /* ── Bohater ── */
-  const hero = useCharacterEditors({ char, setChar, T, X, openPad, openXp: () => setPanel('xp') });
+  const hero = useCharacterEditors({ char, setChar, T, X, openPad, openXp: () => setPanel('xp'), onRoll: (label, n) => { roller.check(label, n); setHandyPage('dice'); setPanel('handy'); } });
   const heroArt = artFor('char', char);
 
   /* ── Lista bieżącej zakładki ── */
@@ -221,7 +229,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
 
       {panel === 'settings' && <SettingsView T={T} X={X} lang={lang} look={look} setLook={setLook} hero={hero} api={{ ...api, openLibrary: () => setPanel('library') }} onClose={close}/>}
       {panel === 'library' && <LibraryView X={X} lang={lang} onClose={() => setPanel('settings')}/>}
-      {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
+      {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} hero={hero} rolls={rolls} roller={roller} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
         onOpen={(k, e) => { close(); go(k, e.name ?? e.title, e.id); }}/>}
       {panel === 'help' && <HelpView X={X} nav={nav} onClose={close}/>}
       {panel === 'filter' && kind && list && <FilterView X={X} lang={lang} groups={filterGroups(kind, all, T, X)} value={fl} count={list.shown} onChange={f => setFilters(o => ({ ...o, [kind]: f }))} onClose={close}/>}
