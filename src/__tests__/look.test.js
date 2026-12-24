@@ -6,6 +6,7 @@ import { ENGRAVINGS, artFor, artUrl, keepArt } from '../look/art';
 import { withPending, packDraft, openDraft } from '../look/schema';
 import { normalizeLook, DEFAULT_LOOK } from '../look/useLook';
 import { noteTarget, appendNote, withoutNote, searchAll, snippetOf } from '../look/handyLib';
+import { parseDice, formatDice, diceIn, rollDice, rollCheck, crit, addDie, random, rollables } from '../look/dice';
 import { chronicleOf, monthsOf, windowStart, sectionsOf, searchIn, applyFilters, combatLists, usesLeft, statBelow, withProf, withOverride, profState, nextProf } from '../look/model';
 
 const T = TRANSLATIONS.pl, X = TEXTS.pl;
@@ -155,5 +156,38 @@ describe('Podręczne: szukanie wszędzie', () => {
   it('bez zapytania pokazuje przypięte, fragment skraca się wokół trafienia', () => {
     expect(searchAll(data, ' ').map(g => g.kind)).toEqual(['locations']);
     expect(snippetOf('locations', data.locations[0], 'nabrzeza')).toMatch(/^….*nabrzeża\.$/);
+  });
+});
+
+describe('Kości', () => {
+  const seq = (...n) => () => n.shift();
+  it('czyta zapis po polsku i po angielsku', () => {
+    expect(formatDice(parseDice('2d6+1D8 + 4'))).toBe('2k6+1k8+4');
+    expect(formatDice(parseDice('k20−1'))).toBe('1k20−1');
+    expect(formatDice(parseDice('1k4'), 'en')).toBe('1d4');
+    ['', '4', 'abc', '2k', '2k6+', '0k6', '99k6', '2k1', '1k8 cięte'].forEach(x => expect(parseDice(x)).toBe(null));
+  });
+  it('liczy sumę z premią i odejmowaną kością', () => {
+    expect(rollDice(parseDice('2k6+1k8+4'), seq(3, 5, 7)).total).toBe(19);
+    expect(rollDice(parseDice('1k8-1k4'), seq(6, 4)).total).toBe(2);
+    expect(formatDice(crit(parseDice('1k8+4')))).toBe('2k8+4');
+  });
+  it('ułatwienie bierze wyższą, utrudnienie niższą kość', () => {
+    expect(rollCheck(5, 1, seq(4, 20))).toMatchObject({ total: 25, kept: 20, nat: 20 });
+    expect(rollCheck(5, -1, seq(4, 20))).toMatchObject({ total: 9, kept: 4, nat: 0 });
+    expect(rollCheck(-2, 0, seq(1))).toMatchObject({ total: -1, nat: 1, rolls: [1] });
+  });
+  it('wyciąga rzuty z opisu, pomija k20 i powtórki', () => {
+    expect(diceIn('4D6 Raz na turę, potem 4k6. Rzut 1k20 na 10-15.').map(d => formatDice(d))).toEqual(['4k6']);
+    expect(diceIn('Leczy 2k4 + 2 albo 1k4').map(d => formatDice(d))).toEqual(['2k4+2', '1k4']);
+  });
+  it('broń ma premię i obrażenia, wpisy bez rzutów znikają', () => {
+    const lists = { attacks: [{ kind: 'inventory', entry: { id: 1, type: 'weapon', modifier: '7', damage: '1d8+4', effect: 'rana 1k4' } }, { kind: 'spells', entry: { id: 2, description: '2k8' } }], abilities: [{ kind: 'skills', entry: { id: 3, description: 'bez kości' } }], ready: [] };
+    expect(rollables(lists, 6).map(r => [r.hit, r.dice.map(d => formatDice(d))])).toEqual([[7, ['1k8+4', '1k4']], [6, ['2k8']]]);
+  });
+  it('składa kości w ręce, a los mieści się w zakresie', () => {
+    expect(formatDice([6, 4, 6].reduce(addDie, { dice: [], mod: 1 }))).toBe('1k4+2k6+1');
+    const r = Array.from({ length: 600 }, () => random(6));
+    expect(new Set(r).size).toBe(6); expect(Math.min(...r)).toBe(1); expect(Math.max(...r)).toBe(6);
   });
 });

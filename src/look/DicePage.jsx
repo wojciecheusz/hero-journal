@@ -1,0 +1,59 @@
+import { useMemo, useState } from 'react';
+import Icon from '../shared/icons';
+import { numMod } from '../utils/math';
+import { Seg } from './EditWindow';
+import { combatLists, rowOf } from './model';
+import { addDie, crit, formatDice, rollables } from './dice';
+
+const DICE = [4, 6, 8, 10, 12, 20, 100];
+const EMPTY = { dice: [], mod: 0 };
+const minus = s => String(s).replace('-', '−');
+
+/* Rozpisany rzut: odrzucona kość testu jest przekreślona */
+function Detail({ r, X, lang }) {
+  if (r.type === 'check') {
+    const kept = r.rolls.indexOf(r.kept);
+    return <>{lang === 'pl' ? 'k20' : 'd20'}: {r.rolls.map((x, i) => <span key={i}>{i > 0 && ', '}{i === kept ? <b>{x}</b> : <s>{x}</s>}</span>)}{r.mod !== 0 && ` ${r.mod < 0 ? '−' : '+'} ${Math.abs(r.mod)}`}{r.mode !== 0 && `, ${(r.mode > 0 ? X.handy.adv : X.handy.dis).toLowerCase()}`}</>;
+  }
+  return <>{formatDice({ dice: r.groups, mod: r.mod }, lang)}: {r.groups.map((g, i) => <span key={i}>{g.sign < 0 ? ' − ' : i > 0 && ' + '}{g.rolls.join(' + ')}</span>)}{r.mod !== 0 && ` ${r.mod < 0 ? '−' : '+'} ${Math.abs(r.mod)}`}</>;
+}
+
+export default function DicePage({ T, X, lang, data, hero, rolls, roller }) {
+  const N = X.handy;
+  const [mode, setMode] = useState('0');
+  const [pool, setPool] = useState(EMPTY);
+  const rows = useMemo(() => rollables(combatLists(data), hero.spellAttack), [data, hero.spellAttack]);
+  const [last, ...older] = rolls;
+  const check = (label, mod, key) => { roller.check(label, mod, parseInt(mode), key); setMode('0'); };
+  const chip = (label, value) => <button key={label} onClick={() => check(label, value)}><span>{label}</span><b>{minus(numMod(value))}</b></button>;
+  const nat = last?.nat;
+  return (
+    <div className="lk-dice">
+      <div className={`lk-res${nat === 20 ? ' best' : nat === 1 ? ' worst' : ''}`} aria-live="polite">
+        {last ? <><strong key={last.id}>{minus(last.total)}</strong><div><b>{last.label}</b><small><Detail r={last} X={X} lang={lang}/></small>{nat > 0 && <em>{nat === 20 ? N.nat20 : N.nat1}</em>}</div></>
+          : <><Icon name="dice" size={34} color="currentColor"/><p>{N.diceHint}</p></>}
+      </div>
+      <div className="lk-pool">
+        <div>{DICE.map(s => <button key={s} onClick={() => setPool(p => addDie(p, s))}>{lang === 'pl' ? 'k' : 'd'}{s}</button>)}</div>
+        <div><button onClick={() => setPool(p => ({ ...p, mod: Math.max(-99, p.mod - 1) }))} aria-label="−1">−</button><button onClick={() => setPool(p => ({ ...p, mod: Math.min(99, p.mod + 1) }))} aria-label="+1">+</button>
+          <button className="go" disabled={!pool.dice.length} onClick={() => roller.dice(N.roll, pool)}>{pool.dice.length ? `${N.throw} ${formatDice(pool, lang)}` : pool.mod ? `… ${minus(numMod(pool.mod))}` : N.pickDice}</button>
+          <button disabled={pool === EMPTY} onClick={() => setPool(EMPTY)} aria-label={X.clear}><Icon name="close"/></button></div>
+      </div>
+      <Seg value={mode} label={N.mode} onChange={setMode} options={[['-1', N.dis], ['0', N.normal], ['1', N.adv]]}/>
+      {rows.length > 0 && <><h3 className="lk-h"><span>{N.attacks}</span><i/></h3>
+        <div className="lk-atk">{rows.map(r => {
+          const row = rowOf(r.kind, r.entry, T), hot = last?.nat === 20 && last.key === r.key;
+          return <div key={r.key}><span className={`t-${row.tone}`}><Icon name={row.icon} size={21} color="currentColor"/></span><b>{row.name}</b>
+            {r.hit != null && <button onClick={() => check(row.name, r.hit, r.key)} aria-label={`${row.name}: ${N.hit} ${numMod(r.hit)}`}>{minus(numMod(r.hit))}</button>}
+            {r.dice.map((d, i) => <button key={i} className={`dm${hot ? ' hot' : ''}`} onClick={() => roller.dice(`${row.name}${hot ? `, ${N.crit}` : ''}`, hot ? crit(d) : d, r.key)}>{formatDice(hot ? crit(d) : d, lang)}</button>)}</div>;
+        })}</div></>}
+      <h3 className="lk-h"><span>{N.checks}</span><i/></h3>
+      <div className="lk-chk">{chip(X.stat.initiative, hero.initiative)}{hero.hp.current === 0 && chip(X.deathSaves, 0)}{hero.skills.map(l => chip(l.label, l.value))}</div>
+      <h3 className="lk-h"><span>{X.saves}</span><i/></h3>
+      <div className="lk-chk">{hero.saves.map(l => chip(l.label, l.value))}</div>
+      <h3 className="lk-h"><span>{N.raw}</span><i/></h3>
+      <div className="lk-chk">{hero.abilities.map(a => chip(a.label, parseInt(a.mod) || 0))}</div>
+      {older.length > 0 && <><h3 className="lk-h"><span>{N.history}</span><i/></h3><ul className="lk-hist">{older.map(r => <li key={r.id}><span>{r.label}<small><Detail r={r} X={X} lang={lang}/></small></span><b>{minus(r.total)}</b></li>)}</ul></>}
+    </div>
+  );
+}

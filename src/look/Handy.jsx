@@ -8,6 +8,7 @@ import { Seg } from './EditWindow';
 import { SearchIcon } from './parts';
 import { rowOf } from './model';
 import { today } from '../constants/gameConstants';
+import DicePage from './DicePage';
 import { noteTarget, searchAll } from './handyLib';
 
 /* Niezapisana notatka czeka na urządzeniu (klucz spoza „hj_", więc bez chmury) */
@@ -55,17 +56,17 @@ function Find({ T, X, data, onOpen }) {
   </>;
 }
 
-/* Panel „Podręczne": notatka i szukanie dostępne z każdego ekranu */
-export default function Handy({ T, X, lang, pid, data, page, setPage, onNote, onOpen, onClose }) {
+/* Panel „Podręczne": notatka, szukanie i kości dostępne z każdego ekranu */
+export default function Handy({ T, X, lang, pid, data, hero, rolls, roller, page, setPage, onNote, onOpen, onClose }) {
   useEscape(onClose);
   const box = useViewport();
   return (
     <Portal>
       <div className="lk-scrim" onClick={onClose}/>
       <section className={`lk-panel side handy p-${page}`} role="dialog" aria-modal="true" aria-label={X.handy.title} style={{ top: box.top, bottom: 'auto', height: box.height }}>
-        <header><Seg value={page} label={X.handy.title} onChange={setPage} options={['note', 'find'].map(k => [k, X.handy.pages[k]])}/><button className="lk-close" onClick={onClose} aria-label={X.close}><Icon name="close"/></button></header>
+        <header><Seg value={page} label={X.handy.title} onChange={setPage} options={['note', 'find', 'dice'].map(k => [k, X.handy.pages[k]])}/><button className="lk-close" onClick={onClose} aria-label={X.close}><Icon name="close"/></button></header>
         <div className="lk-scroll">
-          {page === 'note' ? <Note X={X} lang={lang} pid={pid} sessions={data.sessions} onNote={onNote}/> : <Find T={T} X={X} data={data} onOpen={onOpen}/>}
+          {page === 'note' ? <Note X={X} lang={lang} pid={pid} sessions={data.sessions} onNote={onNote}/> : page === 'dice' ? <DicePage T={T} X={X} lang={lang} data={data} hero={hero} rolls={rolls} roller={roller}/> : <Find T={T} X={X} data={data} onOpen={onOpen}/>}
         </div>
       </section>
     </Portal>
