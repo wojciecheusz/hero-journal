@@ -37,6 +37,11 @@ const pl = {
     remove: 'Usuń wpis', removeSure: 'Na pewno usunąć?', chars: n => `${n} zn.`, bigger: 'Powiększ', smaller: 'Wróć do formularza', bold: 'Pogrubienie', italic: 'Kursywa', list: 'Lista', undo: 'Cofnij', empty: 'puste', on: 'tak', off: 'nie',
     engraving: 'Rycina', noEngraving: 'Bez ryciny', auto: 'Rycina tego wpisu', chosen: 'wybrana', inLibrary: n => `${n} w bibliotece`, recharge: 'Odnawianie', max: 'Najwięcej', left: 'Zostało', newTag: 'Nowy tag…', addTag: 'Dodaj', date: 'Data',
   },
+  handy: {
+    title: 'Podręczne', pages: { note: 'Notatka', find: 'Szukaj wszędzie' }, note: 'Szybka notatka', notePh: 'Co się właśnie wydarzyło? Nazwy postaci i miejsc same staną się linkami.', where: 'Gdzie zapisać',
+    toLast: 'Dopisz do ostatniego wpisu', toNew: 'Nowy wpis w Kronice', save: 'Zapisz notatkę', added: n => `Dopisano do: ${n}`, created: n => `Dodano wpis: ${n}`,
+    findPh: 'Szukaj we wszystkich działach', findHint: 'Znajdziesz tu postacie, miejsca, frakcje, zadania, wpisy Kroniki, przedmioty, zdolności i czary.', pinned: 'Przypięte wpisy. Wpisz słowo, żeby szukać wszędzie.',
+  },
   kinds: { all: 'Wszystkie', person: 'Postacie', place: 'Miejsca', item: 'Przedmioty', event: 'Wydarzenia' }, kindOne: { person: 'Postać', place: 'Miejsce', item: 'Przedmiot', event: 'Wydarzenie' },
   pad: { now: v => `teraz ${v}`, damage: 'Obrażenia', heal: 'Leczenie', temp: 'Ustaw jako tymczasowe', max: 'Ustaw jako maksimum', set: 'Zapisz', auto: v => `Auto: ${v}`, add: 'Dodaj', sub: 'Odejmij', setTo: 'Ustaw na', full: 'pełne PŻ', levelUp: 'Awansuj na wyższy poziom' },
   settings: {
@@ -79,6 +84,7 @@ const pl = {
       ['Stan', 'Aktywne, ukończone albo nieudane. Zadanie samo przejdzie do właściwej części listy.'],
     ],
     common: [
+      ['Podręczne', 'Pióro obok pomocy otwiera szybką notatkę i szukanie we wszystkich działach naraz. Notatka trafia do dzisiejszego wpisu Kroniki albo zaczyna nowy.'],
       ['Edycja', 'Ołówek otwiera okno edycji. Pole zawsze jest widoczne nad klawiaturą, a szkic zapisuje się sam. Zmiana wchodzi po „Zapisz”. Jeśli wpis zmienił się od czasu szkicu, aplikacja zapyta, którą wersję zostawić.'],
       ['Ryciny', 'Przy dodawaniu wpisu wybierz rycinę z biblioteki albo zostaw puste. Dotknięcie ryciny na karcie pozwala ją zmienić. Unikalną rycinę zamówisz u Claude po sesji: pobierz kopię w Ustawieniach i wyślij plik.'],
     ],
@@ -124,6 +130,11 @@ const en = {
     remove: 'Delete entry', removeSure: 'Delete for good?', chars: n => `${n} chars`, bigger: 'Enlarge', smaller: 'Back to form', bold: 'Bold', italic: 'Italic', list: 'List', undo: 'Undo', empty: 'empty', on: 'yes', off: 'no',
     engraving: 'Engraving', noEngraving: 'No engraving', auto: 'Engraving for this entry', chosen: 'chosen', inLibrary: n => `${n} in library`, recharge: 'Recharge', max: 'Maximum', left: 'Left', newTag: 'New tag…', addTag: 'Add', date: 'Date',
   },
+  handy: {
+    title: 'At hand', pages: { note: 'Note', find: 'Search all' }, note: 'Quick note', notePh: 'What just happened? Names of people and places become links on their own.', where: 'Where to save',
+    toLast: 'Add to the latest entry', toNew: 'New chronicle entry', save: 'Save note', added: n => `Added to: ${n}`, created: n => `Entry created: ${n}`,
+    findPh: 'Search every section', findHint: 'Finds people, places, factions, quests, chronicle entries, items, abilities and spells.', pinned: 'Pinned entries. Type a word to search everywhere.',
+  },
   kinds: { all: 'All', person: 'People', place: 'Places', item: 'Items', event: 'Events' }, kindOne: { person: 'Person', place: 'Place', item: 'Item', event: 'Event' },
   pad: { now: v => `now ${v}`, damage: 'Damage', heal: 'Heal', temp: 'Set as temporary', max: 'Set as maximum', set: 'Save', auto: v => `Auto: ${v}`, add: 'Add', sub: 'Subtract', setTo: 'Set to', full: 'full HP', levelUp: 'Level up' },
   settings: {
@@ -166,6 +177,7 @@ const en = {
       ['State', 'Active, completed or failed. The quest moves to the right part of the list.'],
     ],
     common: [
+      ['At hand', 'The quill next to help opens a quick note and a search across every section. The note joins today’s chronicle entry or starts a new one.'],
       ['Editing', 'The pencil opens the editing window. The field always stays above the keyboard and the draft saves itself. Changes apply after “Save”. If the entry changed since the draft, the app asks which version to keep.'],
       ['Engravings', 'When adding an entry choose an engraving from the library or leave it empty. Tap the engraving on a card to change it. For a unique one, download a backup in Settings after the session and send it to Claude.'],
     ],

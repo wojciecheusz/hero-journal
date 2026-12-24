@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Engraving from '../Engraving';
 import { NAV, statBelow } from '../model';
-import { Ic, PinIcon, EditIcon, HelpIcon, GearIcon, ProfRow, Search, FilterBtn, Texts, Tags, CardArt, NoCard } from '../parts';
+import { Ic, PinIcon, EditIcon, QuillIcon, HelpIcon, GearIcon, ProfRow, Search, FilterBtn, Texts, Tags, CardArt, NoCard } from '../parts';
 import { shortDay, useSlider, goNode, boxGo, relPageOf } from '../partsLib';
 import './gwiazdy.css';
 
@@ -32,7 +32,7 @@ function Rail({ v }) {
       <svg className="moon" viewBox="0 0 88 92" aria-hidden="true"><path d="M52 24 A24 24 0 1 0 52 68 A18.5 18.5 0 1 1 52 24 Z"/><path d={st8(60, 46, 9)}/></svg>
       <nav>{NAV.map(n => <button key={n} className={n === v.nav ? 'on' : ''} aria-current={n === v.nav ? 'page' : undefined} onClick={() => v.navTo(n)}><Ic n={ICON[n]} s={24}/><span>{X.nav[n]}</span></button>)}</nav>
       <div>{v.nav !== 'character' && <button className="heart" onClick={() => v.navTo('character')} aria-label={`${X.hp} ${h.hp.current} / ${h.hp.max}`}><Ic n="heart"/>{h.hp.current} / {h.hp.max}</button>}
-        <button onClick={() => v.open('help')} aria-label={v.T.UI.help}><HelpIcon s={24}/></button><button onClick={() => v.open('settings')} aria-label={v.T.UI.settings}><GearIcon s={24}/></button></div>
+        <button onClick={() => v.open('handy')} aria-label={X.handy.title}><QuillIcon s={24}/></button><button onClick={() => v.open('help')} aria-label={v.T.UI.help}><HelpIcon s={24}/></button><button onClick={() => v.open('settings')} aria-label={v.T.UI.settings}><GearIcon s={24}/></button></div>
     </aside>
   );
 }

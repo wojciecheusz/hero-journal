@@ -1,7 +1,7 @@
 import Engraving from '../Engraving';
 import { decor } from '../art';
 import { NAV, statBelow } from '../model';
-import { Ic, PinIcon, EditIcon, HelpIcon, GearIcon, ProfRow, Search, FilterBtn, Texts, Tags, CardArt, NoCard } from '../parts';
+import { Ic, PinIcon, EditIcon, QuillIcon, HelpIcon, GearIcon, ProfRow, Search, FilterBtn, Texts, Tags, CardArt, NoCard } from '../parts';
 import { shortDay, useSlider, goNode, boxGo, relPageOf } from '../partsLib';
 import './mroczne.css';
 
@@ -29,7 +29,7 @@ function Bar({ v }) {
       <nav>{NAV.map(n => (
         <button key={n} className={n === v.nav ? 'on' : ''} aria-current={n === v.nav ? 'page' : undefined} onClick={() => v.navTo(n)}><Ic n={ICON[n]}/><span>{X.nav[n]}</span>
           <svg viewBox="0 0 120 9" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4.5 H50 L60 0 L70 4.5 L60 9 L50 4.5 M70 4.5 H120"/></svg></button>))}</nav>
-      <div className="bar-r"><button onClick={() => v.open('help')} aria-label={v.T.UI.help}><HelpIcon/></button><button onClick={() => v.open('settings')} aria-label={v.T.UI.settings}><GearIcon/></button></div>
+      <div className="bar-r"><button onClick={() => v.open('handy')} aria-label={X.handy.title}><QuillIcon/></button><button onClick={() => v.open('help')} aria-label={v.T.UI.help}><HelpIcon/></button><button onClick={() => v.open('settings')} aria-label={v.T.UI.settings}><GearIcon/></button></div>
     </header>
   );
 }

@@ -3,6 +3,13 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P41 — Podręczne: szybka notatka i szukanie wszędzie (2026-12-25) — UKOŃCZONE
+- [x] Pióro obok pomocy (każdy styl, każdy ekran) otwiera boczny panel `look/Handy.jsx`.
+- [x] Notatka: dopisek do wpisu Kroniki z dziś lub z wczoraj, inaczej nowy wpis. Niezapisany
+      tekst czeka na urządzeniu (`hjdraft:…:quick`), po zapisie działa „Cofnij”.
+- [x] Szukaj wszędzie: wszystkie działy naraz, z fragmentem tekstu (`look/handyLib.js`, testy).
+- [x] Data nowego wpisu liczona lokalnie (po północy był jeszcze wczorajszy dzień).
+
 ### ✅ P40 — Poprawki po audycie nowego wyglądu (2026-12-22) — UKOŃCZONE
 - [x] Edycja: „Zapisz” dołącza wpisany, niedodany tag i cel. Stary szkic nie nadpisuje
       nowszych zmian, przy różnicy okno pyta o wersję (`packDraft`, `openDraft`).

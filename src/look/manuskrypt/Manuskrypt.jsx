@@ -2,7 +2,7 @@ import Engraving from '../Engraving';
 import { decor } from '../art';
 import { NAV, statBelow } from '../model';
 import { formatDay } from '../../utils/dates';
-import { Ic, PinIcon, EditIcon, HelpIcon, GearIcon, ProfRow, Search, FilterBtn, Texts, Tags, CardArt, NoCard } from '../parts';
+import { Ic, PinIcon, EditIcon, QuillIcon, HelpIcon, GearIcon, ProfRow, Search, FilterBtn, Texts, Tags, CardArt, NoCard } from '../parts';
 import { useSlider, goNode, boxGo, relPageOf } from '../partsLib';
 import './manuskrypt.css';
 
@@ -37,7 +37,7 @@ function Top({ v }) {
     <header className="top">
       <nav>{NAV.map(n => <button key={n} className={n === v.nav ? 'on' : ''} aria-current={n === v.nav ? 'page' : undefined} onClick={() => v.navTo(n)}><Ic n={ICON[n]} s={19}/><span>{X.nav[n]}</span></button>)}</nav>
       <div><button className="heart" style={v.nav === 'character' ? { visibility: 'hidden' } : undefined} onClick={() => v.navTo('character')} aria-label={`${X.hp} ${h.hp.current} / ${h.hp.max}`}><Ic n="heart" s={18}/>{h.hp.current} / {h.hp.max}</button>
-        <button onClick={() => v.open('help')} aria-label={v.T.UI.help}><HelpIcon/></button><button onClick={() => v.open('settings')} aria-label={v.T.UI.settings}><GearIcon/></button></div>
+        <button onClick={() => v.open('handy')} aria-label={X.handy.title}><QuillIcon/></button><button onClick={() => v.open('help')} aria-label={v.T.UI.help}><HelpIcon/></button><button onClick={() => v.open('settings')} aria-label={v.T.UI.settings}><GearIcon/></button></div>
     </header>
   );
 }
