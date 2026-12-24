@@ -45,6 +45,10 @@ const pl = {
     diceHint: 'Dotknij testu, ataku albo złóż własny rzut z kości.', roll: 'Rzut', throw: 'Rzuć', pickDice: 'Wybierz kości', rollCheck: m => `Rzuć k20 ${m.replace('-', '−')}`, mode: 'Rodzaj testu', normal: 'Zwykły', adv: 'Ułatwienie', dis: 'Utrudnienie',
     attacks: 'Ataki i zdolności', hit: 'trafienie', crit: 'krytyk', checks: 'Testy umiejętności', raw: 'Testy cech', history: 'Poprzednie rzuty', nat20: 'Naturalna 20', nat1: 'Naturalna 1',
   },
+  fight: {
+    start: 'Zacznij walkę', round: n => `Runda ${n}`, next: 'Nowa tura', end: 'Koniec', action: 'Akcja', bonus: 'Dodatkowa', reaction: 'Reakcja', conc: 'Koncentracja', concOn: 'Koncentracja na:', save: 'Test', stop: 'Przerwij', roll: 'Rzuć',
+    test: (n, dc) => `${n}: test koncentracji, ST ${dc}`, lost: n => `Koncentracja przerwana: ${n}`, result: (ok, dc) => (ok ? `Utrzymana, ST ${dc}` : `Przerwana, ST ${dc}`),
+  },
   recap: {
     none: 'Tu pojawią się ostatnie wpisy Kroniki.', empty: 'Ten wpis nie ma jeszcze notatek.', openEntry: 'Otwórz w Kronice', quests: 'Zadania w toku', next: t => `Teraz: ${t}`, cast: 'Pojawili się', hero: 'Stan bohatera', slots: 'Komórki', fresh: 'W pełni sił: zdrowie, czary i zdolności są odnowione.',
   },
@@ -96,7 +100,7 @@ const pl = {
     ],
     common: [
       ['Podręczne', 'Pióro obok pomocy otwiera szybką notatkę, szukanie we wszystkich działach i kości. Notatka trafia do dzisiejszego wpisu Kroniki albo zaczyna nowy. „Ostatnio” przypomina przed grą ostatnie wpisy, zadania w toku i stan bohatera. W „Szukaj” zobaczysz też nazwy z notatek, które nie mają jeszcze wpisu.'],
-      ['Kości', 'W Podręcznych rzucisz na umiejętność, obronę, atak i obrażenia, także z ułatwieniem. Rzut znajdziesz też na klawiaturze liczb, gdy dotkniesz umiejętności lub cechy.'],
+      ['Kości', 'W Podręcznych rzucisz na umiejętność, obronę, atak i obrażenia, także z ułatwieniem. Rzut znajdziesz też na klawiaturze liczb, gdy dotkniesz umiejętności lub cechy. Jest tam też licznik rund, akcje w turze i koncentracja: po obrażeniach aplikacja sama podpowie test.'],
       ['Edycja', 'Ołówek otwiera okno edycji. Pole zawsze jest widoczne nad klawiaturą, a szkic zapisuje się sam. Zmiana wchodzi po „Zapisz”. Jeśli wpis zmienił się od czasu szkicu, aplikacja zapyta, którą wersję zostawić.'],
       ['Usunięte i kopie', 'Usunięty wpis przywrócisz w Ustawieniach, w „Ostatnio usunięte”. Tam są też kopie bohatera z ostatnich 14 dni gry.'],
       ['Ryciny', 'Przy dodawaniu wpisu wybierz rycinę z biblioteki albo zostaw puste. Dotknięcie ryciny na karcie pozwala ją zmienić. Unikalną rycinę zamówisz u Claude po sesji: pobierz kopię w Ustawieniach i wyślij plik.'],
@@ -151,6 +155,10 @@ const en = {
     diceHint: 'Tap a check, an attack, or build your own roll.', roll: 'Roll', throw: 'Roll', pickDice: 'Pick dice', rollCheck: m => `Roll d20 ${m.replace('-', '−')}`, mode: 'Kind of check', normal: 'Normal', adv: 'Advantage', dis: 'Disadvantage',
     attacks: 'Attacks and abilities', hit: 'to hit', crit: 'critical', checks: 'Skill checks', raw: 'Ability checks', history: 'Earlier rolls', nat20: 'Natural 20', nat1: 'Natural 1',
   },
+  fight: {
+    start: 'Start combat', round: n => `Round ${n}`, next: 'New turn', end: 'End', action: 'Action', bonus: 'Bonus', reaction: 'Reaction', conc: 'Concentration', concOn: 'Concentrate on:', save: 'Save', stop: 'Drop', roll: 'Roll',
+    test: (n, dc) => `${n}: concentration save, DC ${dc}`, lost: n => `Concentration lost: ${n}`, result: (ok, dc) => (ok ? `Kept, DC ${dc}` : `Lost, DC ${dc}`),
+  },
   recap: {
     none: 'Your latest chronicle entries will appear here.', empty: 'This entry has no notes yet.', openEntry: 'Open in Chronicle', quests: 'Quests in progress', next: t => `Next: ${t}`, cast: 'Who and what appeared', hero: 'Hero status', slots: 'Slots', fresh: 'Fully rested: health, spells and abilities are restored.',
   },
@@ -202,7 +210,7 @@ const en = {
     ],
     common: [
       ['At hand', 'The quill next to help opens a quick note, a search across every section and dice. The note joins today’s chronicle entry or starts a new one. “Recap” brings back the latest entries, quests in progress and hero status before a game. “Search” also lists names from your notes that have no entry yet.'],
-      ['Dice', 'At hand lets you roll skills, saves, attacks and damage, with advantage too. The number pad also offers a roll when you tap a skill or an ability.'],
+      ['Dice', 'At hand lets you roll skills, saves, attacks and damage, with advantage too. The number pad also offers a roll when you tap a skill or an ability. The same page tracks rounds, actions in a turn and concentration: after damage the app suggests the save.'],
       ['Editing', 'The pencil opens the editing window. The field always stays above the keyboard and the draft saves itself. Changes apply after “Save”. If the entry changed since the draft, the app asks which version to keep.'],
       ['Deleted and backups', 'Restore a deleted entry in Settings, under “Recently deleted”. Hero backups from the last 14 days of play are there too.'],
       ['Engravings', 'When adding an entry choose an engraving from the library or leave it empty. Tap the engraving on a card to change it. For a unique one, download a backup in Settings after the session and send it to Claude.'],

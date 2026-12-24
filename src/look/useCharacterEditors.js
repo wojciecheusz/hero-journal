@@ -6,7 +6,7 @@ import { heroNumbers, nextProf, profState, withOverride, withProf } from './mode
 const int = v => parseInt(v) || 0;
 
 /* Liczby bohatera razem z tym, co się dzieje po ich dotknięciu */
-export function useCharacterEditors({ char, setChar, T, X, openPad, openXp, onRoll }) {
+export function useCharacterEditors({ char, setChar, T, X, openPad, openXp, onRoll, onDamage, concentrating }) {
   const pb = char.profBonus || 2;
   const N = heroNumbers(char, pb);
   const hp = { current: int(char.hp?.current), max: Math.max(1, int(char.hp?.max)), temp: int(char.hp?.temp) };
@@ -14,7 +14,8 @@ export function useCharacterEditors({ char, setChar, T, X, openPad, openXp, onRo
   const xp = xpProgress(char);
   const field = (key, extra = {}) => value => setChar(c => ({ ...c, [key]: value ?? undefined, ...extra }));
 
-  const setHp = (op, n) => setChar(c => {
+  const setHp = (op, n) => { if (op === 'damage' && n > 0) onDamage(n, applyDamage(hp, n).current); changeHp(op, n); };
+  const changeHp = (op, n) => setChar(c => {
     const h = { ...c.hp, current: int(c.hp?.current), max: Math.max(1, int(c.hp?.max)), temp: int(c.hp?.temp) };
     if (op === 'max') { const max = Math.max(1, n); return { ...c, hp: { ...h, max, current: Math.min(h.current, max) } }; }
     if (op === 'temp') return { ...c, hp: n === 0 ? { ...h, temp: 0 } : applyTempHp(h, n) };
@@ -53,7 +54,7 @@ export function useCharacterEditors({ char, setChar, T, X, openPad, openXp, onRo
       edit: e => openPad(e, { title: T.SAVING_THROWS[i].label, value: score, min: 1, max: 30, extra: roll(T.SAVING_THROWS[i].label, N.mod(k)), onSet: x => setChar(c => ({ ...c, stats: { ...c.stats, [k]: x } })) }) };
   });
 
-  const conds = CONDITIONS.filter(c => char.conditions?.[c.key]).map(c => T.CONDITIONS[c.key]);
+  const conds = CONDITIONS.filter(c => char.conditions?.[c.key]).map(c => T.CONDITIONS[c.key]).concat(concentrating ? X.fight.conc : []);
   const ds = { successes: int(char.deathSaves?.successes), failures: int(char.deathSaves?.failures) };
   const xpPad = e => openPad(e, { title: X.xp, mode: 'delta', value: xp.xp, max: 9999999, onSet: n => setChar(c => ({ ...c, xp: n })), extra: { label: xp.canLevelUp ? T.HERO.levelUpTitle(xp.level + 1) : X.pad.levelUp, run: openXp } });
   return {

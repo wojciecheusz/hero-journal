@@ -10,7 +10,7 @@ import { Seg, ArtPicker } from './EditWindow';
 
 export function Toast({ toast, X, onClose }) {
   if (!toast) return null;
-  return <Portal><div className="lk-toast" role="status"><span>{toast.text}</span>{toast.undo && <button onClick={() => { toast.undo(); onClose(); }}>{X.undo}</button>}</div></Portal>;
+  return <Portal><div className="lk-toast" role="status"><span>{toast.text}</span>{toast.undo && <button onClick={() => { toast.undo(); onClose(); }}>{toast.label || X.undo}</button>}</div></Portal>;
 }
 
 export function Sheet({ title, onClose, X, children, className = '' }) {
