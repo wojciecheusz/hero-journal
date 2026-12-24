@@ -6,6 +6,8 @@ import { ENGRAVINGS, artFor, artUrl, keepArt } from '../look/art';
 import { withPending, packDraft, openDraft } from '../look/schema';
 import { normalizeLook, DEFAULT_LOOK } from '../look/useLook';
 import { noteTarget, appendNote, withoutNote, searchAll, snippetOf } from '../look/handyLib';
+import { putTrash, readTrash, takeTrash, restoreInto } from '../look/trash';
+import { staleKeys, renamedCopy } from '../utils/backups';
 import { parseDice, formatDice, diceIn, rollDice, rollCheck, crit, addDie, random, rollables } from '../look/dice';
 import { chronicleOf, monthsOf, windowStart, sectionsOf, searchIn, applyFilters, combatLists, usesLeft, statBelow, withProf, withOverride, profState, nextProf } from '../look/model';
 
@@ -189,5 +191,29 @@ describe('Kości', () => {
     expect(formatDice([6, 4, 6].reduce(addDie, { dice: [], mod: 1 }))).toBe('1k4+2k6+1');
     const r = Array.from({ length: 600 }, () => random(6));
     expect(new Set(r).size).toBe(6); expect(Math.min(...r)).toBe(1); expect(Math.max(...r)).toBe(6);
+  });
+});
+
+describe('Ostatnio usunięte i kopie', () => {
+  it('kosz trzyma wpis raz, oddaje go i znosi uszkodzony zapis', () => {
+    localStorage.setItem('hjtrash:p', 'x'); expect(readTrash('p')).toEqual([]);
+    putTrash('p', 'npcs', { id: 1, name: 'A' }, 1); putTrash('p', 'locations', { id: 1, name: 'B' }, 2); putTrash('p', 'npcs', { id: 1, name: 'A2' }, 3);
+    expect(readTrash('p').map(t => t.entry.name)).toEqual(['A2', 'B']);
+    expect(takeTrash('p', 'npcs', 1).map(t => t.entry.name)).toEqual(['B']);
+    expect(readTrash('inny')).toEqual([]);
+  });
+  it('przywrócona sesja wraca na swoje miejsce, a obecny wpis się nie podwaja', () => {
+    const l = [{ id: 5, number: 5 }, { id: 3, number: 3 }];
+    expect(restoreInto('sessions', l, { id: 4, number: 4 }).map(s => s.id)).toEqual([5, 4, 3]);
+    expect(restoreInto('sessions', l, { id: 1, number: 1 }).map(s => s.id)).toEqual([5, 3, 1]);
+    expect(restoreInto('npcs', l, { id: 5 })).toBe(l);
+  });
+  it('zostaje 14 kopii dziennych na bohatera, kopie przed usunięciem liczone osobno', () => {
+    const day = Array.from({ length: 16 }, (_, i) => ({ key: `a${i}`, pid: 'a', why: 'day', at: i }));
+    expect(staleKeys([...day, { key: 'b', pid: 'b', why: 'day', at: 0 }, { key: 'r', pid: 'a', why: 'reset', at: 0 }]).sort()).toEqual(['a0', 'a1']);
+  });
+  it('wczytana kopia ma dopisek w imieniu', () => {
+    const d = JSON.parse(renamedCopy(JSON.stringify({ hj_export_version: 1, profile: { id: 'x', name: 'Khoro' }, slots: { char: { name: ' Khoro ', ac: 3 } } }), 'kopia'));
+    expect(d.profile.name).toBe('Khoro (kopia)'); expect(d.slots.char).toEqual({ name: 'Khoro (kopia)', ac: 3 });
   });
 });

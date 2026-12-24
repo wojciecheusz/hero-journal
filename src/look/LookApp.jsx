@@ -18,6 +18,8 @@ import { appendNote, withoutNote } from './handyLib';
 import NumberPad from './NumberPad';
 import EditWindow from './EditWindow';
 import { rollCheck, rollDice } from './dice';
+import { putTrash, readTrash, restoreInto, takeTrash } from './trash';
+import { BackupsView, TrashView } from './Rescue';
 import Handy from './Handy';
 import { Toast, SettingsView, HelpView, LibraryView, ArtChange, FilterView, HeroSheet, SlotsModal } from './Panels';
 import './look.css';
@@ -96,7 +98,15 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   const removeEntry = (kind, e) => {
     const at = data[kind].findIndex(x => x.id === e.id);
     setList(kind, l => l.filter(x => x.id !== e.id));
-    setToast(X.deleted((e.name ?? e.title) || X.session(e.number)), () => setList(kind, l => [...l.slice(0, at), e, ...l.slice(at)]));
+    setTrash(putTrash(pid, kind, e));
+    setToast(X.deleted((e.name ?? e.title) || X.session(e.number)), () => { setList(kind, l => [...l.slice(0, at), e, ...l.slice(at)]); setTrash(takeTrash(pid, kind, e.id)); });
+  };
+  const [trash, setTrash] = useState(() => readTrash(pid));
+  const restore = (kind, e) => {
+    setList(kind, l => restoreInto(kind, l, e));
+    setTrash(takeTrash(pid, kind, e.id));
+    close(); go(kind, e.name ?? e.title, e.id);
+    setToast(X.rescue.restored((e.name ?? e.title) || X.session(e.number)));
   };
   /* Szybka notatka: dopisek do wpisu Kroniki albo nowy wpis z dzisiejszą datą */
   const saveNote = (to, text) => {
@@ -227,8 +237,10 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
     <div className="lk-root">
       <Suspense fallback={<div className="lk-wait">{T.UI.loadingTab}</div>}><Skin v={v}/></Suspense>
 
-      {panel === 'settings' && <SettingsView T={T} X={X} lang={lang} look={look} setLook={setLook} hero={hero} api={{ ...api, openLibrary: () => setPanel('library') }} onClose={close}/>}
+      {panel === 'settings' && <SettingsView T={T} X={X} lang={lang} look={look} setLook={setLook} hero={hero} api={{ ...api, openLibrary: () => setPanel('library'), openBackups: () => setPanel('backups'), openTrash: () => setPanel('trash'), trashN: trash.length }} onClose={close}/>}
       {panel === 'library' && <LibraryView X={X} lang={lang} onClose={() => setPanel('settings')}/>}
+      {panel === 'trash' && <TrashView T={T} X={X} lang={lang} items={trash} onRestore={restore} onClose={() => setPanel('settings')}/>}
+      {panel === 'backups' && <BackupsView X={X} lang={lang} onLoad={json => { close(); api.onImport(json); }} onClose={() => setPanel('settings')}/>}
       {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} hero={hero} rolls={rolls} roller={roller} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
         onOpen={(k, e) => { close(); go(k, e.name ?? e.title, e.id); }}/>}
       {panel === 'help' && <HelpView X={X} nav={nav} onClose={close}/>}

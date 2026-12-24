@@ -44,6 +44,11 @@ const pl = {
     diceHint: 'Dotknij testu, ataku albo złóż własny rzut z kości.', roll: 'Rzut', throw: 'Rzuć', pickDice: 'Wybierz kości', rollCheck: m => `Rzuć k20 ${m.replace('-', '−')}`, mode: 'Rodzaj testu', normal: 'Zwykły', adv: 'Ułatwienie', dis: 'Utrudnienie',
     attacks: 'Ataki i zdolności', hit: 'trafienie', crit: 'krytyk', checks: 'Testy umiejętności', raw: 'Testy cech', history: 'Poprzednie rzuty', nat20: 'Naturalna 20', nat1: 'Naturalna 1',
   },
+  rescue: {
+    trash: 'Ostatnio usunięte', trashN: n => (n ? `Wpisów do przywrócenia: ${n}` : 'Nic tu nie ma.'), trashNote: 'Usunięte na tym iPadzie, najnowsze na górze. Mieści się tu 100 wpisów.', trashEmpty: 'Nic tu nie ma. Usunięte wpisy będą czekać w tym miejscu.', deletedOn: d => `usunięto ${d}`, restore: 'Przywróć', restored: n => `Przywrócono: ${n}`,
+    backups: 'Codzienne kopie', backupsShort: 'Robią się same na tym iPadzie, z ostatnich 14 dni gry.', backupsNote: 'Kopia powstaje raz dziennie, przy pierwszym otwarciu, oraz przed wyczyszczeniem albo usunięciem bohatera. Wczytanie dodaje nowego bohatera obok obecnego, niczego nie nadpisuje.', backupsEmpty: 'Pierwsza kopia zrobi się za chwilę.',
+    entries: n => `wpisów: ${n}`, why: { reset: 'Przed wyczyszczeniem karty', delete: 'Przed usunięciem bohatera' }, file: 'Pobierz plik', load: 'Wczytaj obok', suffix: d => `kopia ${d}`,
+  },
   kinds: { all: 'Wszystkie', person: 'Postacie', place: 'Miejsca', item: 'Przedmioty', event: 'Wydarzenia' }, kindOne: { person: 'Postać', place: 'Miejsce', item: 'Przedmiot', event: 'Wydarzenie' },
   pad: { now: v => `teraz ${v}`, damage: 'Obrażenia', heal: 'Leczenie', temp: 'Ustaw jako tymczasowe', max: 'Ustaw jako maksimum', set: 'Zapisz', auto: v => `Auto: ${v}`, add: 'Dodaj', sub: 'Odejmij', setTo: 'Ustaw na', full: 'pełne PŻ', levelUp: 'Awansuj na wyższy poziom' },
   settings: {
@@ -89,6 +94,7 @@ const pl = {
       ['Podręczne', 'Pióro obok pomocy otwiera szybką notatkę, szukanie we wszystkich działach i kości. Notatka trafia do dzisiejszego wpisu Kroniki albo zaczyna nowy.'],
       ['Kości', 'W Podręcznych rzucisz na umiejętność, obronę, atak i obrażenia, także z ułatwieniem. Rzut znajdziesz też na klawiaturze liczb, gdy dotkniesz umiejętności lub cechy.'],
       ['Edycja', 'Ołówek otwiera okno edycji. Pole zawsze jest widoczne nad klawiaturą, a szkic zapisuje się sam. Zmiana wchodzi po „Zapisz”. Jeśli wpis zmienił się od czasu szkicu, aplikacja zapyta, którą wersję zostawić.'],
+      ['Usunięte i kopie', 'Usunięty wpis przywrócisz w Ustawieniach, w „Ostatnio usunięte”. Tam są też kopie bohatera z ostatnich 14 dni gry.'],
       ['Ryciny', 'Przy dodawaniu wpisu wybierz rycinę z biblioteki albo zostaw puste. Dotknięcie ryciny na karcie pozwala ją zmienić. Unikalną rycinę zamówisz u Claude po sesji: pobierz kopię w Ustawieniach i wyślij plik.'],
     ],
   },
@@ -140,6 +146,11 @@ const en = {
     diceHint: 'Tap a check, an attack, or build your own roll.', roll: 'Roll', throw: 'Roll', pickDice: 'Pick dice', rollCheck: m => `Roll d20 ${m.replace('-', '−')}`, mode: 'Kind of check', normal: 'Normal', adv: 'Advantage', dis: 'Disadvantage',
     attacks: 'Attacks and abilities', hit: 'to hit', crit: 'critical', checks: 'Skill checks', raw: 'Ability checks', history: 'Earlier rolls', nat20: 'Natural 20', nat1: 'Natural 1',
   },
+  rescue: {
+    trash: 'Recently deleted', trashN: n => (n ? `Entries to restore: ${n}` : 'Nothing here.'), trashNote: 'Deleted on this iPad, newest first. Holds up to 100 entries.', trashEmpty: 'Nothing here. Deleted entries will wait in this place.', deletedOn: d => `deleted ${d}`, restore: 'Restore', restored: n => `Restored: ${n}`,
+    backups: 'Daily backups', backupsShort: 'Made automatically on this iPad, from the last 14 days of play.', backupsNote: 'A backup is made once a day when you first open the app, and before a hero is cleared or deleted. Loading one adds a new hero next to the current one and overwrites nothing.', backupsEmpty: 'The first backup will be made in a moment.',
+    entries: n => `entries: ${n}`, why: { reset: 'Before clearing the sheet', delete: 'Before deleting the hero' }, file: 'Download', load: 'Load alongside', suffix: d => `backup ${d}`,
+  },
   kinds: { all: 'All', person: 'People', place: 'Places', item: 'Items', event: 'Events' }, kindOne: { person: 'Person', place: 'Place', item: 'Item', event: 'Event' },
   pad: { now: v => `now ${v}`, damage: 'Damage', heal: 'Heal', temp: 'Set as temporary', max: 'Set as maximum', set: 'Save', auto: v => `Auto: ${v}`, add: 'Add', sub: 'Subtract', setTo: 'Set to', full: 'full HP', levelUp: 'Level up' },
   settings: {
@@ -185,6 +196,7 @@ const en = {
       ['At hand', 'The quill next to help opens a quick note, a search across every section and dice. The note joins today’s chronicle entry or starts a new one.'],
       ['Dice', 'At hand lets you roll skills, saves, attacks and damage, with advantage too. The number pad also offers a roll when you tap a skill or an ability.'],
       ['Editing', 'The pencil opens the editing window. The field always stays above the keyboard and the draft saves itself. Changes apply after “Save”. If the entry changed since the draft, the app asks which version to keep.'],
+      ['Deleted and backups', 'Restore a deleted entry in Settings, under “Recently deleted”. Hero backups from the last 14 days of play are there too.'],
       ['Engravings', 'When adding an entry choose an engraving from the library or leave it empty. Tap the engraving on a card to change it. For a unique one, download a backup in Settings after the session and send it to Claude.'],
     ],
   },

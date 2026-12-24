@@ -3,6 +3,13 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P43 — Ostatnio usunięte i codzienne kopie (2026-12-25) — UKOŃCZONE
+- [x] Usunięty wpis trafia do listy na urządzeniu (`look/trash.js`, klucz `hjtrash:…`,
+      100 wpisów) i wraca z Ustawień, także po zamknięciu aplikacji.
+- [x] Kopia bohatera raz dziennie oraz przed wyczyszczeniem i usunięciem
+      (`utils/backups.js`, IndexedDB `hj-backups`, 14 dni). Bez chmury.
+- [x] Wczytanie kopii tworzy nowego bohatera z dopiskiem, niczego nie nadpisuje.
+
 ### ✅ P42 — Kości w Podręcznych (2026-12-25) — UKOŃCZONE
 - [x] Strona „Kości” (`look/DicePage.jsx`, rachunki w `look/dice.js`): testy umiejętności,
       obrony, cechy, inicjatywa, własna pula kości, ułatwienie i utrudnienie.

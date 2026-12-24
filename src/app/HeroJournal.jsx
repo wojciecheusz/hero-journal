@@ -10,6 +10,8 @@ import { useCharacterData, EMPTY_DATA, loadProfileData } from '../hooks/useChara
 import { useProfileManager } from '../hooks/useProfileManager';
 import { useTextareaAutoResize } from '../hooks/useTextareaAutoResize';
 import { useCloudSaveQueue } from '../hooks/useCloudSaveQueue';
+import { useDailyBackup } from '../hooks/useDailyBackup';
+import { saveBackup } from '../utils/backups';
 import { getNavGroupsDesktop, isEquipmentTab, isWorldTab } from './navigation';
 import { useResolveTab, rememberSubtab } from '../hooks/useLastSubtab';
 import SubTabBar from './SubTabBar';
@@ -137,6 +139,8 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
   /* ── Cloud save (debounced 1.5 s per klucz) ─────────────────── */
   const { syncWarning, syncFailed, dismissSyncError } = useCloudSaveQueue(user);
 
+  useDailyBackup(profiles, activeId);
+
   /* ── Nawigacja ───────────────────────────────────────────────── */
   const handleNavigate = useCallback((tt, name = null, id = null) => {
     setTab(tt);
@@ -167,8 +171,9 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
   }, [renameProfile, activeId, setChar]);
 
   const handleDelete = useCallback(id => {
+    saveBackup(profiles.find(p => p.id === id), 'delete');   // treść kopii powstaje przed usunięciem
     deleteProfile(id, activeId, switchProfile);
-  }, [deleteProfile, activeId, switchProfile]);
+  }, [deleteProfile, activeId, switchProfile, profiles]);
 
   const handleExport = useCallback(() => {
     const profileMeta = profiles.find(p => p.id === activeId);
@@ -197,10 +202,11 @@ export default function HeroJournal({ user = null, onLogout = null, onCloudRefre
 
   const handleReset = useCallback(() => {
     if (!activeId) return;
+    saveBackup(profiles.find(p => p.id === activeId), 'reset');
     CHAR_SLOTS.forEach(slot => saveChar(slot, activeId, EMPTY_DATA[slot]));
     setDataRaw(EMPTY_DATA);
     setShowReset(false);
-  }, [activeId, setDataRaw]);
+  }, [activeId, setDataRaw, profiles]);
 
   /* ── Skróty do danych ────────────────────────────────────────── */
   const { char, inventory, npcs, locations, skills, spells, sessions, quests, factions } = data;
