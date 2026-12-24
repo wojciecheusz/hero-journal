@@ -7,7 +7,8 @@ import {
 
 export { STATUS_CYCLE } from './enums.js';
 
-export const today = () => new Date().toISOString().slice(0, 10);
+/* Data lokalna: zapis UTC po północy pokazywał jeszcze wczorajszy dzień */
+export const today = () => new Date().toLocaleDateString("sv-SE");
 
 export const XP_THRESHOLDS = [
   0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000,

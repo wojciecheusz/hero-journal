@@ -5,6 +5,7 @@ import { TEXTS } from '../look/texts';
 import { ENGRAVINGS, artFor, artUrl, keepArt } from '../look/art';
 import { withPending, packDraft, openDraft } from '../look/schema';
 import { normalizeLook, DEFAULT_LOOK } from '../look/useLook';
+import { noteTarget, appendNote, withoutNote, searchAll, snippetOf } from '../look/handyLib';
 import { chronicleOf, monthsOf, windowStart, sectionsOf, searchIn, applyFilters, combatLists, usesLeft, statBelow, withProf, withOverride, profState, nextProf } from '../look/model';
 
 const T = TRANSLATIONS.pl, X = TEXTS.pl;
@@ -117,5 +118,42 @@ describe('zapis wpisu i szkice', () => {
     expect(statBelow({ name: 'Rapier', right: '+7 / 1d8+4' })).toBe(false);
     expect(statBelow({ name: 'Runiczny miecz dwuręczny', right: '+12 / 2d6+4' })).toBe(true);
     expect(statBelow({ name: 'Bardzo długa nazwa zbroi paradnej', right: 'AC 13' })).toBe(false);
+  });
+});
+
+describe('Podręczne: szybka notatka', () => {
+  it('dopisuje do wpisu z dziś albo z wczoraj, starszy zostawia w spokoju', () => {
+    expect(noteTarget([{ id: 5, date: '2026-12-24' }], '2026-12-24')).toBe(5);
+    expect(noteTarget([{ id: 5, date: '2026-12-31' }], '2027-01-01')).toBe(5);
+    expect(noteTarget([{ id: 5, date: '2026-12-20' }], '2026-12-24')).toBe(null);
+    expect(noteTarget([{ id: 5, date: '2026-12-29' }], '2026-12-24')).toBe(null);
+    expect(noteTarget([{ id: 5, date: '' }], '2026-12-24')).toBe(null);
+    expect(noteTarget([], '2026-12-24')).toBe(null);
+  });
+  it('cofnięcie zdejmuje tylko dopisek', () => {
+    const n = appendNote('Stary tekst.\n', ' Nowy. ');
+    expect(n).toBe('Stary tekst.\n\nNowy.');
+    expect(withoutNote(n, 'Nowy.')).toBe('Stary tekst.');
+    expect(withoutNote(appendNote(n, 'Trzeci.'), 'Nowy.')).toBe('Stary tekst.\n\nTrzeci.');
+    expect(withoutNote('Zmienione', 'Nowy.')).toBe('Zmienione');
+    expect(appendNote('', 'Pierwszy')).toBe('Pierwszy');
+  });
+});
+
+describe('Podręczne: szukanie wszędzie', () => {
+  const data = {
+    npcs: [{ id: 1, name: 'Brat Olek', notes: 'Zna Łódź.' }, { id: 2, name: 'Łódka', notes: '' }], locations: [{ id: 3, name: 'Port', notes: 'Cumuje tu stara łódź rybacka, którą co noc ktoś przestawia w inne miejsce nabrzeża.', pinned: true }],
+    factions: [], quests: [{ id: 4, name: 'Zlecenie', kroks: [{ id: 1, text: 'Znaleźć łódź' }] }], sessions: [], inventory: [], skills: [], spells: [],
+  };
+  it('zbiera trafienia z działów i stawia nazwy przed treścią', () => {
+    const r = searchAll(data, 'lod');
+    expect(r.map(g => [g.kind, g.items.map(i => i.entry.id)])).toEqual([['npcs', [2, 1]], ['locations', [3]], ['quests', [4]]]);
+    expect(r[0].items[0].snippet).toBe('');
+    expect(r[0].items[1].snippet).toBe('Zna Łódź.');
+    expect(r[2].items[0].snippet).toBe('Znaleźć łódź');
+  });
+  it('bez zapytania pokazuje przypięte, fragment skraca się wokół trafienia', () => {
+    expect(searchAll(data, ' ').map(g => g.kind)).toEqual(['locations']);
+    expect(snippetOf('locations', data.locations[0], 'nabrzeza')).toMatch(/^….*nabrzeża\.$/);
   });
 });

@@ -14,8 +14,10 @@ import {
   GROUPS, navOf, rowOf, sectionsOf, searchIn, filterGroups, applyFilters, relationsOf, isBlank,
   chronicleOf, monthsOf, windowStart, WINDOW, combatLists, usesLeft, questProgress, itemStat,
 } from './model';
+import { appendNote, withoutNote } from './handyLib';
 import NumberPad from './NumberPad';
 import EditWindow from './EditWindow';
+import Handy from './Handy';
 import { Toast, SettingsView, HelpView, LibraryView, ArtChange, FilterView, HeroSheet, SlotsModal } from './Panels';
 import './look.css';
 
@@ -47,6 +49,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   const [relPage, setRelPage] = useState(0);
   const [pad, setPad] = useState(null);
   const [panel, setPanel] = useState(null);
+  const [handyPage, setHandyPage] = useState('note');  // Podręczne pamiętają ostatnią stronę
   const [edit, setEdit] = useState(null);
   const [toast, setToastRaw] = useState(null);
   const timer = useRef(0);
@@ -87,11 +90,24 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
     else setList(kind, l => [...l, { ...e, name: e.name.trim() }]);
     setQuery(q => ({ ...q, [kind]: '' })); setFilters(f => ({ ...f, [kind]: EMPTY })); setStart(null); setQuestTab('all');
     pick(kind, id);
+    return id;
   };
   const removeEntry = (kind, e) => {
     const at = data[kind].findIndex(x => x.id === e.id);
     setList(kind, l => l.filter(x => x.id !== e.id));
     setToast(X.deleted((e.name ?? e.title) || X.session(e.number)), () => setList(kind, l => [...l.slice(0, at), e, ...l.slice(at)]));
+  };
+  /* Szybka notatka: dopisek do wpisu Kroniki albo nowy wpis z dzisiejszą datą */
+  const saveNote = (to, text) => {
+    const s = to != null && data.sessions.find(x => x.id === to);
+    close();
+    if (s) {
+      setList('sessions', l => l.map(x => (x.id === to ? { ...x, notes: appendNote(x.notes, text) } : x)));
+      return setToast(X.handy.added((s.title || '').trim() || X.session(s.number)), () => setList('sessions', l => l.map(x => (x.id === to ? { ...x, notes: withoutNote(x.notes, text) } : x))));
+    }
+    const title = X.session(data.sessions.length + 1);
+    const id = create('sessions', { ...BLANK.sessions(), title, notes: text.trim() });
+    setToast(X.handy.created(title), () => setList('sessions', l => l.filter(x => x.id !== id)));
   };
   const openEdit = (kind, entry, field) => setEdit({ kind, entry, field, isNew: false, key: nextKey(), reopen: () => openEdit(kind, entry, field) });
   const openNew = kind => setEdit({ kind, entry: BLANK[kind](), isNew: true, key: nextKey(), reopen: () => openNew(kind) });
@@ -205,6 +221,8 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
 
       {panel === 'settings' && <SettingsView T={T} X={X} lang={lang} look={look} setLook={setLook} hero={hero} api={{ ...api, openLibrary: () => setPanel('library') }} onClose={close}/>}
       {panel === 'library' && <LibraryView X={X} lang={lang} onClose={() => setPanel('settings')}/>}
+      {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
+        onOpen={(k, e) => { close(); go(k, e.name ?? e.title, e.id); }}/>}
       {panel === 'help' && <HelpView X={X} nav={nav} onClose={close}/>}
       {panel === 'filter' && kind && list && <FilterView X={X} lang={lang} groups={filterGroups(kind, all, T, X)} value={fl} count={list.shown} onChange={f => setFilters(o => ({ ...o, [kind]: f }))} onClose={close}/>}
       {panel === 'sheet' && <HeroSheet T={T} X={X} char={char} onClose={close} onEdit={openSheet} onDetails={() => setPanel('details')} onArt={() => setPanel({ art: true, kind: 'char' })}/>}
