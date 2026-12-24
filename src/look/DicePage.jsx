@@ -3,6 +3,7 @@ import Icon from '../shared/icons';
 import { numMod } from '../utils/math';
 import { Seg } from './EditWindow';
 import { combatLists, rowOf } from './model';
+import { ACTIONS, endFight, isConcentration, nextTurn, toggleUsed } from './fight';
 import { addDie, crit, formatDice, rollables } from './dice';
 
 const DICE = [4, 6, 8, 10, 12, 20, 100];
@@ -18,7 +19,23 @@ function Detail({ r, X, lang }) {
   return <>{formatDice({ dice: r.groups, mod: r.mod }, lang)}: {r.groups.map((g, i) => <span key={i}>{g.sign < 0 ? ' − ' : i > 0 && ' + '}{g.rolls.join(' + ')}</span>)}{r.mod !== 0 && ` ${r.mod < 0 ? '−' : '+'} ${Math.abs(r.mod)}`}</>;
 }
 
-export default function DicePage({ T, X, lang, data, hero, rolls, roller }) {
+/* Tura bohatera i koncentracja */
+function Fight({ X, data, hero, fight, setFight, onFight, onCheck }) {
+  const F = X.fight;
+  const spells = data.spells.filter(isConcentration);
+  return (
+    <div className="lk-turn">
+      {fight.round ? <>
+        <div className="r"><b>{F.round(fight.round)}</b><button onClick={() => setFight(endFight)}>{F.end}</button><button className="go" onClick={() => setFight(nextTurn)}>{F.next}</button></div>
+        <div className="a">{ACTIONS.map(k => <button key={k} aria-pressed={!!fight.used[k]} className={fight.used[k] ? 'used' : ''} onClick={() => setFight(f => toggleUsed(f, k))}><i/>{F[k]}</button>)}</div>
+      </> : <button className="go start" onClick={() => { setFight(nextTurn); onFight(); }}><Icon name="swords" size={20} color="currentColor"/>{F.start}</button>}
+      {fight.conc ? <div className="c"><span><small>{F.conc}</small><b>{fight.conc}</b></span><button onClick={() => onCheck(F.conc, hero.saves[2].value)}>{F.save}</button><button onClick={() => setFight(f => ({ ...f, conc: null }))}>{F.stop}</button></div>
+        : spells.length > 0 && <div className="c"><small>{F.concOn}</small>{spells.map(s => <button key={s.id} onClick={() => setFight(f => ({ ...f, conc: s.name }))}>{s.name}</button>)}</div>}
+    </div>
+  );
+}
+
+export default function DicePage({ T, X, lang, data, hero, rolls, roller, fight, setFight, onFight }) {
   const N = X.handy;
   const [mode, setMode] = useState('0');
   const [pool, setPool] = useState(EMPTY);
@@ -29,8 +46,9 @@ export default function DicePage({ T, X, lang, data, hero, rolls, roller }) {
   const nat = last?.nat;
   return (
     <div className="lk-dice">
+      <Fight X={X} data={data} hero={hero} fight={fight} setFight={setFight} onFight={onFight} onCheck={check}/>
       <div className={`lk-res${nat === 20 ? ' best' : nat === 1 ? ' worst' : ''}`} aria-live="polite">
-        {last ? <><strong key={last.id}>{minus(last.total)}</strong><div><b>{last.label}</b><small><Detail r={last} X={X} lang={lang}/></small>{nat > 0 && <em>{nat === 20 ? N.nat20 : N.nat1}</em>}</div></>
+        {last ? <><strong key={last.id}>{minus(last.total)}</strong><div><b>{last.label}</b><small><Detail r={last} X={X} lang={lang}/></small>{last.dc ? <em>{X.fight.result(last.total >= last.dc, last.dc)}</em> : nat > 0 && <em>{nat === 20 ? N.nat20 : N.nat1}</em>}</div></>
           : <><Icon name="dice" size={34} color="currentColor"/><p>{N.diceHint}</p></>}
       </div>
       <div className="lk-pool">

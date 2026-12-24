@@ -80,7 +80,7 @@ function Find({ T, X, pid, data, matcher, onOpen, onNew }) {
 }
 
 /* Panel „Podręczne": notatka, przypomnienie, szukanie i kości dostępne z każdego ekranu */
-export default function Handy({ T, X, lang, pid, data, matcher, hero, rolls, roller, page, setPage, onNote, onOpen, onNew, onClose }) {
+export default function Handy({ T, X, lang, pid, data, matcher, hero, rolls, roller, fight, setFight, onFight, page, setPage, onNote, onOpen, onNew, onClose }) {
   useEscape(onClose);
   const box = useViewport();
   return (
@@ -89,7 +89,7 @@ export default function Handy({ T, X, lang, pid, data, matcher, hero, rolls, rol
       <section className={`lk-panel side handy p-${page}`} role="dialog" aria-modal="true" aria-label={X.handy.title} style={{ top: box.top, bottom: 'auto', height: box.height }}>
         <header><Seg value={page} label={X.handy.title} onChange={setPage} options={['note', 'recap', 'find', 'dice'].map(k => [k, X.handy.pages[k]])}/><button className="lk-close" onClick={onClose} aria-label={X.close}><Icon name="close"/></button></header>
         <div className="lk-scroll">
-          {page === 'note' ? <Note X={X} lang={lang} pid={pid} sessions={data.sessions} onNote={onNote}/> : page === 'recap' ? <RecapPage T={T} X={X} lang={lang} data={data} matcher={matcher} hero={hero} onOpen={onOpen}/> : page === 'dice' ? <DicePage T={T} X={X} lang={lang} data={data} hero={hero} rolls={rolls} roller={roller}/> : <Find T={T} X={X} pid={pid} data={data} matcher={matcher} onOpen={onOpen} onNew={onNew}/>}
+          {page === 'note' ? <Note X={X} lang={lang} pid={pid} sessions={data.sessions} onNote={onNote}/> : page === 'recap' ? <RecapPage T={T} X={X} lang={lang} data={data} matcher={matcher} hero={hero} onOpen={onOpen}/> : page === 'dice' ? <DicePage T={T} X={X} lang={lang} data={data} hero={hero} rolls={rolls} roller={roller} fight={fight} setFight={setFight} onFight={onFight}/> : <Find T={T} X={X} pid={pid} data={data} matcher={matcher} onOpen={onOpen} onNew={onNew}/>}
         </div>
       </section>
     </Portal>

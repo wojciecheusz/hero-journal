@@ -8,6 +8,7 @@ import { normalizeLook, DEFAULT_LOOK } from '../look/useLook';
 import { noteTarget, appendNote, withoutNote, searchAll, snippetOf } from '../look/handyLib';
 import { putTrash, readTrash, takeTrash, restoreInto } from '../look/trash';
 import { staleKeys, renamedCopy } from '../utils/backups';
+import { concentrationDc, endFight, isConcentration, nextTurn, NO_FIGHT, toggleUsed } from '../look/fight';
 import { castOf, lastSessions, openQuests, spent } from '../look/recap';
 import { stem, unknownNames } from '../look/names';
 import { buildLinkMatcher, linkableEntities } from '../utils/entityLinks';
@@ -249,4 +250,15 @@ describe('Ostatnio', () => {
     const r = spent(data, { spellSlots: { level1: { max: 4, used: 1 }, level2: { max: 2, used: 0 } } });
     expect([r.items.map(i => [i.name, i.left, i.max]), r.slots]).toEqual([[['Różdżka', 2, 3]], [{ lv: 'level1', left: 3, max: 4 }]]);
   });
+});
+
+describe('Pomocnik walki', () => {
+  it('nowa tura odnawia akcje, koniec zostawia koncentrację', () => {
+    let f = toggleUsed(nextTurn({ ...NO_FIGHT, conc: 'Lot' }), 'reaction');
+    expect([f.round, f.used]).toEqual([1, { reaction: true }]);
+    f = nextTurn(f); expect([f.round, f.used]).toEqual([2, {}]);
+    expect(endFight(f)).toEqual({ round: 0, used: {}, conc: 'Lot' });
+  });
+  it('ST koncentracji to połowa obrażeń, najmniej 10', () => { expect([1, 21, 22, 45].map(concentrationDc)).toEqual([10, 10, 11, 22]); });
+  it('rozpoznaje czar z koncentracją', () => { expect([{ duration: 'Koncentracja do 1 godziny' }, { duration: 'Concentration, 1 min' }, { duration: 'Natychmiastowy' }, {}].map(isConcentration)).toEqual([true, true, false, false]); });
 });

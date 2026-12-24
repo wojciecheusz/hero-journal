@@ -21,6 +21,7 @@ import { rollCheck, rollDice } from './dice';
 import { putTrash, readTrash, restoreInto, takeTrash } from './trash';
 import { BackupsView, TrashView } from './Rescue';
 import Handy from './Handy';
+import { concentrationDc, isConcentration, readFight, writeFight } from './fight';
 import { Toast, SettingsView, HelpView, LibraryView, ArtChange, FilterView, HeroSheet, SlotsModal } from './Panels';
 import './look.css';
 
@@ -56,7 +57,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   const [edit, setEdit] = useState(null);
   const [toast, setToastRaw] = useState(null);
   const timer = useRef(0);
-  const setToast = useCallback((text, undo) => { clearTimeout(timer.current); setToastRaw({ text, undo }); timer.current = setTimeout(() => setToastRaw(null), 7000); }, []);
+  const setToast = useCallback((text, undo, label) => { clearTimeout(timer.current); setToastRaw({ text, undo, label }); timer.current = setTimeout(() => setToastRaw(null), 7000); }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
   const close = useCallback(() => setPanel(null), []);
   const closePad = useCallback(() => setPad(null), []);
@@ -132,17 +133,24 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
     return n;
   });
 
+  /* Walka: tura i koncentracja; rzucenie czaru z koncentracją włącza ją samo */
+  const [fight, setFight] = useState(() => readFight(pid));
+  useEffect(() => { writeFight(pid, fight); }, [pid, fight]);
+  const setConc = conc => setFight(f => ({ ...f, conc }));
+
   const spend = (kind, e) => {
+    const was = fight.conc, conc = kind === 'spells' && isConcentration(e);
     const left = usesLeft(kind, e, char);
     const own = kind === 'spells' && !(parseInt(e.uses?.max) > 0);
     if (!left) return setToast(own ? X.noSlots : X.noUses);
     if (own) {
       const bump = d => setChar(c => { const s = c.spellSlots?.[e.level] || {}; return { ...c, spellSlots: { ...c.spellSlots, [e.level]: { ...s, used: Math.max(0, (parseInt(s.used) || 0) + d) } } }; });
-      bump(1);
-      return setToast(X.used(e.name), () => bump(-1));
+      bump(1); if (conc) setConc(e.name);
+      return setToast(X.used(e.name), () => { bump(-1); if (conc) setConc(was); });
     }
     setList(kind, l => l.map(x => (x.id === e.id ? consumeOnce(x) : x)));
-    setToast(X.used(e.name), () => patch(kind, e.id, e.uses?.max > 0 ? { uses: e.uses } : { qty: e.qty }));
+    if (conc) setConc(e.name);
+    setToast(X.used(e.name), () => { patch(kind, e.id, e.uses?.max > 0 ? { uses: e.uses } : { qty: e.qty }); if (conc) setConc(was); });
   };
   /* Odpoczynek odnawia ładunki także zdolności i czarów */
   const [rest, setRest] = useState(null);
@@ -152,11 +160,19 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   const [rolls, setRolls] = useState(EMPTY);
   const roller = useMemo(() => {
     const push = r => setRolls(l => [{ ...r, id: nextKey() }, ...l].slice(0, 9));
-    return { check: (label, mod, mode = 0, key) => push({ type: 'check', label, key, ...rollCheck(mod, mode) }), dice: (label, p, key) => push({ type: 'dice', label, key, ...rollDice(p) }) };
+    return { check: (label, mod, mode = 0, key, dc) => push({ type: 'check', label, key, dc, ...rollCheck(mod, mode) }), dice: (label, p, key) => push({ type: 'dice', label, key, ...rollDice(p) }) };
   }, []);
 
   /* ── Bohater ── */
-  const hero = useCharacterEditors({ char, setChar, T, X, openPad, openXp: () => setPanel('xp'), onRoll: (label, n) => { roller.check(label, n); setHandyPage('dice'); setPanel('handy'); } });
+  const rollNow = (label, n, dc) => { roller.check(label, n, 0, undefined, dc); setHandyPage('dice'); setPanel('handy'); };
+  const onDamage = (n, left) => {
+    if (!fight.conc) return;
+    if (left <= 0) { const was = fight.conc; setConc(null); return setToast(X.fight.lost(was), () => setConc(was)); }
+    const dc = concentrationDc(n);
+    setToast(X.fight.test(fight.conc, dc), () => rollNow(X.fight.conc, conSave, dc), X.fight.roll);
+  };
+  const hero = useCharacterEditors({ char, setChar, T, X, openPad, openXp: () => setPanel('xp'), onRoll: rollNow, onDamage, concentrating: !!fight.conc });
+  const conSave = hero.saves[2].value;
   const heroArt = artFor('char', char);
 
   /* ── Lista bieżącej zakładki ── */
@@ -241,7 +257,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
       {panel === 'library' && <LibraryView X={X} lang={lang} onClose={() => setPanel('settings')}/>}
       {panel === 'trash' && <TrashView T={T} X={X} lang={lang} items={trash} onRestore={restore} onClose={() => setPanel('settings')}/>}
       {panel === 'backups' && <BackupsView X={X} lang={lang} onLoad={json => { close(); api.onImport(json); }} onClose={() => setPanel('settings')}/>}
-      {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} matcher={matcher} hero={hero} rolls={rolls} roller={roller} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
+      {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} matcher={matcher} hero={hero} rolls={rolls} roller={roller} fight={fight} setFight={setFight} onFight={() => setCombat(true)} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
         onNew={(k, name) => { close(); setTab(k); openNew(k, name); }} onOpen={(k, e) => { close(); go(k, e.name ?? e.title, e.id); }}/>}
       {panel === 'help' && <HelpView X={X} nav={nav} onClose={close}/>}
       {panel === 'filter' && kind && list && <FilterView X={X} lang={lang} groups={filterGroups(kind, all, T, X)} value={fl} count={list.shown} onChange={f => setFilters(o => ({ ...o, [kind]: f }))} onClose={close}/>}
