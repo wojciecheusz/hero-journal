@@ -121,7 +121,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
     setToast(X.handy.created(title), () => setList('sessions', l => l.filter(x => x.id !== id)));
   };
   const openEdit = (kind, entry, field) => setEdit({ kind, entry, field, isNew: false, key: nextKey(), reopen: () => openEdit(kind, entry, field) });
-  const openNew = kind => setEdit({ kind, entry: BLANK[kind](), isNew: true, key: nextKey(), reopen: () => openNew(kind) });
+  const openNew = (kind, name) => setEdit({ kind, entry: { ...BLANK[kind](), ...(name && { name }) }, isNew: true, key: nextKey(), reopen: () => openNew(kind, name) });
   const openSheet = field => {
     const fields = fieldsOf('sheet', {}, T, X);
     setEdit({ kind: 'sheet', entry: { id: 'char', ...flatSheet(char, fields) }, field, key: nextKey(), reopen: () => openSheet(field) });
@@ -241,8 +241,8 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
       {panel === 'library' && <LibraryView X={X} lang={lang} onClose={() => setPanel('settings')}/>}
       {panel === 'trash' && <TrashView T={T} X={X} lang={lang} items={trash} onRestore={restore} onClose={() => setPanel('settings')}/>}
       {panel === 'backups' && <BackupsView X={X} lang={lang} onLoad={json => { close(); api.onImport(json); }} onClose={() => setPanel('settings')}/>}
-      {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} hero={hero} rolls={rolls} roller={roller} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
-        onOpen={(k, e) => { close(); go(k, e.name ?? e.title, e.id); }}/>}
+      {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} matcher={matcher} hero={hero} rolls={rolls} roller={roller} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
+        onNew={(k, name) => { close(); setTab(k); openNew(k, name); }} onOpen={(k, e) => { close(); go(k, e.name ?? e.title, e.id); }}/>}
       {panel === 'help' && <HelpView X={X} nav={nav} onClose={close}/>}
       {panel === 'filter' && kind && list && <FilterView X={X} lang={lang} groups={filterGroups(kind, all, T, X)} value={fl} count={list.shown} onChange={f => setFilters(o => ({ ...o, [kind]: f }))} onClose={close}/>}
       {panel === 'sheet' && <HeroSheet T={T} X={X} char={char} onClose={close} onEdit={openSheet} onDetails={() => setPanel('details')} onArt={() => setPanel({ art: true, kind: 'char' })}/>}

@@ -8,6 +8,8 @@ import { normalizeLook, DEFAULT_LOOK } from '../look/useLook';
 import { noteTarget, appendNote, withoutNote, searchAll, snippetOf } from '../look/handyLib';
 import { putTrash, readTrash, takeTrash, restoreInto } from '../look/trash';
 import { staleKeys, renamedCopy } from '../utils/backups';
+import { stem, unknownNames } from '../look/names';
+import { buildLinkMatcher, linkableEntities } from '../utils/entityLinks';
 import { parseDice, formatDice, diceIn, rollDice, rollCheck, crit, addDie, random, rollables } from '../look/dice';
 import { chronicleOf, monthsOf, windowStart, sectionsOf, searchIn, applyFilters, combatLists, usesLeft, statBelow, withProf, withOverride, profState, nextProf } from '../look/model';
 
@@ -216,4 +218,18 @@ describe('Ostatnio usunięte i kopie', () => {
     const d = JSON.parse(renamedCopy(JSON.stringify({ hj_export_version: 1, profile: { id: 'x', name: 'Khoro' }, slots: { char: { name: ' Khoro ', ac: 3 } } }), 'kopia'));
     expect(d.profile.name).toBe('Khoro (kopia)'); expect(d.slots.char).toEqual({ name: 'Khoro (kopia)', ac: 3 });
   });
+});
+
+describe('Nazwy bez wpisu', () => {
+  const data = {
+    char: { name: 'Borek' }, inventory: [], skills: [], spells: [], quests: [], locations: [],
+    npcs: [{ id: 1, name: 'Jorun', notes: 'Mistrz Alyssy. Zna też Borka.' }], factions: [{ id: 2, name: 'Szare Dłonie', notes: '' }],
+    sessions: [{ id: 3, title: '', notes: 'Drzwi otworzyła Alyssa. Potem spotkaliśmy Joruna i elitę Szarych Dłoni koło Srebrnej Studni. Wtedy padało, a z nami był Tomek.' }],
+  };
+  const run = skip => unknownNames(data, buildLinkMatcher(linkableEntities(data)), skip);
+  it('łączy odmiany, pomija bohatera, istniejące wpisy, początki zdań i pojedyncze słowa', () => {
+    expect(run().map(g => [g.name, g.places.map(p => p.kind)])).toEqual([['Alyssa', ['sessions', 'npcs']], ['Srebrnej Studni', ['sessions']]]);
+    expect(run()[0].places[0].text).toContain('otworzyła Alyssa');
+  });
+  it('pominięta nazwa nie wraca', () => { expect(run([stem('Alyssa')]).map(g => g.name)).toEqual(['Srebrnej Studni']); });
 });
