@@ -87,3 +87,7 @@ GWIAZDY=dict(
 PAL=dict(mroczne=MROCZNE,manuskrypt=MANUSKRYPT,gwiazdy=GWIAZDY)
 
 for k,h in dict(mroczne='08080b 131218 1e1d26 2c2b37 403f4d',manuskrypt='140d0a 231813 35261d 4c382b 6a5140',gwiazdy='04061a 0b0f2c 161b42 252c5c 3a4378').items(): PAL[k]['hand']=R(h)
+# włosy Elary i skóra
+for k,h,s in (('mroczne','07060a 121016 211c28 352d3e 54485c 7d6d80 ab99a6','2e1c1e 5c3a38 8c6459 b88f7c d9b9a2 efdcc8 fff7ea'),('manuskrypt','160a10 2a141c 44222c 653944 8a5a60 b58a86 dcc0b0','4a241a 84503a b67f5c d9ab84 edcdaa f8e6cc fffaf0'),('gwiazdy','080624 130f3a 221b58 372d7c 5548a4 8074c8 b6ace6','2b1c50 54407e 806ca6 ab9bc8 cdc2e0 e8e1f2 ffffff')): PAL[k]['wlos']=R(h); PAL[k]['skora']=R(s)
+for k in PAL: PAL[k]['biale']=PAL[k]['pale']
+MANUSKRYPT['biale']=R('3a3634 6b6764 99958f c0bcb2 dedacf f2eee4 ffffff')

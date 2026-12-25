@@ -11,131 +11,6 @@ def stars(c,pts):
         c.dots('sky',6,(x,y))
         if b: c.dots('sky',5,(x-1,y),(x+1,y),(x,y-1),(x,y+1)); c.dots('moon',6,(x,y))
 
-def khoro():
-    c=Cv(); halo(c,32,30,50,0,2); moon(c,32,30,29.6); d=c.ell(32,30,29.6,29.6); c.add(d,-1); c.add(d&(c.y>40)&((c.y-40)/22+c.bay*.8>.5),-1)
-    c.round(c.blob([(-2,82),(3,66),(15,58),(32,56),(49,58),(61,66),(66,82)]),'cloak',1,4,12)
-    # kaptur z uszami
-    hood=c.blob([(16,60),(11,48),(10,34),(11,22),(8,6),(20,13),(32,9),(44,13),(56,6),(53,22),(54,34),(53,48),(48,60),(32,66)])
-    c.round(hood,'cloak',1,5,11)
-    c.put(c.poly([(11,11),(17,16),(13,21)]),'cloak',1); c.put(c.poly([(53,11),(47,16),(51,21)]),'cloak',1)
-    hole=c.blob([(17,40),(19,26),(32,17),(45,26),(47,40),(42,53),(32,59),(22,53)]); c.put(hole,'cloak',0)
-    face=c.blob([(20,38),(22,27),(32,22),(42,27),(44,38),(40,48),(32,54),(24,48)]); c.round(face,'fur',1,5,10,out=None)
-    c.add(face&(c.y<29),-1); c.add(face&(c.y<26),-1); c.add(face&(c.x>40),-1)
-    # pręgi, pysk, uszy cienia
-    for p in ([(32,22),(32,29)],[(28,24),(29,29)],[(36,24),(35,29)],[(21,40),(25,41)],[(22,44),(26,44)],[(43,40),(39,41)],[(42,44),(38,44)]): c.put(c.line(*p),'fur',1)
-    c.round(c.blob([(26,42),(29,40),(35,40),(38,42),(38,48),(32,52),(26,48)]),'pale',2,5,6,out=None)
-    K={'k':('ink',0),'d':('fur',0),'a':('fire',3),'A':('fire',4),'w':('fire',6),'o':('fire',2),'n':('red',3),'N':('red',4),'m':('fur',1),'.':('',0)}
-    K.pop('.')
-    c.art(22,32,["ddd.....","dAAddd..","daAkAAd.",".oAkAwd.","..oooo.."],K); c.art(34,32,[".....ddd","..dddAAd",".dAAkAad",".dwAkAo.","..oooo.."],K)
-    c.art(30,40,["nNNNn",".nnn.","..d..",".d.d.","d...d"],K); 
-    for p in ([(25,45),(14,43)],[(25,47),(15,49)],[(39,45),(50,43)],[(39,47),(49,49)]): c.put(c.line(*p),'pale',4)
-    # brzeg kaptura w świetle księżyca
-    rim=nd.binary_dilation(hole)&~hole&hood; c.put(rim,'cloak',5); c.put(rim&(c.x>34),'cloak',4); c.put(rim&(c.y>52),'cloak',3)
-    # klamra i pióro
-    c.round(c.ell(32,64,3.2,3.2),'gold',1,6,3)
-    f=c.blob([(34,66),(39,67),(43,73),(43,80),(39,76),(36,71)]); c.round(f,'red',1,5,4); c.put(c.line((34,67),(43,79)),'gold',4)
-    for p in ([(26,60),(18,80)],[(41,62),(50,80)],[(12,66),(8,80)]): c.put(c.line(*p),'cloak',1)
-    return c
-
-def malakor():
-    c=Cv(); halo(c,32,36,40,0,3,'sky')
-    c.tone(np.hypot(c.x-32,c.y-36)<31,'glow',np.clip(1-np.hypot(c.x-32,c.y-36)/31,0,1)*.9,0,2,1.0)
-    c.round(c.blob([(-2,82),(4,66),(17,57),(32,55),(47,57),(60,66),(66,82)]),'cloak',1,4,12)
-    shroud=c.blob([(14,62),(9,46),(12,30),(20,20),(32,17),(44,20),(52,30),(55,46),(50,62),(32,68)]); c.round(shroud,'cloak',1,4,10)
-    c.put(c.blob([(17,44),(19,30),(32,22),(45,30),(47,44),(42,58),(32,62),(22,58)]),'ink',0)
-    # korona z cierni
-    for a,b,w in (((18,27),(9,8),2),((23,23),(19,3),2),((28,21),(27,8),2),((32,21),(33,1),2),((37,21),(39,8),2),((42,23),(46,4),2),((46,27),(55,9),2)):
-        m=c.poly([(a[0]-2,a[1]),(a[0]+2,a[1]),b]); c.round(m,'wood',1,5,3,out=0)
-    for p in ([(12,14),(7,15)],[(21,12),(16,9)],[(33,9),(37,5)],[(44,12),(49,11)],[(52,15),(57,17)],[(27,13),(24,10)]): c.put(c.line(*p),'wood',3)
-    skull=c.blob([(19,36),(21,27),(32,23),(43,27),(45,36),(43,44),(39,47),(38,52),(32,53),(26,52),(25,47),(21,44)]); c.round(skull,'bone',1,6,10)
-    band=c.blob([(17,30),(24,25),(32,24),(40,25),(47,30),(46,34),(40,30),(32,29),(24,30),(18,34)]); c.round(band,'gold',1,5,3); c.dots('red',5,(32,26)); c.dots('red',4,(31,27),(32,27),(33,27),(32,28)); c.dots('red',3,(24,28),(40,28))
-    for cx in (26,38):
-        c.put(c.ell(cx,38,4.6,4.2),'ink',0); c.put(c.ell(cx,38.5,2.2,2.2),'glow',2); c.dots('glow',4,(cx,38),(cx-1,38),(cx,39),(cx+1,38)); c.dots('glow',6,(cx,38))
-    c.put(c.poly([(32,41),(30,45),(34,45)]),'ink',0); c.dots('bone',4,(32,44))
-    c.put(c.line((23,43),(26,45)),'bone',2); c.put(c.line((41,43),(38,45)),'bone',1); c.put(c.line((34,27+4),(36,34),(35,36)),'bone',1)
-    # zęby i żuchwa
-    jaw=c.blob([(24,50),(28,51),(36,51),(40,50),(39,57),(35,60),(29,60),(25,57)]); c.round(jaw,'bone',1,4,5)
-    c.put(c.rect(26,49,38,54),'ink',0)
-    for x in range(26,39,2): c.put(c.rect(x,49,x,51),'bone',5 if x<33 else 4); c.put(c.rect(x,53,x,54),'bone',4 if x<33 else 3)
-    c.round(c.poly([(27,66),(32,62),(37,66),(32,73)]),'gold',1,5,4); c.put(c.ell(32,67,1.6,1.8),'glow',4); c.dots('glow',6,(31,66))
-    for p in ([(24,64),(17,80)],[(41,64),(49,80)],[(10,68),(6,80)],[(54,68),(58,80)]): c.put(c.line(*p),'cloak',1)
-    return c
-
-def cegly(c,m,ramp,lum,lo,hi,off=0,bw=5,bh=3):
-    c.tone(m,ramp,lum,lo,hi,.5); row=(c.y+off)//bh
-    joint=((c.y+off)%bh==0)|(((c.x+(row%2)*(bw//2+1))%bw==0)); rng=np.random.RandomState(3); keep=rng.rand(c.h,c.w)<.72
-    c.add(m&joint&keep,-1)
-def dom(c,x,y,w,h,rh,lit=(),side=1,ramp='roof'):
-    c.tone(c.rect(x,y,x+w,y+h),'pale',np.clip(.55-(c.x-x)/(w*2.2),0,1),0,3,.6); c.edge(c.rect(x,y,x+w,y+h),'wood',0)
-    m=c.poly([(x-2,y),(x+w//2,y-rh),(x+w+2,y)]); c.tone(m,ramp,np.clip(.75-(c.x-x)/(w*1.3),0,1),1,4,.4); c.add(m&(c.y%3==0),-1); c.edge(m,ramp,0)
-    c.put(c.line((x-1,y-1),(x+w//2,y-rh)),ramp,5)
-    for wx,wy in lit: okno(c,wx,wy,1,2)
-def okno(c,x,y,w,h):
-    c.put(c.rect(x-1,y-1,x+w+1,y+h+1),'wood',0); c.tone(c.rect(x,y,x+w,y+h),'fire',np.clip(1-(c.y-y)/(h+1.5),0,1),3,5,.2)
-
-def wieza():
-    c=Cv(); c.tone(np.ones_like(c.r,bool),'sky',np.clip((c.y-4)/60,0,1),0,4,1.0)
-    moon(c,49,15,8); stars(c,[(6,8,0),(14,18,1),(21,5,0),(59,34,0),(9,31,0),(56,3,0),(38,6,0),(4,44,0),(22,26,0)])
-    # chmury
-    for pts,l in (([(34,24),(44,20),(54,22),(64,19),(68,26),(52,28),(40,27)],3),([(-3,22),(6,20),(14,23),(20,27),(8,29),(-3,28)],2)): m=c.blob(pts); c.tone(m,'sky',np.clip(1-(c.y-19)/9,0,1),l-1,l+1,.8)
-    # góry
-    m=c.poly([(0,52),(7,42),(14,48),(22,39),(32,50),(43,40),(52,47),(59,38),(63,44),(63,64),(0,64)]); c.put(m,'stone',1); c.add(m&(c.bay>.1)&(c.y>48),1)
-    # wieża
-    t=c.poly([(25,58),(27,25),(38,25),(40,58)]); cegly(c,t,'stone',np.clip(1.02-(c.x-25)/14,0,1),1,5); c.edge(t,'stone',0)
-    k=c.poly([(23,25),(24,17),(41,17),(42,25),(39,28),(26,28)]); cegly(c,k,'stone',np.clip(1.05-(c.x-23)/17,0,1),1,5,1); c.edge(k,'stone',0)
-    for x in (24,29,34,39): c.put(c.rect(x,14,x+2,17),'stone',4 if x<33 else 2); c.edge(c.rect(x,14,x+2,17),'stone',0); c.dots('stone',5 if x<33 else 3,(x+1,15),(x+1,16))
-    for x,h in ((24,5),(41,6)): c.round(c.poly([(x-2,16),(x+2,16),(x,h)]),'roof',1,5,3)
-    c.round(c.poly([(28,15),(37,15),(32,1)]),'roof',1,5,5); c.put(c.line((32,0),(32,2)),'gold',5)
-    okno(c,31,20,2,4); okno(c,31,35,1,3); okno(c,33,46,1,3)
-    # domy
-    dom(c,1,56,12,9,9,[(4,59),(9,59)]); dom(c,48,55,13,10,10,[(52,58),(57,58)]); dom(c,14,60,12,8,9,[(19,63)]); dom(c,38,61,12,8,9,[(41,64),(46,64)])
-    # mur i brama
-    w=c.rect(0,69,63,79); cegly(c,w,'stone',np.clip(.75-(c.x)/110,0,1),1,4); c.put(c.rect(0,68,63,68),'stone',0)
-    for x in range(0,64,6): c.put(c.rect(x,65,x+3,69),'stone',3 if x<32 else 2); c.put(c.rect(x,65,x+3,65),'stone',5 if x<32 else 4); c.put(c.rect(x+3,66,x+3,68),'stone',1)
-    g=c.rect(25,60,39,79); cegly(c,g,'stone',np.clip(1-(c.x-25)/16,0,1),2,5); c.edge(g,'stone',0)
-    for x in (25,31,37): c.put(c.rect(x,57,x+2,60),'stone',4 if x<37 else 2); c.edge(c.rect(x,57,x+2,60),'stone',0); c.dots('stone',5,(x+1,58))
-    a=c.ell(32,72,4.4,5)|c.rect(28,72,36,79); c.put(a,'ink',0); c.tone(a&nd.binary_erosion(a),'fire',np.clip((c.y-68)/14,0,1),0,4,.7)
-    for x in (30,32,34): c.put(c.rect(x,67,x,75)&a,'ink',0)
-    for x in (26,38): c.dots('fire',5,(x,69)); c.dots('fire',3,(x,70)); c.dots('fire',6,(x,68))
-    return c
-
-def karczma():
-    c=Cv(); c.tone(np.ones_like(c.r,bool),'sky',np.clip((c.y-2)/52,0,1),0,5,1.0); stars(c,[(8,7,1),(18,15,0),(30,5,0),(57,9,0),(4,22,0),(25,12,0)])
-    m=c.blob([(-4,52),(4,40),(13,44),(20,38),(28,46),(44,42),(56,36),(68,44),(68,60),(-4,60)]); c.put(m,'green',1); c.add(m&(c.bay>.15),1)
-    for x,y in ((3,34),(8,38),(60,30),(55,35)): 
-        for i in range(3): t=c.poly([(x,y+i*5),(x-3-i,y+7+i*5),(x+3+i,y+7+i*5)]); c.put(t,'green',1); c.put(t&(c.x<x),'green',2)
-    g=c.y>=62; c.tone(g,'green',np.clip(.8-(c.y-62)/22,0,1),0,4,.9)
-    p=c.poly([(27,64),(35,64),(50,80),(16,80)]); c.tone(p,'wood',np.clip(1-(c.y-64)/20,0,1),1,5,.9)
-    # komin i dym
-    k=c.rect(42,14,47,30); cegly(c,k,'stone',np.clip(1-(c.x-42)/6,0,1),1,5,0,4,3); c.edge(k,'stone',0); c.put(c.rect(41,13,48,14),'stone',4)
-    for x,y,r in ((45,10,2.6),(48,6,3.2),(53,3,3.4)): c.tone(c.ell(x,y,r,r*.8),'stone',np.clip(.8-(c.x-x)/8-(c.y-y)/8,0,1),2,4,.5)
-    # parter kamienny
-    s=c.rect(9,49,53,65); cegly(c,s,'stone',np.clip(.95-(c.x-9)/60,0,1),1,5,0,6,4); c.edge(s,'stone',0)
-    # piętro: mur pruski
-    f=c.rect(7,33,55,49); c.tone(f,'pale',np.clip(.9-(c.x-7)/70,0,1),1,4,.5)
-    for x0,y0,x1,y1 in ((7,33,55,34),(7,48,55,50),(7,33,8,49),(54,33,55,49),(20,33,21,49),(41,33,42,49)): c.put(c.rect(x0,y0,x1,y1),'wood',2); c.put(c.rect(x0,y0,x1 if x1-x0>3 else x0,y0 if x1-x0>3 else y1),'wood',4)
-    for q in ([(9,47),(19,35)],[(53,47),(43,35)]): c.put(c.line(*q,w=2),'wood',2)
-    c.put(c.rect(7,51,55,51),'ink',0)
-    # dach
-    r=c.poly([(3,34),(13,17),(49,17),(59,34)]); lum=np.clip(.95-(c.x-3)/70-(c.y-17)/60,0,1); c.tone(r,'roof',lum,1,5,.4)
-    row=(c.y-17)//3; c.add(r&((c.y-17)%3==2),-1); c.add(r&((c.x+row*2)%5==0)&((c.y-17)%3!=2),-1); c.edge(r,'roof',0); c.put(c.line((14,18),(48,18)),'roof',5)
-    # facjatka
-    c.put(c.poly([(24,34),(31,19),(38,34)]),'pale',2); d=c.poly([(22,33),(31,17),(40,33),(37,33),(31,22),(25,33)]); c.put(d,'roof',3); c.edge(d,'roof',0); c.put(c.line((23,32),(31,18)),'roof',5); okno(c,30,27,2,4)
-    for x in (12,28,47): okno(c,x,38,4,5); c.put(c.rect(x+2,38,x+2,43),'wood',1); c.put(c.rect(x,40,x+4,40),'wood',1); c.put(c.rect(x-1,45,x+5,45),'wood',4)
-    for x in (13,43): okno(c,x,54,6,5); c.put(c.rect(x+3,54,x+3,59),'wood',1); c.put(c.rect(x,56,x+6,56),'wood',1); c.put(c.rect(x-1,60,x+7,60),'stone',5)
-    # drzwi
-    a=c.ell(31,55,5.4,5)|c.rect(26,55,36,65); c.put(a,'stone',5); b=c.ell(31,55,4.2,4)|c.rect(27,55,35,65); c.tone(b,'wood',np.clip(1-(c.x-27)/9,0,1),1,4,.2); c.put(b&((c.x-27)%3==2),'wood',1); c.edge(b,'wood',0); c.dots('gold',5,(34,60))
-    # szyld i latarnia
-    c.put(c.rect(55,51,62,51),'wood',3); c.put(c.rect(56,53,62,59),'wood',3); c.edge(c.rect(56,53,62,59),'wood',0); c.art(57,54,["yyyh","yyy.h"[:4],"yyyh","yyy."],{'y':('gold',4),'h':('gold',5)})
-    c.put(c.rect(38,53,40,56),'fire',5); c.dots('fire',6,(39,54)); c.edge(c.rect(38,52,40,56),'ink',1); c.dots('fire',6,(39,54),(39,55),(39,53))
-    # beczki
-    for x,y in ((1,58),(10,60)):
-        b=c.rect(x+1,y,x+7,y+11)|c.rect(x,y+2,x+8,y+9); c.tone(b,'wood',np.clip(.95-(c.x-x)/9,0,1),1,5,.2); c.put(b&((c.x-x)%3==0),'wood',1); c.put(b&((c.y==y+2)|(c.y==y+9)),'steel',2); c.dots('steel',4,(x+2,y+2),(x+2,y+9)); c.put(c.rect(x+1,y,x+7,y),'wood',5); c.edge(b,'wood',0); c.put(c.rect(x+2,y,x+6,y),'wood',4)
-    # światło z okien na ziemi
-    for x0 in (13,43): m=c.poly([(x0,66),(x0+6,66),(x0+9,73),(x0-3,73)]); c.put(m&(c.bay>.05),'green',4)
-    m=c.poly([(28,66),(35,66),(39,76),(24,76)]); c.put(m&(c.bay>.12),'wood',6)
-    return c
-
 def rapier():
     c=Cv(26,80); X=13
     bl=c.poly([(X-1,27),(X+1,27),(X+1,72),(X,78),(X-1,72)]); c.put(bl,'steel',4); c.put(bl&(c.x<X),'steel',5); c.put(bl&(c.x>X),'steel',2); c.put(c.rect(X,30,X,58),'steel',1); c.dots('steel',6,(X-1,40),(X-1,41),(X-1,55),(X,74),(X,75)); c.dots('steel',5,(X,77),(X,78))
@@ -215,31 +90,255 @@ def gildia():
     g=c.rect(26,45,38,47); c.round(g,'gold',1,6,2)
     return c
 
-def dab():
-    c=Cv(); halo(c,32,30,46,0,4)
-    c.tone(np.hypot(c.x-32,c.y-34)<20,'moon',np.clip(1-np.hypot(c.x-32,c.y-34)/20,0,1),1,5,1.1); m=(c.r=='moon')&(c.v<=1); c.put(m,'sky',4)
-    c.tone(c.blob([(-4,68),(14,63),(32,61),(50,63),(68,68),(68,84),(-4,84)]),'green',np.clip(.9-(c.y-62)/16-abs(c.x-32)/70,0,1),0,4,.9)
-    def lisc(cx,cy,rx,ry): 
-        rng=np.random.RandomState(int(cx*7+cy)); K=[]
-        for i in range(int(rx*ry*.62)):
-            t=rng.rand()*2*np.pi; d=np.sqrt(rng.rand()); K.append((cy+ry*d*np.sin(t),cx+rx*d*np.cos(t)))
-        for y,x in sorted(K,reverse=True):
-            l=2.3-(y-cy)/ry*1.4-(x-cx)/rx*.8+rng.rand()*1.1; X,Y=int(x),int(y)
-            c.dots('pale',max(0,int(l-1.6)),(X-1,Y+2),(X,Y+2),(X+1,Y+2),(X+2,Y+1),(X-2,Y+1)); c.dots('pale',int(np.clip(l,0,5)),(X-1,Y),(X,Y),(X+1,Y),(X,Y+1),(X-1,Y+1)); c.dots('pale',int(np.clip(l+1.3,1,6)),(X-1,Y-1),(X,Y-1))
-    lisc(32,14,17,9)
-    tr=c.blob([(28,64),(29,52),(28,40),(26,30),(30,30),(32,36),(35,28),(38,30),(36,42),(36,52),(37,64),(43,70),(36,68),(32,71),(28,68),(20,70)]); 
-    for q in ([(29,38),(20,30),(13,27)],[(35,38),(44,30),(52,26)],[(31,34),(31,18)],[(24,33),(23,24)],[(41,32),(42,22)]): tr|=c.line(*q,w=3)
-    c.round(tr,'bone',1,6,6)
-    for p in ([(31,42),(30,56)],[(34,44),(34,60)],[(32,58),(31,66)]): c.put(c.line(*p),'bone',1)
-    for a in ((13,22,12,8),(51,22,12,8),(24,13,10,7),(41,12,10,7)): lisc(*a)
-    c.put(c.ell(32,49,1.8,3),'ink',0); c.put(c.ell(32,49,.9,2),'fire',4)
-    for x,y in ((8,36),(17,42),(48,40),(56,37),(43,50),(21,54),(11,51),(53,52)): c.dots('pale',5,(x,y)); c.dots('pale',3,(x+1,y+1))
-    # stojące kamienie
-    for x,y,h in ((6,72,12),(15,69,8),(50,69,9),(58,72,13)): m=c.poly([(x-3,y),(x-2,y-h),(x+1,y-h-1),(x+3,y)]); c.round(m,'stone',1,5,4); c.dots('glow',4,(x,y-h+3),(x,y-h+5),(x-1,y-h+4))
+# ══ Postacie w półprofilu jak na rycinach, miejsca w rzucie izometrycznym 2:1 ══
+def szata(c,pts,ramp='cloak',lo=1,hi=4):
+    c.round(c.blob(pts),ramp,lo,hi,12)
+def oko(c,x,y,rows,ramp,brow='fur'):
+    c.art(x,y,rows,{'d':(brow,0),'m':(brow,1),'a':(ramp,3),'A':(ramp,4),'w':(ramp,6),'k':('ink',0),'o':(ramp,2),'s':('skora',5),'W':('skora',6)})
+
+def khoro():
+    c=Cv(); halo(c,32,30,50,0,2); moon(c,33,32,29.6); d=c.ell(33,32,29.6,29.6); c.add(d,-1); c.add(d&(c.y>42)&((c.y-42)/22+c.bay*.8>.5),-1)
+    szata(c,[(-3,84),(-2,70),(8,63),(16,58),(33,57),(51,58),(60,65),(67,71),(67,84)])
+    # komin kaptura (szyja), potem kaptur w półprofilu: otwór patrzy w lewo
+    c.round(c.blob([(15,50),(51,48),(53,58),(50,64),(33,67),(18,64),(14,58)]),'cloak',1,4,7)
+    hood=c.blob([(17,56),(12,46),(11,37),(14,27),(19,18),(17.5,7),(26,12.5),(33,10),(41,13),(50.5,7),(51,19),(55,29),(55,41),(52,51),(44,58),(30,61)])
+    c.round(hood,'cloak',1,5,12)
+    c.put(c.poly([(19,9),(23,13),(20,17)]),'cloak',2); c.put(c.poly([(49,9),(45,14),(49,19)]),'cloak',1)
+    hole=c.blob([(30,13),(35,20),(39,31),(41,41),(35,51),(25,55),(16,49),(12.5,39),(15,29),(21,20)]); c.put(hole,'cloak',0)
+    # głowa zwrócona w lewo: czoło, policzek, wysunięty pysk
+    face=c.blob([(17,28),(23,21),(31,20),(36,28),(38,39),(33,47),(24,51),(16,47),(14,39),(15,33)]); face&=hole; c.round(face,'fur',1,5,10,out=None)
+    c.add(face&(c.y<25),-1); c.add(face&(c.x>33),-1)
+    for q in ([(24,21),(22,28)],[(28,20),(26,27)],[(20,24),(19,28)],[(31,23),(31,27)],[(37,36),(32,38)],[(37,41),(32,42)],[(35,45),(31,45)],[(35,31),(33,31)]): c.put(c.line(*q)&face,'fur',1)
+    muz=c.blob([(17,39),(23,37),(29,39),(31,44),(28,49),(22,51),(16,48),(15,43)]); c.round(muz,'pale',2,5,7,out=None); c.add(muz&(c.y>47),-1)
+    c.put(c.blob([(20,30),(25,29),(26,37),(19,38)]),'fur',4); c.put(c.line((20,31),(19,37)),'fur',5); c.put(c.line((26,30),(26,37)),'fur',2)
+    # oczy: bliższe większe
+    oko(c,14,31,["ddd..","dAAdd","AkAAd","dAkAo",".ooo."],'fire'); oko(c,27,30,[".....ddd","..dddAAd",".dAAkAAd","dwAAkAo.",".oooao.."],'fire')
+    c.art(17,38,[".nNNn.","nnNnnn",".nnnn.","..dd.."],{'n':('red',2),'N':('red',4),'d':('fur',0)}); c.put(c.line((20,42),(20,44)),'fur',0); c.put(c.line((20,45),(16,46)),'fur',0); c.put(c.line((20,45),(25,47),(28,45)),'fur',0)
+    for q in ([(16,43),(5,40)],[(16,45),(6,46)],[(28,43),(36,41)],[(28,45),(36,46)]): c.put(c.line(*q),'pale',4)
+    # brzeg kaptura: gruba krawędź bliższego boku
+    rim=nd.binary_dilation(hole,iterations=2)&~hole&hood; c.put(rim,'cloak',4); c.put(rim&nd.binary_dilation(hole)&(c.x>28),'cloak',5); c.put(rim&(c.x<20),'cloak',5); c.put(rim&(c.y>50),'cloak',3); e=nd.binary_dilation(rim)&~rim&~hole&hood&(c.x>30); c.put(e,'cloak',1)
+    for q in ([(37,14),(45,30),(46,42)],[(49,24),(51,38)],[(17,61),(34,64),(50,60)],[(10,68),(6,80)],[(24,66),(20,80)],[(54,67),(58,80)]): c.put(c.line(*q),'cloak',1)
+    f=c.blob([(35,55),(40,60),(43.5,68),(42,73),(38,68),(35,61)]); c.put(nd.binary_dilation(f),'cloak',0); c.round(f,'red',1,5,4); c.put(c.line((36,57),(42,73)),'gold',5); c.round(c.ell(42.5,74,1.6,1.6),'gold',2,6,2)
     return c
-SC=dict(khoro=khoro,malakor=malakor,turndorf=wieza,karczma=karczma,dab=dab,kot=kot,rapier=rapier,zakon=zakon,gildia=gildia)
+
+def malakor():
+    c=Cv(); halo(c,34,36,42,0,3); d=np.hypot(c.x-34,c.y-36); c.tone(d<31,'glow',np.clip(1-d/31,0,1)*.9,0,2,1.0)
+    szata(c,[(-3,84),(-2,71),(8,64),(17,60),(32,59),(48,60),(58,65),(67,72),(67,84)])
+    # kaptur: tył głowy po lewej, twarz patrzy w prawo
+    hood=c.blob([(16,60),(9,51),(7,41),(9,32),(17,25),(30,20),(42,24),(47,31),(51,41),(49,51),(45,60),(30,63)]); c.round(hood,'cloak',1,4,11)
+    c.put(c.blob([(18,31),(26,25),(40,25),(46,32),(49,42),(46,52),(40,58),(30,58),(22,51),(18,42)]),'ink',0)
+    for q in ([(13,31),(12,42),(17,54)],[(16,29),(16,42),(21,54)]): c.put(c.line(*q),'cloak',1)
+    skull=c.blob([(20,36),(22,29),(30,25),(39,26),(44,32),(44.5,38),(43,42),(40,45),(40,48),(32,49),(29,46),(24,45),(21,41)]); c.round(skull,'bone',1,6,11)
+    c.add(skull&(c.x<25)&(c.y>36),-1)
+    # korona z cierni w skrócie
+    for a,b in (((19,31),(12.5,14)),((22,29),(18.5,15)),((27,28),(24.5,13)),((32,27),(30,18)),((37,27),(37,17)),((41,28),(43.5,14)),((43.5,30),(48,15))): c.round(c.poly([(a[0]-1.6,a[1]),(a[0]+1.8,a[1]),b]),'wood',1,5,3,out=0)
+    for q in ([(15,21),(18,18)],[(20,20),(16.5,17)],[(26,20),(28,16)],[(31,22),(33,20)],[(37,21),(34,18)],[(43,19),(40,16)],[(46,22),(50,19)],[(47,18),(51,15)]): c.put(c.line(*q),'wood',4)
+    band=c.blob([(17,31),(24,27.5),(33,26),(41,27),(46,30.5),(45,33.5),(40,30.5),(33,29.5),(25,31),(18,35)]); c.round(band,'gold',1,5,3); c.dots('red',5,(36,27)); c.dots('red',3,(35,28),(36,28),(37,28),(36,29)); c.dots('red',3,(26,29),(43,30))
+    c.put(c.blob([(28,35.5),(32,34.5),(35.5,37),(35,41),(31,42.5),(27.5,40)]),'ink',0); c.put(c.blob([(39,35.5),(42,35),(43.5,38),(42.5,41),(40,41),(38.5,38.5)]),'ink',0)
+    for x,y in ((32,38),(41,38)): c.put(c.ell(x,y,1.9,1.9),'glow',2); c.dots('glow',4,(x,y-1),(x-1,y),(x+1,y),(x,y+1)); c.dots('glow',6,(x,y))
+    c.put(c.poly([(37,41),(35.5,45),(38.5,45)]),'ink',0); c.put(c.line((24,43),(29,45),(33,46)),'bone',5); c.put(c.line((24,45),(29,47)),'bone',1); c.put(c.line((24,33),(26,36),(25,38)),'bone',2)
+    jaw=c.blob([(26,47),(29,49),(36,51),(41,50),(41,54),(38,57),(31,56.5),(27,53)]); c.round(jaw,'bone',1,5,5); c.put(c.rect(31,47,40,51),'ink',0)
+    for x in range(31,41,2): c.put(c.rect(x,47,x,49),'bone',5 if x>33 else 4); c.put(c.rect(x,51,x,52),'bone',4)
+    # zwoje chusty
+    for pts in ([(10,60),(22,62),(34,64),(46,62),(54,60),(55,65),(46,69),(32,71),(17,69),(9,65)],[(14,56),(24,58),(34,60),(44,58),(50,56),(51,61),(43,65),(33,66),(21,64),(13,61)]): c.round(c.blob(pts),'cloak',1,5,4)
+    c.round(c.poly([(35,64),(39,60),(43,64),(39,70)]),'gold',1,5,4); c.put(c.ell(39,65,1.5,1.7),'glow',4); c.dots('glow',6,(38,64))
+    for q in ([(10,70),(6,80)],[(24,72),(20,80)],[(44,71),(50,80)]): c.put(c.line(*q),'cloak',1)
+    return c
+
+def twarz(c,pts,flip=1):
+    m=c.blob(pts); c.round(m,'skora',2,5,11,out=None); return m
+def elara():
+    c=Cv(); halo(c,30,34,50,0,3); moon(c,11,12,9)
+    # tył włosów, uszy, suknia
+    c.round(c.blob([(12,16),(18,8),(28,5),(39,6),(47,15),(51,28),(53,42),(52,57),(48,72),(40,78),(20,78),(11,64),(9,50),(10,32)]),'wlos',0,3,12)
+    c.round(c.blob([(-2,84),(2,72),(12,65),(24,62),(42,62),(54,68),(58,76),(60,84)]),'red',0,3,9)
+    neck=c.poly([(25,44),(38,46),(39,55),(44,62),(34,69),(22,62),(25,55)]); c.tone(neck,'skora',np.clip(.75-(c.x-24)/40-(c.y<56)*.35,0,1),1,4,.5)
+    # twarz w półprofilu w prawo: czoło, nos wychodzi poza policzek
+    f=c.blob([(26,20),(33,15),(41,17),(44.5,24),(44,30),(45,35),(43.5,40),(42,46),(38,51.5),(34,52),(28,46),(24.5,38),(24,28)]); c.round(f,'skora',2,5,12,out=None)
+    c.add(f&(c.x<27)&(c.y>28),-1); c.put(f&(c.y>=49)&(c.x<36),'skora',2); c.put(f&~nd.binary_erosion(f)&(c.y>40),'skora',1)
+    # brwi, oczy, nos, usta
+    c.put(c.line((26,28),(30,27),(34,29)),'wlos',0); c.put(c.line((39,29),(42,27),(44,28)),'wlos',0)
+    K={'d':('wlos',0),'W':('skora',6),'r':('red',4),'k':('ink',0),'s':('skora',2)}
+    c.art(27,30,[".dddddd","dWWrkWd",".WWrrWs","..ssss."],K); c.art(38,30,["dddddd",".WrkWd",".Wrr W".replace(' ','.'),".ssss."],K)
+    c.put(c.line((37,30),(38,34),(39,37)),'skora',6); c.put(c.line((36,31),(36,37)),'skora',3); c.put(c.line((35,38),(35,39)),'skora',2); c.dots('skora',1,(36,40),(37,40),(39,39)); c.dots('skora',5,(37,38),(38,38),(39,38)); c.put(c.line((26,37),(29,40),(31,45)),'skora',3)
+    c.art(33,43,["..r.rr.","rrrrrrr".replace('r','R'),".rrrrr.","..sss.."],{'r':('red',4),'R':('red',1),'s':('skora',2)}); c.dots('red',5,(37,45)); 
+    # włosy z przodu: przedziałek i dwa pasma
+    c.round(c.blob([(34,7),(28,14),(25,22),(23,32),(22,44),(23,58),(26,72),(24,79),(17,78),(12,66),(9,50),(10,32),(13,17),(22,7)]),'wlos',1,5,8)
+    c.round(c.blob([(33,7),(41,13),(45,22),(46,34),(47,46),(46,60),(44,74),(49,72),(53,58),(54,42),(52,27),(47,14),(40,6)]),'wlos',1,4,6)
+    for q in ([(30,9),(22,18),(18,34),(17,54),(20,74)],[(25,8),(16,20),(13,36),(13,56)],[(32,10),(25,20),(21,34),(20,50)],[(42,10),(49,26),(50,44),(48,64)]): c.put(c.line(*q),'wlos',1)
+    for q in ([(28,9),(19,19),(15,34)],[(16,40),(16,56)],[(40,9),(47,20)]): c.put(c.line(*q),'wlos',5)
+    e=c.poly([(3,20),(14,27),(14,33),(11,32)]); c.round(e,'skora',2,5,3,out=1); e=c.poly([(56,20),(50,25),(51,30)]); c.round(e,'skora',1,4,3,out=1)
+    # wisior i kielich z krwią
+    c.put(c.line((27,63),(33,67),(41,62)),'gold',3); c.round(c.poly([(33,66),(36,70),(33,75),(30,70)]),'red',1,6,3)
+    g=c.blob([(49,57),(60,57),(60,63),(57,68),(52,68),(49,63)]); c.put(nd.binary_dilation(g),'gold',0); c.round(g,'gold',1,6,4); c.put(c.ell(54.5,57.5,5,1.7),'red',2); c.put(c.rect(51,57,56,57),'red',4); c.put(c.rect(54,68,55,74),'gold',4); c.put(c.rect(56,68,56,74),'gold',1); c.round(c.ell(54.5,75.5,5,1.9),'gold',1,5,2)
+    c.dots('gold',6,(51,60),(51,61),(52,63)); return c
+
+def alistair():
+    c=Cv(); halo(c,31,32,46,1,3); a=np.arctan2(c.y-32,c.x-31); d=np.hypot(c.x-31,c.y-32)
+    ray=(np.floor((a/np.pi+1)*16)%2==0); c.tone(d<31,'gold',np.clip(1-d/40,0,1),0,3,.8); c.add((d<31)&ray,1); c.put((d>=29.8)&(d<31),'gold',4)
+    c.round(c.blob([(16,20),(21,11),(30,8),(41,10),(49,20),(52,32),(53,45),(51,60),(44,72),(20,72),(12,60),(11,44),(13,30)]),'biale',0,3,12)
+    c.round(c.blob([(-2,84),(3,72),(12,64),(24,60),(44,60),(56,65),(63,73),(66,84)]),'blue',0,3,10)
+    c.tone(c.poly([(25,46),(38,44),(41,60),(24,60)]),'skora',np.clip(.7-(c.x-24)/30-(c.y<54)*.3,0,1),1,4,.5)
+    # twarz w półprofilu w lewo
+    f=c.blob([(19,26),(22,20),(30,17),(37,21),(41,30),(41,40),(37,47),(31,53),(26.5,53),(23,49),(21,43),(19,36),(18,31)]); c.round(f,'skora',3,5,12,out=None); c.add(f&(c.x>37),-1); c.put(f&~nd.binary_erosion(f)&(c.y>40),'skora',1)
+    # opaska na oczach
+    b=c.blob([(17,30),(24,31),(33,29.5),(42,28),(43,34),(34,36.5),(25,37.5),(17,36)]); c.round(b,'blue',2,6,4); 
+    for q in ([(20,34),(28,34)],[(31,33),(40,31)]): c.put(c.line(*q),'blue',2)
+    c.put(c.line((24,31),(23,35)),'blue',5)
+    # nos, usta
+    c.put(c.poly([(22,37),(20,42),(24,43),(25,37)]),'skora',5); c.put(c.line((26,38),(26,42)),'skora',2); c.dots('skora',1,(21,43),(22,43),(24,43)); c.dots('skora',6,(21,41),(22,40))
+    c.put(c.line((23,46),(29,46)),'red',1); c.put(c.line((24,47),(28,47)),'red',3); c.put(c.line((24,49),(27,49)),'skora',2); c.put(c.line((34,41),(32,46)),'skora',3)
+    # białe włosy: przedziałek nad czołem, pasma po bokach
+    c.round(c.blob([(27,9),(23,17),(20,25),(19,32),(18.5,44),(19,56),(21,70),(19,78),(15,76),(12,62),(10.5,46),(13,30),(17,17)]),'biale',2,6,6)
+    c.round(c.blob([(27,9),(34,16),(39,25),(41,36),(41,48),(40,60),(37,72),(39,78),(45,70),(51,59),(53,44),(51,28),(46,15),(37,8)]),'biale',2,6,8)
+    for q in ([(24,12),(17,24),(14,42),(15,62)],[(31,10),(40,22),(45,38),(44,58)],[(36,9),(46,22),(49,40),(48,58)],[(34,13),(42,28),(43,46),(41,66)]): c.put(c.line(*q),'biale',2)
+    for q in ([(22,16),(16,30),(13,46)],[(34,10),(43,22),(47,40)]): c.put(c.line(*q),'biale',6)
+    # chusta i pierścień
+    c.round(c.blob([(21,59),(31,62),(42,59),(43,64),(32,68),(20,64)]),'blue',1,5,4)
+    r=c.ell(29,72,4.6,4.6)&~c.ell(29,72,2.2,2.2); c.put(nd.binary_dilation(c.ell(29,72,4.6,4.6)),'blue',0); c.put(c.ell(29,72,2.2,2.2),'steel',4); c.dots('steel',6,(28,71)); c.put(r,'gold',4); c.put(r&(c.x+c.y>102),'gold',2); c.put(r&(c.x+c.y<98),'gold',6)
+    return c
+
+# ── rzut izometryczny 2:1: x w prawo w dół, y w lewo w dół, z w górę
+class Iso:
+    def __init__(s,c,ox,oy): s.c,s.ox,s.oy=c,ox,oy
+    def p(s,x,y,z=0): return (s.ox+x-y, s.oy+(x+y)/2-z)
+    def poly(s,*q): return s.c.poly([s.p(*a) for a in q])
+    def left(s,x0,x1,y,z0,z1): return s.poly((x0,y,z0),(x1,y,z0),(x1,y,z1),(x0,y,z1))      # ściana lewa (w świetle)
+    def right(s,x,y0,y1,z0,z1): return s.poly((x,y0,z0),(x,y1,z0),(x,y1,z1),(x,y0,z1))    # ściana prawa (w cieniu)
+    def mur(s,m,side,ramp,lo,hi,bw=6,bh=3):
+        c=s.c; u=(c.x-s.ox); v=np.floor(c.y-s.oy+(-u if side=='l' else u)*.5).astype(int); lum=np.full((c.h,c.w),.62 if side=='l' else .2)
+        c.tone(m,ramp,lum,lo,hi,.55); row=v//bh; rng=np.random.RandomState(5); k=rng.rand(c.h,c.w)<.7; c.add(m&k&((v%bh==0)|((u.astype(int)+(row%2)*(bw//2))%bw==0)),-1)
+    def okno(s,side,a,b,z0,z1):
+        """a = położenie wzdłuż ściany, b = stała współrzędna ściany"""
+        c=s.c; f=(lambda w,g:s.left(a-g,a+w+g,b,z0-g,z1+g)) if side=='l' else (lambda w,g:s.right(b,a-g,a+w+g,z0-g,z1+g)); w=3.4
+        c.put(f(w,1),'wood',0); m=f(w,0); c.tone(m,'fire',np.full((c.h,c.w),.75 if side=='l' else .45),2,6,.5)
+def isodom(c,cx,cy,w,d,h,r,ramp='roof',lit=True):
+    """Mały domek: szczyt na lewej ścianie, połać po prawej"""
+    I=Iso(c,cx-(w-d)/2,cy-(w+d)/4); L=I.left(0,w,d,0,h)|I.poly((0,d,h),(w,d,h),(w/2,d,h+r)); Rr=I.right(w,0,d,0,h)
+    c.tone(L,'pale',np.full((c.h,c.w),.9),1,4,.3); c.tone(Rr,'pale',np.full((c.h,c.w),.5),1,3,.3); 
+    S=I.poly((w/2,d+1,h+r),(w/2,-1,h+r),(w+1.2,-1,h-1),(w+1.2,d+1,h-1)); c.tone(S,ramp,np.full((c.h,c.w),.45),1,5,.4); v=(c.x-c.y*2)%4==0; c.add(S&v,-1)
+    c.edge(L|Rr|S,'wood',0); c.put(c.line(I.p(-1,d+1,h-1),I.p(w/2,d+1,h+r)),ramp,5); c.put(c.line(I.p(w/2,d+1,h+r),I.p(w/2,-1,h+r)),ramp,5); c.put(c.line(I.p(w/2,d+1,h+r),I.p(w+1,d+1,h-1)),ramp,1)
+    if lit:
+        x,y=I.p(w/2,d,h*.55); c.put(c.rect(int(x)-1,int(y)-1,int(x),int(y)+1),'fire',5)
+        x,y=I.p(w,d/2,h*.5); c.put(c.rect(int(x),int(y)-1,int(x),int(y)),'fire',4)
+def drzewko(c,x,y,h=11):
+    for i in range(3): t=c.poly([(x,y-h+i*3),(x-2-i,y-h+5+i*3),(x+2+i,y-h+5+i*3)]); c.put(t,'green',1); c.put(t&(c.x<x),'green',3); c.dots('green',4,(x-1,y-h+3+i*3))
+    c.put(c.rect(x,y-1,x,y),'wood',2)
+def teren(c,cx,cy,ramp='green',r=44):
+    d=np.hypot((c.x-cx),(c.y-cy)*2)/r; c.tone(np.ones_like(c.r,bool),ramp,np.clip(1.05-d,0,1),0,4,1.0); far=(1.05-d)*4+c.bay<.1; c.put(far,'sky',0); c.add(far&(c.bay>.3),1)
+    rng=np.random.RandomState(9)
+    for _ in range(46):
+        x,y=rng.randint(1,62),rng.randint(20,79); 
+        if c.r[y,x]==ramp and c.v[y,x]>1: c.dots(ramp,min(5,c.v[y,x]+1),(x,y)); c.dots(ramp,max(0,c.v[y,x]-1),(x,y+1))
+
+def karczma():
+    c=Cv(); teren(c,32,60,r=58)
+    for x,y in ((5,33),(12,27),(58,30),(51,24),(61,41),(3,47)): drzewko(c,x,y)
+    I=Iso(c,30,47); W,D=25,20
+    # bruk przed wejściem wzdłuż osi
+    p=I.poly((6,D,0),(16,D,0),(16,D+30,0),(6,D+30,0)); c.tone(p,'stone',np.clip(1-(c.y-60)/26,0,1),1,4,.6); u=(c.x-I.ox)+2*(c.y-I.oy); w=2*(c.y-I.oy)-(c.x-I.ox); c.add(p&((np.floor(u/7)%1==0)&((u%7<1.5)|(w%8<1.5))),-1)
+    c.put(I.poly((-2,D+3,0),(W+3,D+3,0),(W+3,-2,0),(-2,-2,0))&(c.r=='green'),'green',0)
+    # parter: kamień
+    a=I.left(0,W,D,0,14); b=I.right(W,0,D,0,14); I.mur(a,'l','stone',1,5); I.mur(b,'r','stone',1,5)
+    # piętro wysunięte o 1, mur pruski
+    x0,x1,y1,y0,z0,z1=-1,W+1,D+1,-1,14,27
+    a=I.left(x0,x1,y1,z0,z1)|I.poly((x0,y1,z1),(x1,y1,z1),((x0+x1)/2,y1,z1+12)); b=I.right(x1,y0,y1,z0,z1)
+    c.tone(a,'pale',np.full((c.h,c.w),.75),1,4,.5); c.tone(b,'pale',np.full((c.h,c.w),.2),1,3,.5)
+    LN=lambda *q,l=2,w=2:c.put(c.line(*[I.p(*t) for t in q],w=w),'wood',l)
+    LN((x0,y1,z0),(x1,y1,z0),l=1); LN((x1,y1,z0),(x1,y0,z0),l=0); LN((x0,y1,z1),(x1,y1,z1)); LN((x1,y1,z0),(x1,y1,z1),l=1)
+    for x in (x0+.5,8,17): LN((x,y1,z0),(x,y1,z1))
+    LN((x0+1,y1,z1),(7,y1,z0+1),w=1); LN((x1-1,y1,z1),(18,y1,z0+1),w=1); LN(((x0+x1)/2,y1,z1),((x0+x1)/2,y1,z1+10),w=1)
+    for y in (6,13): LN((x1,y,z0),(x1,y,z1),l=1,w=1)
+    # dach: połać w cieniu światła bocznego, krawędź szczytu
+    m=(x0+x1)/2; zr=z1+13; S=I.poly((m,y1+2,zr),(m,y0-2,zr),(x1+1.5,y0-2,z1-1),(x1+1.5,y1+2,z1-1)); 
+    yy=(c.y-I.oy)+.5*(c.x-I.ox); c.tone(S,'roof',np.full((c.h,c.w),.55),1,5,.5); g=np.floor(yy).astype(int); c.add(S&(g%4==0),-1); c.add(S&(g%4!=0)&((c.x+(g//4)*2)%4==0),-1); c.edge(S,'roof',0)
+    c.put(c.line(I.p(m,y1+2,zr),I.p(m,y0-2,zr)),'roof',5)
+    c.put(c.line(I.p(x0-2.5,y1+2,z1-2),I.p(m,y1+2,zr),w=2),'roof',4); c.put(c.line(I.p(m,y1+2,zr),I.p(x1+1.5,y1+2,z1-1),w=2),'roof',2)
+    # komin
+    K=Iso(c,*I.p(16,3,0)); q=K.left(0,5,4,32,46); I2=K.right(5,0,4,32,46); K.mur(q,'l','stone',1,5,4); K.mur(I2,'r','stone',1,4,4); c.add(q,1); c.edge(q|I2,'stone',0); c.put(K.poly((-.5,-.5,46),(5.5,-.5,46),(5.5,4.5,46),(-.5,4.5,46)),'stone',5); x,y=map(int,K.p(2.5,2,46)); c.put(c.rect(x-1,y,x+2,y),'ink',0)
+    sx,sy=K.p(2,2,46)
+    for dx,dy,r in ((1,-4,1.8),(4,-7,2.4)): c.tone(c.ell(sx+dx,sy+dy,r,r*.8),'stone',np.full((c.h,c.w),.2),2,4,.6)
+    # okna i drzwi
+    I.okno('l',2,D,5,10); I.okno('l',18.5,D,5,10); I.okno('l',10.8,y1,z0+4,z0+9)
+    I.okno('r',3,W,5,10); I.okno('r',12.5,W,5,10); I.okno('r',8,x1,z0+4,z0+9)
+    d=I.left(9,15,D,0,11); c.put(nd.binary_dilation(d),'stone',5); c.put(d,'wood',3); c.put(d&((c.x%2)==0),'wood',2); c.edge(d,'wood',0); x,y=I.p(14,D,5); c.dots('gold',6,(int(x),int(y)))
+    # światło na bruku, szyld, beczki
+    l=I.poly((8,D+1,0),(16,D+1,0),(18,D+9,0),(6,D+9,0)); c.put(l&(c.bay>.15),'wood',5); c.put(l&(c.bay>.38),'fire',4)
+    x,y=map(int,I.p(x0,y1,z0+1)); c.put(c.line((x-5,y),(x,y)),'wood',4); c.put(c.rect(x-6,y+2,x-1,y+7),'wood',3); c.edge(c.rect(x-6,y+2,x-1,y+7),'wood',0); c.put(c.rect(x-4,y+4,x-3,y+5),'gold',5); c.dots('wood',1,(x-5,y+1),(x-2,y+1))
+    for bx,by in ((22,D+4),(26,D+2)):
+        x,y=map(int,I.p(bx,by)); b=c.rect(x-3,y-7,x+3,y)|c.ell(x,y,3,1.6); c.tone(b,'wood',np.clip(.9-(c.x-x+3)/7,0,1),1,5,.2); c.put(b&((c.y==y-5)|(c.y==y-1)),'steel',2); c.put(c.ell(x,y-7,3.2,1.6),'wood',5); c.edge(c.ell(x,y-7,3.2,1.6),'wood',1)
+    return c
+
+def baszta(c,x,y,r,h,dark=0,top=True):
+    """Walec w rzucie: podstawa elipsa 2:1"""
+    b=c.rect(int(round(x-r)),int(y-h),int(round(x+r)),int(y))|c.ell(x,y,r+.4,r/2); lum=np.clip(.95-(c.x-x+r)/(2.1*r),0,1)
+    c.tone(b,'stone',lum,1,5-dark,.5); arc=np.floor(c.y-np.sqrt(np.clip(1-((c.x-x)/(r+.5))**2,0,1))*r/2).astype(int); rw=arc//3; rng=np.random.RandomState(int(x)); k=rng.rand(c.h,c.w)<.7
+    c.add(b&k&((arc%3==0)|((c.x+(rw%2)*2)%4==0)),-1); c.edge(b,'stone',0)
+    if top: t=c.ell(x,y-h,r+.4,r/2); c.put(t,'stone',5 if not dark else 3); c.put(c.ell(x,y-h,r-1.2,r/2-.8),'stone',2-dark); c.edge(t,'stone',0)
+def turndorf():
+    c=Cv(); teren(c,32,56,r=52)
+    for x,y in ((4,33),(10,28),(59,32),(53,27),(61,75),(3,76)): drzewko(c,x,y,10)
+    cx,cy,rx,ry=32,56,29,15
+    # mur: tylna połowa, dziedziniec, potem domy, wieża, przednia połowa
+    out=c.ell(cx,cy,rx,ry); inn=c.ell(cx,cy,rx-2.5,ry-1.8)
+    back=np.zeros_like(out)
+    for k in range(6): back|=np.roll(out&~inn,-k,0)
+    back&=(c.y<cy-0); c.tone(back,'stone',np.full((c.h,c.w),.35),1,4,.6); c.edge(back,'stone',0); top=np.roll(out&~inn,-6,0)&(c.y<cy-5); c.put(top,'stone',4)
+    c.tone(inn&~back,'stone',np.clip(.55-np.hypot(c.x-cx,2*(c.y-cy))/70,0,1),0,4,1.0); u=c.x+2*c.y; v=2*c.y-c.x; c.add((c.r=='stone')&inn&~back&((u%9==0)|(v%9==0)),-1)
+    for x,y in ((15,46),(47,46)): baszta(c,x,y,3,10)
+    isodom(c,16,50,7,6,6,4,'blue'); isodom(c,48,50,7,6,6,4,'wood')
+    # Wieża: czarny kamień, korona i iglice
+    X,Y=32,54; body=c.poly([(X-8,Y),(X-6,Y-33),(X+6,Y-33),(X+8,Y)])|c.ell(X,Y,8.3,4); lum=np.clip(.9-(c.x-X+8)/15,0,1); c.tone(body,'stone',lum,0,3,.5)
+    arc=np.floor(c.y-np.sqrt(np.clip(1-((c.x-X)/8.4)**2,0,1))*4).astype(int); rng=np.random.RandomState(2); k=rng.rand(80,64)<.75; c.add(body&k&((arc%4==0)|((c.x+((arc//4)%2)*2)%5==0)),-1); c.edge(body,'ink',0); c.put(c.line((X-7,Y-2),(X-5,Y-32)),'stone',4)
+    kr=c.rect(X-8,Y-41,X+8,Y-35)|c.ell(X,Y-35,8.4,4); c.tone(kr,'stone',np.clip(1-(c.x-X+8)/16,0,1),0,4,.5); c.edge(kr,'ink',0); t=c.ell(X,Y-41,8.4,4); c.put(t,'stone',4); c.put(c.ell(X,Y-41,6.4,2.7),'ink',0); c.put(c.ell(X,Y-40.6,4.5,1.6),'stone',1); c.edge(t,'ink',0); c.put(t&~c.ell(X,Y-41,6.9,3.1)&(c.x<X),'stone',5)
+    for x,y,h in ((X+1,Y-44,9),(X-7,Y-41,10),(X+7,Y-41,10),(X-1,Y-37,11)): s=c.poly([(x-1.6,y),(x+1.6,y),(x,y-h)]); c.put(nd.binary_dilation(s)&(c.y<=y),'ink',0); c.put(s,'stone',2); c.put(s&(c.x<x),'stone',5); c.put(s&(c.x==x),'stone',4)
+    for x,y in ((X-2,Y-26),(X+2,Y-17),(X-3,Y-9)): c.put(c.rect(x-1,y-1,x+2,y+4),'ink',0); c.put(c.rect(x,y,x+1,y+3),'fire',4); c.put(c.rect(x,y,x+1,y),'fire',6)
+    c.put(c.rect(X+3,Y-3,X+6,Y+2),'ink',0)
+    isodom(c,14,61,8,7,7,4); isodom(c,49,61,8,7,7,4,'blue'); isodom(c,24,66,7,6,6,4,'wood'); isodom(c,40,66,7,6,6,4)
+    # przednia połowa muru
+    fr=np.zeros_like(out); ring=(out&~inn)&(c.y>=cy)
+    for k in range(0,6): fr|=np.roll(ring,-k+5,0)
+    lum=np.clip(.85-(c.x)/80,0,1); c.tone(fr,'stone',lum,1,4,.5); a=np.floor(c.y-np.sqrt(np.clip(1-((c.x-cx)/(rx+1))**2,0,1))*ry).astype(int); rng=np.random.RandomState(4); k=rng.rand(80,64)<.7; c.add(fr&k&((a%3==0)|((c.x+((a//3)%2)*2)%5==0)),-1); c.edge(fr,'stone',0)
+    tp=np.roll(ring,0,0); c.put(tp,'stone',4); c.put(tp&(c.x%4==0),'stone',2); c.put(tp&(c.x<32)&(c.x%4==2),'stone',5)
+    for x,y in ((4,59),(60,59),(13,70),(51,70)): baszta(c,x,y+3,3,11)
+    # brama z przodu
+    baszta(c,27,76,2.8,12); baszta(c,37,76,2.8,12); g=c.rect(29,67,35,77); c.tone(g,'stone',np.full((c.h,c.w),.5),1,4,.5); c.edge(g,'stone',0); q=c.rect(30,71,34,77)|c.ell(32,71,2.4,2.4); c.put(q,'ink',0); c.tone(q&(c.y>70)&(c.x%2==1),'fire',np.clip((c.y-69)/8,0,1),1,4,.2)
+    c.dots('fire',6,(29,69),(35,69)); c.dots('fire',4,(29,70),(35,70))
+    p=c.poly([(30,78),(34,78),(36,80),(28,80)]); c.tone(p,'wood',np.full((c.h,c.w),.6),1,4,.6); return c
+
+def dab():
+    c=Cv(); teren(c,32,60,r=50); d=np.hypot(c.x-32,(c.y-60)*2); 
+    c.put((d<17)&(1-d/17+c.bay*.9>.35),'green',4); c.put((d<11)&(1-d/11+c.bay>.4),'green',5)
+    r=np.hypot(c.x-32,c.y-30); m=(r<24)&(1-r/24+c.bay*.8>.25)&(c.y<44); c.tone(m,'sky',np.clip(1-r/24,0,1),2,5,.9)
+    def menhir(x,y,h):
+        I=Iso(c,x,y-2.5); a=I.left(0,3,2.4,0,h); b=I.right(3,0,2.4,0,h); c.put(a,'stone',4); c.put(b,'stone',2); t=I.poly((0,0,h),(3,0,h),(3,2.4,h),(0,2.4,h)); c.put(t,'stone',5); c.edge(a|b|t,'stone',0)
+        for k in (3,5): c.dots('glow',4,(x-1,y-k)); 
+        c.dots('glow',5,(x,y-4)); s=c.ell(x+3,y+.5,4,1.5)&(c.r=='green'); c.add(s,-2)
+    # krąg kamieni: elipsa 2:1, tylne przed pniem
+    ring=[(32+25*np.cos(t),60+12.5*np.sin(t)) for t in np.linspace(0,2*np.pi,8)[:-1]+.22]
+    for x,y in sorted(ring,key=lambda q:q[1]):
+        if y<60: menhir(int(x),int(y),8)
+    c.add(c.ell(37,63,14,5)&(c.r=='green'),-2)
+    tr=c.blob([(27,57),(28,48),(26,38),(24,30),(29,28),(32,35),(36,27),(40,30),(37,40),(37,50),(39,58),(46,62),(39,63),(35,68),(31,63),(25,67),(26,62),(17,61)])
+    for q in ([(28,38),(19,31),(12,28)],[(36,38),(45,31),(53,28)],[(32,34),(31,18)],[(23,33),(22,24)],[(42,33),(43,23)]): tr|=c.line(*q,w=3)
+    c.round(tr,'bone',1,6,6)
+    for q in ([(30,42),(29,57)],[(34,44),(35,59)],[(32,56),(31,62)]): c.put(c.line(*q),'bone',2)
+    def lisc(cx,cy,rx,ry):
+        rng=np.random.RandomState(int(cx*7+cy)); K=[]
+        for i in range(int(rx*ry*.62)): t=rng.rand()*2*np.pi; dd=np.sqrt(rng.rand()); K.append((cy+ry*dd*np.sin(t),cx+rx*dd*np.cos(t)))
+        for y,x in sorted(K,reverse=True):
+            l=2.5-(y-cy)/ry*1.6-(x-cx)/rx*.8+rng.rand()*1.1; X,Y=int(x),int(y)
+            c.dots('pale',max(0,int(l-1.6)),(X-1,Y+2),(X,Y+2),(X+1,Y+2),(X+2,Y+1),(X-2,Y+1)); c.dots('pale',int(np.clip(l,0,5)),(X-1,Y),(X,Y),(X+1,Y),(X,Y+1),(X-1,Y+1)); c.dots('pale',int(np.clip(l+1.3,1,6)),(X-1,Y-1),(X,Y-1))
+    for a in ((32,11,16,8),(12,24,10,7),(52,24,10,7),(21,17,11,8),(43,17,11,8),(32,21,9,6)): lisc(*a)
+    c.put(c.ell(32,50,1.8,3),'ink',0); c.put(c.ell(32,50,.9,2),'fire',4)
+    for x,y in sorted(ring,key=lambda q:q[1]):
+        if y>=60: menhir(int(x),int(y),9)
+    for x,y in ((9,40),(18,44),(47,43),(56,38),(43,52),(21,54),(13,50),(52,49)): c.dots('pale',5,(x,y)); c.dots('pale',3,(x+1,y+1))
+    return c
+
+SC=dict(khoro=khoro,malakor=malakor,elara=elara,alistair=alistair,turndorf=turndorf,karczma=karczma,dab=dab,kot=kot,rapier=rapier,zakon=zakon,gildia=gildia)
 if __name__=='__main__':
-    import sys,os
+    import os
     os.makedirs('out',exist_ok=True)
-    for s in PAL:
-        for n,f in SC.items(): f().img(PAL[s]).save(f'out/{n}-{s}.png',optimize=True)
+    for st in PAL:
+        for n,f in SC.items(): f().img(PAL[st]).save(f'out/{n}-{st}.png',optimize=True)
