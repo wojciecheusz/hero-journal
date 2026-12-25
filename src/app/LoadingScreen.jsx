@@ -3,6 +3,7 @@ import { detectLang, TRANSLATIONS } from '../i18n/translations';
 export default function LoadingScreen({ stage }) {
   const T = TRANSLATIONS[detectLang()];
   const label = stage === 'sync' ? T.UI.loadingSync
+              : stage === 'offline' ? T.UI.loadingOffline
               : stage === 'auth' ? T.UI.loadingAuth
               : T.UI.loading;
 

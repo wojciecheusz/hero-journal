@@ -90,7 +90,7 @@ export const TRANSLATIONS = {
       resetExport:"Najpierw pobierz kopię", resetCancel:"Anuluj", resetConfirm:"Usuń wszystko",
       loading:"Synchronizacja…",
       loadingAuth:"Sprawdzanie sesji…",
-      loadingSync:"Pobieranie danych z chmury…",
+      loadingSync:"Pobieranie danych z chmury…", loadingOffline:"Pierwsze uruchomienie wymaga internetu",
       searchPlaceholder:"Szukaj…",
       loginTagline:"Zaloguj się, aby synchronizować kampanię między komputerem a telefonem.",
       loginBtn:"Zaloguj przez Google", loginBtnLoading:"Logowanie…",
@@ -100,6 +100,7 @@ export const TRANSLATIONS = {
 
     SYNC: {
       running:"Synchronizuję…",
+      offline:"Brak połączenia. Zmiany są na tym urządzeniu i wyślą się, gdy wróci internet.",
       failedLocal:"Błąd synchronizacji — dane zapisane lokalnie",
       summary:(up, down) => `Zsynchronizowano. Wysłano: ${up}, pobrano: ${down}.`,
       upToDate:"Wszystko aktualne.",
@@ -579,7 +580,7 @@ export const TRANSLATIONS = {
       resetExport:"Download a copy first", resetCancel:"Cancel", resetConfirm:"Delete everything",
       loading:"Synchronizing…",
       loadingAuth:"Checking session…",
-      loadingSync:"Downloading data from cloud…",
+      loadingSync:"Downloading data from cloud…", loadingOffline:"The first launch needs a connection",
       searchPlaceholder:"Search…",
       loginTagline:"Sign in to sync your campaign between your computer and phone.",
       loginBtn:"Sign in with Google", loginBtnLoading:"Signing in…",
@@ -589,6 +590,7 @@ export const TRANSLATIONS = {
 
     SYNC: {
       running:"Syncing…",
+      offline:"No connection. Changes are on this device and will be sent once you are back online.",
       failedLocal:"Sync error — data saved locally",
       summary:(up, down) => `Synced. Sent: ${up}, received: ${down}.`,
       upToDate:"Everything is up to date.",
