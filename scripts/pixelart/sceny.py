@@ -336,9 +336,176 @@ def dab():
     for x,y in ((9,40),(18,44),(47,43),(56,38),(43,52),(21,54),(13,50),(52,49)): c.dots('pale',5,(x,y)); c.dots('pale',3,(x+1,y+1))
     return c
 
-SC=dict(khoro=khoro,malakor=malakor,elara=elara,alistair=alistair,turndorf=turndorf,karczma=karczma,dab=dab,kot=kot,rapier=rapier,zakon=zakon,gildia=gildia)
-if __name__=='__main__':
-    import os
-    os.makedirs('out',exist_ok=True)
-    for st in PAL:
-        for n,f in SC.items(): f().img(PAL[st]).save(f'out/{n}-{st}.png',optimize=True)
+# ══ Znaki pozostałych rodzajów frakcji (materiał i światło jak w zakonie i gildii) ══
+def pole(c,s,ramp,lo=1,hi=4,g='gold',w=4):
+    """Rama i wypukłe pole tarczy"""
+    c.round(s,g,1,6,4); inn=nd.binary_erosion(s,iterations=w); c.put(nd.binary_dilation(inn),g,0); c.round(inn,ramp,lo,hi,22,dith=.8,out=None); return inn
+def nity(c,pts,g='gold'):
+    for x,y in pts: c.round(c.ell(x,y,1.7,1.7),g,2,6,2)
+def cien(c,m,ramp): c.put(nd.binary_dilation(m),ramp,0)
+def miecz(c,a,b,rek='gold'):
+    """Miecz od rękojeści a do czubka b"""
+    a,b=np.array(a,float),np.array(b,float); u=(b-a)/np.hypot(*(b-a)); n=np.array([-u[1],u[0]]); g=a+u*9
+    bl=c.poly([g-n*1.6,g+n*1.6,b-u*4+n*1.4,b,b-u*4-n*1.4]); cien(c,bl,'steel'); c.put(bl,'steel',3); c.put(c.line(tuple(g-n),tuple(b-u*3-n*.6))&bl,'steel',5); c.put(c.line(tuple(g+n),tuple(b-u*3+n*.6))&bl,'steel',2)
+    h=c.line(tuple(a),tuple(g),w=3); cien(c,h,rek); c.put(h,'wood',3); j=c.line(tuple(g-n*6),tuple(g+n*6),w=3); cien(c,j,rek); c.round(j,rek,2,6,2,out=None); c.round(c.ell(a[0],a[1],2.4,2.4),rek,1,6,2)
+
+def kult():
+    """Kult: czarny medalion na łańcuchu, oko w odwróconym trójkącie"""
+    c=Cv()
+    for x in range(4): 
+        for sg in (-1,1): o=c.ell(32+sg*(5+x*4),13-x*3.4,2.4,2); c.put(nd.binary_dilation(o),'steel',0); c.put(o,'steel',4 if sg<0 else 3)
+    s=c.ell(32,43,26,28); inn=pole(c,s,'red',0,2,'steel',4)
+    a=np.arctan2(c.y-43,c.x-32); d=np.hypot(c.x-32,(c.y-43)*.93); c.add(inn&(np.floor((a/np.pi+1)*9)%2==0)&(d>12),1)
+    t=c.poly([(14,31),(50,31),(32,62)]); ti=c.poly([(19,34),(45,34),(32,56)]); cien(c,t,'ink'); c.round(t,'gold',1,5,4); c.put(nd.binary_dilation(ti),'gold',0); c.put(ti,'ink',1)
+    e=c.blob([(22,40),(27,36.5),(32,35.5),(37,36.5),(42,40),(37,43.5),(32,44.5),(27,43.5)]); c.round(e,'bone',3,6,4,out=0); c.put(c.ell(32,40,3.6,4),'red',4); c.put(c.ell(32,40,3.6,4)&(c.x>33),'red',3); c.put(c.rect(32,37,32,43),'ink',0); c.dots('fire',6,(30,38))
+    for x,l in ((28,5),(32,9),(36,6)): c.put(c.rect(x,46,x,45+l),'red',4); c.dots('red',5,(x,45+l)); 
+    for q in ((32,17),(9,43),(55,43),(14,24),(50,24),(15,63),(49,63),(32,69)): c.round(c.ell(q[0],q[1],1.6,1.6),'bone',2,6,2)
+    return c
+def rzad():
+    """Rząd: czerwona tarcza, zamek pod koroną"""
+    c=Cv(); s=c.blob([(9,22),(20,23),(32,21),(44,23),(55,22),(56,38),(52,56),(43,67),(32,76),(21,67),(12,56),(8,38)]); inn=pole(c,s,'red'); c.add(inn&(c.x>32),-1)
+    # korona nad tarczą
+    k=c.poly([(18,20),(15,6),(23,12),(32,2),(41,12),(49,6),(46,20)]); cien(c,k,'gold'); c.round(k,'gold',1,6,5); c.round(c.rect(17,17,47,21),'gold',2,6,2)
+    for x,y,r in ((15,5,'red'),(32,2,'blue'),(49,5,'red')): c.round(c.ell(x,y+1,2,2),r,2,6,2)
+    for x,r in ((23,'blue'),(32,'red'),(41,'blue')): c.dots(r,5,(x,19)); c.dots(r,3,(x+1,19))
+    # zamek
+    w=c.rect(20,46,44,62)|c.rect(18,38,24,62)|c.rect(40,38,46,62)|c.rect(28,33,36,62)
+    for x in (18,22,40,44): w|=c.rect(x,36,x+(2 if x in(22,44) else 1),39)
+    for x in (28,31,35): w|=c.rect(x,31,x+1,34)
+    w&=nd.binary_erosion(inn,iterations=1); cien(c,w,'red'); c.tone(w,'stone',np.clip(1.15-(c.x-18)/40,0,1),2,6,.4); c.add(w&(((c.y%4)==0)&((c.x+c.y//4*3)%6<4)),-1)
+    b=c.rect(30,54,34,62)|c.ell(32,54,2.4,2.6); c.put(b,'ink',0); 
+    for x,y in ((21,44),(43,44),(32,40)): c.put(c.rect(x-1,y,x,y+3),'fire',4)
+    nity(c,((13,28),(51,28),(32,72)))
+    return c
+def armia():
+    """Armia: okrągła tarcza ze skrzyżowanymi mieczami"""
+    c=Cv(); s=c.ell(32,40,25,26); c.round(s,'steel',1,6,5); inn=c.ell(32,40,20,21); c.put(nd.binary_dilation(inn),'steel',0); c.round(inn,'wood',1,4,20,dith=.5,out=None); c.put(inn&(c.x%6==2),'wood',0); q=inn&(c.x>=32)^(inn&(c.y>=40)); c.tone(q,'blue',np.clip(.9-(c.x+c.y-50)/60,0,1),1,4,.6); c.put(inn&(c.x%6==2)&q,'blue',0)
+    for t in np.linspace(0,2*np.pi,13)[:-1]: c.round(c.ell(32+22.6*np.cos(t),40+23.6*np.sin(t),1.6,1.6),'gold',2,6,2)
+    miecz(c,(12,72),(54,6)); miecz(c,(52,72),(10,6))
+    c.round(c.ell(32,40,6.4,6.4),'gold',1,6,5); c.round(c.ell(32,40,2.8,2.8),'red',2,6,3)
+    return c
+def przestepcy():
+    """Przestępcy: czaszka z chustą na czarnej, podartej banderze"""
+    c=Cv(); c.round(c.rect(5,4,58,7),'wood',1,5,2); c.round(c.ell(5,5.5,3,3),'steel',1,6,3); c.round(c.ell(58,5.5,3,3),'steel',1,6,3)
+    fl=c.poly([(9,8),(54,8),(53,28),(56,48),(52,60),(54,70),(46,64),(43,75),(37,67),(30,77),(26,66),(19,71),(16,62),(9,66),(11,46),(8,28)])
+    f=.5+.34*np.sin((c.x-c.y*.15)/4.3)-(c.x-32)/140; c.tone(fl,'cloak',np.clip(f,0,1),1,4,.55); c.edge(fl,'ink',0)
+    for x in range(12,54,8): c.put(c.rect(x,6,x+2,10),'steel',3); c.put(c.rect(x,6,x,10),'steel',5)
+    miecz(c,(14,60),(50,16),'steel'); miecz(c,(50,60),(14,16),'steel')
+    sk=c.blob([(20,34),(21,24),(27,19),(32,18),(37,19),(43,24),(44,34),(41,41),(38,43),(38,49),(32,51),(26,49),(26,43),(23,41)]); cien(c,sk,'ink'); c.round(sk,'bone',2,6,9)
+    ch=c.blob([(19,32),(19.5,24),(26,17),(32,16),(38,17),(44.5,24),(45,32),(38,29),(32,28.5),(26,29)]); c.round(ch,'red',1,5,6); c.dots('red',5,(25,22),(31,20),(38,22),(28,26),(35,25)); k=c.poly([(44,29),(52,33),(49,37),(45,33)]); c.round(k,'red',1,4,3)
+    for x in (27,37): c.put(c.ell(x,35.5,3.4,3.2),'ink',0)
+    c.put(c.poly([(32,38),(30.5,42),(33.5,42)]),'ink',0); c.dots('fire',5,(28,36)); c.dots('fire',3,(27,36),(28,37))
+    for x in range(28,37,2): c.put(c.rect(x,46,x,49),'ink',0)
+    for x,y in ((20,11),): pass
+    return c
+def kupcy():
+    """Kupcy: zielona tarcza, waga i stos monet"""
+    c=Cv(); s=tarcza(c); inn=pole(c,s,'green',1,5); c.add(inn&(c.x>32),-1)
+    c.put(c.rect(31,17,33,48),'gold',4); c.put(c.rect(33,17,33,48),'gold',2); c.put(c.rect(30,17,30,48),'green',0); c.put(c.rect(34,17,34,48),'green',0)
+    b=c.poly([(16,22),(32,19),(48,22),(48,24),(32,21),(16,24)]); cien(c,b,'green'); c.put(b,'gold',4); c.put(b&(c.y<21),'gold',6); c.round(c.ell(32,16,2.8,2.8),'gold',2,6,3)
+    for x in (18,46):
+        for dx in (-5,5): c.put(c.line((x,24),(x+dx,37)),'gold',3)
+        m=(c.ell(x,37,6.6,5)&(c.y>=37)); cien(c,m,'green'); c.round(m,'gold',1,6,4); 
+    for i,(x,y) in enumerate(((16,36),(20,36),(18,34))): c.put(c.rect(x-1,y,x+1,y),'fire',5)
+    c.round(c.poly([(43,36),(46,31),(49,36)]),'red',2,5,3)
+    for x,n in ((24,3),(32,5),(40,2)):
+        for i in range(n): y=60-i*3; e=c.ell(x,y,4.6,2.2)|c.rect(x-4,y,x+4,y+1); c.put(e,'gold',3); c.put(c.ell(x,y-.4,4.2,1.7),'gold',5); c.edge(e,'gold',0); c.dots('gold',6,(x-2,y-1))
+    nity(c,((13,17),(51,17),(32,69)))
+    return c
+def wiara():
+    """Religijna: słoneczny medalion z kielichem światła"""
+    c=Cv()
+    for i,t in enumerate(np.linspace(0,2*np.pi,17)[:-1]): r=31 if i%2==0 else 26; u=np.array([np.cos(t),np.sin(t)]); n=np.array([-u[1],u[0]]); o=np.array([32,40]); m=c.poly([o+u*17+n*4,o+u*r,o+u*17-n*4]); c.round(m,'gold',1,6,4)
+    s=c.ell(32,40,20,20); c.round(s,'gold',1,6,4); inn=c.ell(32,40,16,16); c.put(nd.binary_dilation(inn),'gold',0); c.tone(inn,'biale',np.clip(1.1-np.hypot(c.x-32,c.y-34)/20,0,1),2,6,.7)
+    a=np.arctan2(c.y-34,c.x-32); c.add(inn&(np.floor((a/np.pi+1)*10)%2==0),-1)
+    k=c.blob([(25,36),(39,36),(38,43),(34,47),(30,47),(26,43)])&(c.y>=36); cien(c,k,'gold'); c.round(k,'gold',1,6,5); st=c.rect(31,46,33,51); c.put(st,'gold',4); c.put(c.rect(33,46,33,51),'gold',2); p=c.rect(27,51,37,53); c.round(p,'gold',1,6,2); c.put(c.rect(26,36,38,36),'gold',6)
+    f=c.blob([(32,25),(35,30),(34.5,35),(29.5,35),(29,30)]); cien(c,f,'fire'); c.put(f,'fire',4); c.put(c.ell(32,32.5,1.5,2.5),'fire',6); c.dots('red',4,(32,41),(31,41),(32,42)); c.dots('red',6,(31,40))
+    return c
+def polityka():
+    """Polityczna: fioletowy sztandar z królem szachowym"""
+    c=Cv(); c.round(c.rect(5,4,58,7),'wood',1,5,2); c.round(c.ell(5,5.5,3,3),'gold',1,6,3); c.round(c.ell(58,5.5,3,3),'gold',1,6,3)
+    fl=c.poly([(10,8),(53,8),(53,62),(32,77),(10,62)]); f=.5+.3*np.sin((c.x+c.y*.08)/4.6)-(c.x-32)/140; half=c.x>=32; c.tone(fl,'blue',np.clip(f,0,1),1,4,.55); c.tone(fl&half,'red',np.clip(f,0,1),1,4,.55); c.edge(fl,'ink',0)
+    tr=nd.binary_erosion(fl,iterations=3); c.put(tr&~nd.binary_erosion(tr)&(c.y>11),'gold',4)
+    for x in range(12,54,8): c.put(c.rect(x,6,x+2,10),'gold',3); c.put(c.rect(x,6,x,10),'gold',5)
+    def bryla(m,l=True): cien(c,m,'ink'); c.round(m,'bone',1,6,5)
+    bryla(c.blob([(27,34),(37,34),(35,46),(38,55),(26,55),(29,46)])); bryla(c.blob([(23,24),(28,23),(32,25),(36,23),(41,24),(38,33),(26,33)])); bryla(c.rect(25,33,39,35)); bryla(c.rect(24,54,40,56)); bryla(c.rect(21,58,43,62)); 
+    kr=c.rect(31,14,33,23)|c.rect(28,16,36,18); cien(c,kr,'gold'); c.put(kr,'gold',4); c.put(kr&((c.x<32)|(c.y==16)),'gold',6)
+    c.put((c.r=='bone')&(c.x>=33)&(c.v>1)&(c.bay>.1),'bone',2)
+    return c
+def inna():
+    """Inna: kamienna tarcza z różą wiatrów"""
+    c=Cv(); s=tarcza(c); inn=pole(c,s,'stone',1,5,'steel'); c.add(inn&(c.x>32)&(c.bay>0),-1)
+    for q in ([(17,18),(22,25),(20,30)],[(48,46),(44,51),(45,56)],[(22,25),(26,26)]): c.put(c.line(*q),'stone',1)
+    o=np.array([32,37]); ring=c.ell(32,37,14.5,14.5)&~c.ell(32,37,12,12); cien(c,ring,'stone'); c.round(ring,'gold',2,5,2,out=None)
+    for i in range(8):
+        t=i*np.pi/4-np.pi/2; r=21 if i%2==0 else 12; u=np.array([np.cos(t),np.sin(t)]); n=np.array([-u[1],u[0]]); w=4 if i%2==0 else 3
+        if i%2==0 or True:
+            A=c.poly([o,o+u*4.5+n*w,o+u*r]); B=c.poly([o,o+u*4.5-n*w,o+u*r]); (i%2==0) and cien(c,A|B,'stone'); c.put(A,'steel' if i%2 else 'gold',2); c.put(B,'steel' if i%2 else 'gold',5)
+    c.round(c.ell(32,37,2.6,2.6),'red',2,6,3); nity(c,((13,17),(51,17),(32,69)),'steel')
+    return c
+
+# ══ Tła i ozdoby ══
+def opactwo():
+    """Ruiny opactwa na wzgórzu, tylko dla Mrocznych; niebo przezroczyste"""
+    c=Cv(200,84); r=np.random.RandomState(1); moon(c,101,18,12.6)
+    for y,x0,x1 in ((6,44,150),(10,40,168),(15,48,160),(22,40,170),(26,34,142),(33,96,166),(40,100,160),(46,104,150)): 
+        m=c.poly([(x0,y),(x0+14,y-2),(x1-18,y-2),(x1,y),(x1-10,y+1),(x0+20,y+1)])&(c.r==''); c.put(m&(c.bay>-.1),'sky',4); 
+    def sc(m,l=.5,lo=1,hi=5): c.tone(m,'stone',np.full((c.h,c.w),l),lo,hi,.6); k=r.rand(c.h,c.w)<.65; c.add(m&k&((c.y%4==0)|((c.x+(c.y//4%2)*3)%6==0)),-1); c.edge(m,'stone',0)
+    def ostro(x,y0,y1,w,lit=False): m=c.poly([(x-w,y1),(x-w,y0+w+1),(x,y0),(x+w,y0+w+1),(x+w,y1)]); c.put(m,'ink',0); lit and c.tone(m&nd.binary_erosion(m),'fire',np.clip((c.y-y0)/(y1-y0),0,1),1,4,.5); return m
+    # zrujnowane skrzydło
+    for x in (44,50,56): sc(c.poly([(x,72),(x,50+(x%4)),(x+3,48),(x+6,51),(x+6,72)]),.4); ostro(x+3,56,70,1.4)
+    # nawa ze szczytem i rozetą
+    sc(c.poly([(76,72),(76,40),(79,30),(83,33),(88,21),(92,24),(97,33),(101,36),(103,42),(103,72)]),.6); w=ostro(89.5,34,60,6); 
+    for x in (87,92): c.put(c.rect(x,44,x,60),'stone',4)
+    c.put(c.ell(89.5,43,4.4,4.4),'stone',5); c.put(c.ell(89.5,43,3,3),'ink',0); c.put(c.rect(89,40,89,46)|c.rect(86,43,92,43),'stone',4); m=ostro(89.5,63,74,3,True)
+    # wieże
+    sc(c.rect(63,24,75,73),.75,1,6); sc(c.poly([(62,25),(69,1),(76,25)]),.7); c.put(c.line((69,2),(69,24)),'stone',5)
+    for x in (63,75): sc(c.poly([(x-1.5,28),(x,16),(x+1.5,28)]),.8)
+    for y in (32,47): ostro(69,y,y+10,1.8,y==47)
+    sc(c.poly([(103,73),(103,40),(105,35),(107,38),(109,32),(112,40),(112,73)]),.3); 
+    for y in (42,56): ostro(107.5,y,y+9,1.6)
+    # wzgórze
+    h=c.blob([(-4,92),(10,82),(34,78),(52,70),(74,67),(96,66),(118,70),(140,78),(170,82),(204,92)]); c.tone(h,'green',np.clip(1-(c.y-66)/18-abs(c.x-85)/170,0,1),1,5,1.0); q=h&(r.rand(c.h,c.w)<.12); c.add(q,1); c.edge(h&(c.y<82),'green',4)
+    # nagrobki, uschłe drzewo, ptaki
+    for x,y in ((122,73),(130,76),(41,75),(34,78),(139,78)): t=c.rect(x-1,y-5,x+1,y)|c.rect(x-1,y-5,x+1,y-5); c.put(t,'stone',4); c.put(c.rect(x+1,y-5,x+1,y),'stone',2)
+    for p in ([(150,80),(149,66),(145,58)],[(149,68),(154,60),(153,54)],[(147,62),(142,59)],[(153,58),(158,56)],[(146,58),(147,53)]): c.put(c.line(*p,w=1),'wood',3)
+    for x,y in ((86,8),(112,5),(120,13),(130,9),(127,22)): c.put(c.line((x-3,y-1),(x-1,y),(x,y+1),(x+1,y),(x+3,y-1)),'ink',0)
+    return c
+def drzewo(promienie=False):
+    """Rozłożysty dąb z korzeniami jak wić ornamentu; tło przezroczyste, dla Manuskryptu"""
+    c=Cv(112,60)
+    if promienie:
+        o=np.array([56,24])
+        for i in range(40):
+            t=i*2*np.pi/40; u=np.array([np.cos(t),np.sin(t)]); n=np.array([-u[1],u[0]]); r=44 if i%2==0 else 36
+            if u[1]<.72: m=c.poly([o+u*25+n*.9,o+u*r,o+u*25-n*.9]); c.put(m,'gold',3 if i%2 else 4)
+    tr=c.blob([(50,48),(52,38),(50,30),(45,23),(51,24),(55,29),(58,22),(63,23),(61,31),(63,38),(63,47),(72,51),(86,52),(100,50),(103,53),(98,57),(84,57),(68,55),(57,58),(46,55),(30,57),(15,57),(9,53),(13,50),(28,52),(42,51)])
+    for q in ([(53,30),(42,20)],[(60,29),(72,19)],[(56,28),(56,12)]): tr|=c.line(*q,w=3)
+    # zwinięte końce korzeni
+    for x,sg in ((9,1),(103,-1)): tr|=c.ell(x,50,4.6,4.6)&~c.ell(x+sg*.6,49.6,2.2,2.2); 
+    c.round(tr,'wood',1,5,6)
+    for x,sg in ((9,1),(103,-1)): c.dots('wood',2,(x,50),(x+sg,50))
+    for q in ([(55,36),(53,50)],[(59,34),(60,50)],[(48,52),(28,54)],[(66,52),(86,54)]): c.put(c.line(*q),'wood',1)
+    c.put(c.ell(58,41,1.6,2.4),'ink',0)
+    def kepa(cx,cy,rx,ry):
+        rng=np.random.RandomState(int(cx*7+cy)); K=[]
+        for i in range(int(rx*ry*.5)): t=rng.rand()*2*np.pi; dd=np.sqrt(rng.rand()); K.append((cy+ry*dd*np.sin(t),cx+rx*dd*np.cos(t)))
+        for y,x in sorted(K,reverse=True):
+            l=2.4-(y-cy)/ry*1.4-(x-cx)/rx*.7+rng.rand(); X,Y=int(x),int(y); g='green' if rng.rand()<.86 else 'gold'
+            c.dots('green',max(0,int(l-1.4)),(X,Y+2),(X+1,Y+1),(X-1,Y+1)); c.dots(g,int(np.clip(l,1,5)),(X-1,Y),(X,Y),(X,Y+1)); c.dots(g,int(np.clip(l+1,2,5)),(X-1,Y-1),(X,Y-1))
+    for a in ((56,10,15,7),(38,18,12,7),(74,18,12,7),(46,12,11,7),(66,12,11,7),(56,19,9,4)): kepa(*a)
+    if promienie:
+        for x,h in ((36,8),(41,12),(46,7),(69,8),(73,13),(78,9),(83,5)): m=c.poly([(x-1.6,53),(x-1.6,55-h),(x,52-h),(x+1.6,55-h),(x+1.6,53)]); c.put(m,'blue',4); c.put(m&(c.x>x),'blue',2); c.dots('blue',6,(x-1,55-h),(x-1,56-h)); c.edge(m,'blue',0)
+    else:
+        # kruk na gałęzi
+        k=c.blob([(80,12),(83,10),(86,12),(91,17),(94,21),(89,19),(84,18),(81,15)]); c.put(k,'ink',1); c.put(c.poly([(80,12),(76,14),(81,14)]),'gold',3); c.dots('blue',4,(86,14),(87,15),(89,17)); c.dots('biale',6,(82,12)); c.put(c.line((85,18),(85,21)),'wood',1); c.put(c.line((62,27),(74,23),(92,22),w=2),'wood',3)
+    for x,y in ((19,46),(28,47),(84,46),(93,45)):
+        c.put(c.rect(x,y+2,x,y+6),'green',2); c.put(c.ell(x,y-2,1.7,2.5),'wood',4); c.dots('wood',6,(x-1,y-3)); c.dots('wood',2,(x+1,y-1),(x+1,y-2)); c.put(c.rect(x-2,y,x+2,y+1),'wood',1); c.dots('wood',3,(x-1,y),(x+1,y))
+        for sg in (-1,1): c.dots('green',3,(x+sg,y+4),(x+sg*2,y+3),(x+sg*3,y+3),(x+sg*2,y+4)); c.dots('green',4,(x+sg*2,y+2),(x+sg*3,y+2))
+    return c
+def dab_szeroki(): return drzewo(True)
+
+# Motywy kampanii: osobne pliki. Reszta (znaki frakcji i zestaw uniwersalny) idzie do arkuszy, patrz zestaw.py
+SC=dict(khoro=khoro,malakor=malakor,elara=elara,alistair=alistair,turndorf=turndorf,karczma=karczma,dab=dab,kot=kot,rapier=rapier)
+ZNAKI=dict(zakon=zakon,gildia=gildia,kult=kult,rzad=rzad,armia=armia,przestepcy=przestepcy,kupcy=kupcy,wiara=wiara,polityka=polityka,inna=inna)
+OZDOBY={'opactwo-mroczne':(opactwo,'mroczne'),'drzewo-manuskrypt':(drzewo,'manuskrypt'),'dab-szeroki-manuskrypt':(dab_szeroki,'manuskrypt')}

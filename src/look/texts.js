@@ -35,7 +35,7 @@ const pl = {
     cancel: 'Anuluj', save: 'Zapisz', title: n => `Edycja: ${n}`, draftSaved: 'Szkic zapisany', draftBack: 'Wczytano zapisany szkic', noChanges: 'Bez zmian', nameNeeded: 'Podaj nazwę, żeby zapisać',
     clash: 'Wpis zmienił się od czasu tego szkicu.', clashText: f => `Widzisz obecną wersję (${f}).`, keepNow: 'Zostaw obecną', takeDraft: 'Weź szkic',
     remove: 'Usuń wpis', removeSure: 'Na pewno usunąć?', chars: n => `${n} zn.`, bigger: 'Powiększ', smaller: 'Wróć do formularza', bold: 'Pogrubienie', italic: 'Kursywa', list: 'Lista', undo: 'Cofnij', empty: 'puste', on: 'tak', off: 'nie',
-    engraving: 'Rycina', noEngraving: 'Bez ryciny', auto: 'Rycina tego wpisu', chosen: 'wybrana', inLibrary: n => `${n} w bibliotece`, recharge: 'Odnawianie', max: 'Najwięcej', left: 'Zostało', newTag: 'Nowy tag…', addTag: 'Dodaj', date: 'Data',
+    engraving: 'Grafika', noEngraving: 'Bez grafiki', auto: 'Grafika tego wpisu', chosen: 'wybrana', inLibrary: n => `${n} w bibliotece`, recharge: 'Odnawianie', max: 'Najwięcej', left: 'Zostało', newTag: 'Nowy tag…', addTag: 'Dodaj', date: 'Data',
   },
   handy: {
     title: 'Podręczne', pages: { note: 'Notatka', recap: 'Ostatnio', find: 'Szukaj', dice: 'Kości' }, note: 'Szybka notatka', notePh: 'Co się właśnie wydarzyło? Nazwy postaci i miejsc same staną się linkami.', where: 'Gdzie zapisać',
@@ -68,6 +68,7 @@ const pl = {
   news: {
     title: 'Co nowego', show: 'Pokaż',
     list: [
+      ['Pixel art', 'Druga szata graficzna do wyboru. Każdy wpis dostaje obrazek pasujący do rodzaju i nazwy, a w edycji wybierzesz inny. Włącz ją w ustawieniach.', 'settings'],
       ['Szybka notatka', 'Zapisz, co się wydarzyło, bez szukania wpisu. Trafi do dzisiejszej sesji albo zacznie nową.', 'handy', 'note'],
       ['Ostatnio', 'Przed grą przypomni ostatnie sesje, zadania w toku, stan bohatera i to, co jest jeszcze do ustalenia. Wpisz „?” w polu, którego nie znasz, a trafi na tę listę.', 'handy', 'recap'],
       ['Szukanie wszędzie', 'Jedno pole dla wszystkich działów. Podpowie też nazwy z notatek, które nie mają jeszcze wpisu.', 'handy', 'find'],
@@ -91,13 +92,13 @@ const pl = {
     backups: 'Codzienne kopie', backupsShort: 'Robią się same na tym iPadzie, z ostatnich 14 dni gry.', backupsNote: 'Kopia powstaje raz dziennie, przy pierwszym otwarciu, oraz przed wyczyszczeniem albo usunięciem bohatera. Trafia tu też druga wersja, gdy coś zmieni się naraz na dwóch urządzeniach. Wczytanie dodaje nowego bohatera obok obecnego, niczego nie nadpisuje.', backupsEmpty: 'Pierwsza kopia zrobi się za chwilę.',
     entries: n => `wpisów: ${n}`, why: { reset: 'Przed wyczyszczeniem karty', delete: 'Przed usunięciem bohatera', sync: 'Wersja z innego urządzenia' }, file: 'Pobierz plik', load: 'Wczytaj obok', suffix: d => `kopia ${d}`,
   },
-  kinds: { all: 'Wszystkie', person: 'Postacie', place: 'Miejsca', item: 'Przedmioty', event: 'Wydarzenia' }, kindOne: { person: 'Postać', place: 'Miejsce', item: 'Przedmiot', event: 'Wydarzenie' },
+  kinds: { all: 'Wszystkie', person: 'Postacie', place: 'Miejsca', item: 'Przedmioty', event: 'Wydarzenia', emblem: 'Znaki' }, kindOne: { person: 'Postać', place: 'Miejsce', item: 'Przedmiot', event: 'Wydarzenie', emblem: 'Znak' },
   pad: { now: v => `teraz ${v}`, damage: 'Obrażenia', heal: 'Leczenie', temp: 'Ustaw jako tymczasowe', max: 'Ustaw jako maksimum', set: 'Zapisz', auto: v => `Auto: ${v}`, add: 'Dodaj', sub: 'Odejmij', setTo: 'Ustaw na', full: 'pełne PŻ', levelUp: 'Awansuj na wyższy poziom' },
   settings: {
     title: 'Ustawienia', style: 'Styl', styles: { mroczne: 'Mroczne fantasy', manuskrypt: 'Iluminowany manuskrypt', gwiazdy: 'Magia i gwiazdy' }, mode: 'Motyw', modes: { light: 'Jasny', dark: 'Ciemny', auto: 'Jak w iPadzie' },
     art: 'Grafiki', arts: { ryciny: 'Ryciny', pixel: 'Pixel art' },
     anim: 'Animacje rycin', anims: { full: 'Pełne', calm: 'Spokojne', off: 'Wyłączone' }, animNote: 'Porusza się tylko otwarta rycina. „Ogranicz ruch” w iPadzie wyłącza animacje zawsze.',
-    library: 'Biblioteka rycin', libraryN: n => `Liczba rycin: ${n}`, libraryNote: 'Nowe ryciny dodajesz po sesji, w rozmowie z Claude.', browse: 'Przeglądaj',
+    library: 'Biblioteka grafik', libraryN: n => `Liczba grafik: ${n}`, libraryNote: 'Nowe grafiki dodajesz po sesji, w rozmowie z Claude.', browse: 'Przeglądaj',
     old: 'Poprzedni wygląd', oldNote: 'Stara wersja aplikacji, zachowana w rezerwie. Dane są wspólne, wrócisz tu z jej Ustawień.', oldBtn: 'Włącz',
     hero: 'Bohater', change: 'Zmień', lang: 'Język aplikacji', account: 'Konto i kopie', sync: 'Synchronizacja', syncNote: 'Zmiany wysyłają się same. Tu wymusisz to od razu.', syncBtn: 'Synchronizuj',
     exp: 'Eksport', expNote: 'Ten plik wyślij Claude, gdy chcesz nowe ryciny.', expBtn: 'Pobierz kopię', imp: 'Import', impNote: 'Wczytuje kopię jako nowego bohatera.', impBtn: 'Wybierz plik', google: 'Konto Google', logged: 'Zalogowano', logout: 'Wyloguj',
@@ -180,7 +181,7 @@ const en = {
     cancel: 'Cancel', save: 'Save', title: n => `Editing: ${n}`, draftSaved: 'Draft saved', draftBack: 'Saved draft restored', noChanges: 'No changes', nameNeeded: 'Enter a name to save',
     clash: 'This entry changed after the draft was saved.', clashText: f => `You see the current version (${f}).`, keepNow: 'Keep current', takeDraft: 'Use draft',
     remove: 'Delete entry', removeSure: 'Delete for good?', chars: n => `${n} chars`, bigger: 'Enlarge', smaller: 'Back to form', bold: 'Bold', italic: 'Italic', list: 'List', undo: 'Undo', empty: 'empty', on: 'yes', off: 'no',
-    engraving: 'Engraving', noEngraving: 'No engraving', auto: 'Engraving for this entry', chosen: 'chosen', inLibrary: n => `${n} in library`, recharge: 'Recharge', max: 'Maximum', left: 'Left', newTag: 'New tag…', addTag: 'Add', date: 'Date',
+    engraving: 'Artwork', noEngraving: 'No artwork', auto: 'Artwork for this entry', chosen: 'chosen', inLibrary: n => `${n} in library`, recharge: 'Recharge', max: 'Maximum', left: 'Left', newTag: 'New tag…', addTag: 'Add', date: 'Date',
   },
   handy: {
     title: 'At hand', pages: { note: 'Note', recap: 'Recap', find: 'Search', dice: 'Dice' }, note: 'Quick note', notePh: 'What just happened? Names of people and places become links on their own.', where: 'Where to save',
@@ -213,6 +214,7 @@ const en = {
   news: {
     title: 'What’s new', show: 'Show',
     list: [
+      ['Pixel art', 'A second set of artwork to choose from. Every entry gets a picture that fits its type and name, and you can pick another while editing. Turn it on in settings.', 'settings'],
       ['Quick note', 'Write down what happened without looking for the entry. It joins today’s session or starts a new one.', 'handy', 'note'],
       ['Recap', 'Before a game it brings back the latest sessions, quests in progress, hero status and what is still to find out. Type “?” in a field you don’t know and it joins that list.', 'handy', 'recap'],
       ['Search everywhere', 'One field for every section. It also lists names from notes that have no entry yet.', 'handy', 'find'],
@@ -236,13 +238,13 @@ const en = {
     backups: 'Daily backups', backupsShort: 'Made automatically on this iPad, from the last 14 days of play.', backupsNote: 'A backup is made once a day when you first open the app, and before a hero is cleared or deleted. When something changes on two devices at once, the other version lands here too. Loading one adds a new hero next to the current one and overwrites nothing.', backupsEmpty: 'The first backup will be made in a moment.',
     entries: n => `entries: ${n}`, why: { reset: 'Before clearing the sheet', delete: 'Before deleting the hero', sync: 'Version from another device' }, file: 'Download', load: 'Load alongside', suffix: d => `backup ${d}`,
   },
-  kinds: { all: 'All', person: 'People', place: 'Places', item: 'Items', event: 'Events' }, kindOne: { person: 'Person', place: 'Place', item: 'Item', event: 'Event' },
+  kinds: { all: 'All', person: 'People', place: 'Places', item: 'Items', event: 'Events', emblem: 'Emblems' }, kindOne: { person: 'Person', place: 'Place', item: 'Item', event: 'Event', emblem: 'Emblem' },
   pad: { now: v => `now ${v}`, damage: 'Damage', heal: 'Heal', temp: 'Set as temporary', max: 'Set as maximum', set: 'Save', auto: v => `Auto: ${v}`, add: 'Add', sub: 'Subtract', setTo: 'Set to', full: 'full HP', levelUp: 'Level up' },
   settings: {
     title: 'Settings', style: 'Style', styles: { mroczne: 'Dark fantasy', manuskrypt: 'Illuminated manuscript', gwiazdy: 'Magic and stars' }, mode: 'Theme', modes: { light: 'Light', dark: 'Dark', auto: 'Match iPad' },
     art: 'Artwork', arts: { ryciny: 'Engravings', pixel: 'Pixel art' },
     anim: 'Engraving animations', anims: { full: 'Full', calm: 'Calm', off: 'Off' }, animNote: 'Only the open engraving moves. “Reduce Motion” on the iPad always turns animations off.',
-    library: 'Engraving library', libraryN: n => `Engravings: ${n}`, libraryNote: 'You add new engravings after a session, in a chat with Claude.', browse: 'Browse',
+    library: 'Artwork library', libraryN: n => `Pictures: ${n}`, libraryNote: 'You add new pictures after a session, in a chat with Claude.', browse: 'Browse',
     old: 'Previous look', oldNote: 'The old version of the app, kept in reserve. Data is shared; its Settings bring you back.', oldBtn: 'Turn on',
     hero: 'Hero', change: 'Change', lang: 'App language', account: 'Account and backups', sync: 'Sync', syncNote: 'Changes upload on their own. This does it right now.', syncBtn: 'Sync',
     exp: 'Export', expNote: 'Send this file to Claude when you want new engravings.', expBtn: 'Download', imp: 'Import', impNote: 'Loads a backup as a new hero.', impBtn: 'Choose file', google: 'Google account', logged: 'Signed in', logout: 'Sign out',

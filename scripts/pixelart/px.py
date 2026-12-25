@@ -91,3 +91,6 @@ for k,h in dict(mroczne='08080b 131218 1e1d26 2c2b37 403f4d',manuskrypt='140d0a 
 for k,h,s in (('mroczne','07060a 121016 211c28 352d3e 54485c 7d6d80 ab99a6','2e1c1e 5c3a38 8c6459 b88f7c d9b9a2 efdcc8 fff7ea'),('manuskrypt','160a10 2a141c 44222c 653944 8a5a60 b58a86 dcc0b0','4a241a 84503a b67f5c d9ab84 edcdaa f8e6cc fffaf0'),('gwiazdy','080624 130f3a 221b58 372d7c 5548a4 8074c8 b6ace6','2b1c50 54407e 806ca6 ab9bc8 cdc2e0 e8e1f2 ffffff')): PAL[k]['wlos']=R(h); PAL[k]['skora']=R(s)
 for k in PAL: PAL[k]['biale']=PAL[k]['pale']
 MANUSKRYPT['biale']=R('3a3634 6b6764 99958f c0bcb2 dedacf f2eee4 ffffff')
+
+# śniada i ciemna skóra uniwersalnych postaci
+for k,a,b in (('mroczne','1c0f0c 3c2017 623827 8a563c b17a57 cf9f7c ecc9a8','120a0a 281614 422720 613c2f 825642 a67861 c9a088'),('manuskrypt','2c140a 5a2e18 84492a ab6c42 c98f62 dfb48c f3d9ba','200e08 3f2012 623621 855036 a87050 c59373 dfbb9e'),('gwiazdy','1c1238 3a2658 5c4076 806096 a586b4 c8afd0 e8d8ea','140c30 2a1a48 443060 624a7c 836a98 a58fb6 c8b8d4')): PAL[k]['sniada']=R(a); PAL[k]['ciemna']=R(b)

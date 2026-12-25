@@ -2,7 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { TRANSLATIONS } from '../i18n/translations';
 import { TEXTS } from '../look/texts';
-import { ENGRAVINGS, artFor, artUrl, keepArt } from '../look/art';
+import { ENGRAVINGS, artFor, artUrl, keepArt, library, pixelUrls, sheetPos, SHEETS } from '../look/art';
+import { GENERICS } from '../look/zestaw';
+import { guessId } from '../look/guess';
+import SHEET from '../look/pixel/zestaw.json';
+import { LOC_TYPES_ENUM, ITEM_TYPES_ENUM, FACTION_TYPES_ENUM, SPELL_SCHOOLS_ENUM } from '../constants/enums';
 import { withPending, packDraft, openDraft } from '../look/schema';
 import { normalizeLook, DEFAULT_LOOK } from '../look/useLook';
 import { noteTarget, appendNote, withoutNote, searchAll, snippetOf } from '../look/handyLib';
@@ -47,6 +51,38 @@ describe('biblioteka rycin', () => {
     expect(artFor('npcs', { name: 'Ktoś' })).toBeNull();
     expect(artFor('locations', { name: 'Karczma "Pod Lipą"' }).id).toBe('karczma');
     expect(artFor('locations', { name: '' })).toBeNull();
+  });
+});
+
+describe('pixel art', () => {
+  const ids = new Set(library(true).map(e => e.id)), id = (kind, e) => artFor(kind, e, true)?.id;
+  it('zestaw i arkusz mają te same motywy, a kampania własne pliki', () => {
+    expect(GENERICS.map(e => e.id).sort()).toEqual([...SHEET.ids].sort());
+    expect(ids.size).toBe(library(true).length);
+    expect(SHEETS.every(Boolean)).toBe(true);
+    ENGRAVINGS.forEach(e => expect(pixelUrls(e.id).every(Boolean)).toBe(true));
+    expect(sheetPos(SHEET.ids[0])['--bs']).toBe(`${SHEET.cols * 66 / .64}% ${SHEET.rows * 82 / .8}%`);
+  });
+  it('każdy rodzaj wpisu ma grafikę', () => {
+    LOC_TYPES_ENUM.forEach(type => expect(ids.has(id('locations', { name: 'X', type }))).toBe(true));
+    ITEM_TYPES_ENUM.forEach(type => expect(ids.has(id('inventory', { name: 'X', type }))).toBe(true));
+    FACTION_TYPES_ENUM.forEach(type => expect(ids.has(id('factions', { name: 'X', type }))).toBe(true));
+    SPELL_SCHOOLS_ENUM.forEach(school => expect(ids.has(id('spells', { name: 'X', school }))).toBe(true));
+    ['npcs', 'skills', 'quests', 'sessions'].forEach(k => expect(ids.has(id(k, { name: 'X' }))).toBe(true));
+    expect(artFor('char', { name: 'X' }, true)).toBeNull();
+  });
+  it('dobiera grafikę po nazwie i roli, a dopiero potem po rodzaju', () => {
+    const g = (kind, name, rest) => guessId(kind, { name, title: name, ...rest });
+    expect(['Jaskinia Trolli', 'Las Szeptów', 'Leśna Wioska', 'Góry Mgieł', 'Port Zachodni', 'Świątynia Światła', 'Zamek Hrabiego', 'Portret'].map(n => g('locations', n, { type: 'other' })))
+      .toEqual(['jaskinia', 'las', 'wioska', 'gory', 'port', 'swiatynia', 'zamek', 'podroz']);
+    expect(['Łuk długi', 'Mikstura leczenia', 'Pierścień ochrony', 'Klucz do bramy', 'Lina'].map(n => g('inventory', n, { type: 'general' }))).toEqual(['luk', 'mikstura', 'pierscien', 'klucz', 'plecak']);
+    expect(['królowa', 'Karczmarz', 'kapłanka', 'liczmistrz', ''].map(role => g('npcs', 'Ana', { role }))).toEqual(['krolowa', 'karczmarz', 'kaplanka', 'nieznajomy', 'nieznajomy']);
+  });
+  it('grafika uniwersalna nie zmienia trybu rycin, a „bez grafiki” działa w obu', () => {
+    expect(artFor('npcs', { name: 'Ktoś', image: 'smok' })).toBeNull();
+    expect(artFor('npcs', { name: 'Malakor', image: 'smok' }).id).toBe('malakor');
+    expect(id('npcs', { name: 'Malakor', image: 'smok' })).toBe('smok');
+    expect(id('factions', { name: 'X', type: 'cult', image: 'none' })).toBeUndefined();
   });
 });
 
