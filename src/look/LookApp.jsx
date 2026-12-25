@@ -21,7 +21,7 @@ import { rollCheck, rollDice } from './dice';
 import { putTrash, readTrash, restoreInto, takeTrash } from './trash';
 import { BackupsView, TrashView } from './Rescue';
 import Handy from './Handy';
-import { concentrationDc, isConcentration, readFight, writeFight } from './fight';
+import { concentrationDc, isConcentration, mixMode, readFight, rollEffect, writeFight } from './fight';
 import ConditionsView from './ConditionsView';
 import { chronicleHtml, chronicleText, entryText, shareFile, shareText } from './share';
 import MapView from './MapView';
@@ -166,18 +166,22 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   const [rolls, setRolls] = useState(EMPTY);
   const roller = useMemo(() => {
     const push = r => setRolls(l => [{ ...r, id: nextKey() }, ...l].slice(0, 9));
-    return { check: (label, mod, mode = 0, key, dc) => push({ type: 'check', label, key, dc, ...rollCheck(mod, mode) }), dice: (label, p, key) => push({ type: 'dice', label, key, ...rollDice(p) }) };
-  }, []);
+    const check = (label, mod, { mode = 0, kind, key, dc } = {}) => {
+      const fx = rollEffect(fight.byHand ? '' : kind, char.conditions);
+      push({ type: 'check', label, key, dc, ...rollCheck(mod, mixMode(mode, fx)), why: [...fx.adv, ...fx.dis], fail: fx.fail });
+    };
+    return { check, dice: (label, p, key) => push({ type: 'dice', label, key, ...rollDice(p) }) };
+  }, [fight.byHand, char.conditions]);
 
   /* ── Bohater ── */
-  const rollNow = (label, n, dc) => { roller.check(label, n, 0, undefined, dc); setHandyPage('dice'); setPanel('handy'); };
+  const rollNow = (label, n, kind, dc) => { roller.check(label, n, { kind, dc }); setHandyPage('dice'); setPanel('handy'); };
   const onHp = ({ op, n, left, down, undo }) => {
     const was = fight.conc;
     if (down) { setCombat(true); if (was) setConc(null); }   // rzuty przeciw śmierci są w trybie Walka
     if (down) return setToast(was ? X.fight.downLost(was) : X.fight.down, undo && (() => { undo(); if (was) setConc(was); }));
     if (op === 'heal' || !was) return undo && setToast(X.fight[op](n, left), undo);
     const dc = concentrationDc(n);
-    setToast(X.fight.test(fight.conc, dc), () => rollNow(X.fight.conc, conSave, dc), X.fight.roll);
+    setToast(X.fight.test(fight.conc, dc), () => rollNow(X.fight.conc, conSave, 'save:CON', dc), X.fight.roll);
   };
   const hero = useCharacterEditors({ char, setChar, T, X, openPad, openXp: () => setPanel('xp'), onRoll: rollNow, onHp, concentrating: !!fight.conc });
   const conSave = hero.saves[2].value;

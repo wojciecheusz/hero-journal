@@ -42,12 +42,19 @@ const pl = {
     toLast: 'Dopisz do ostatniego wpisu', toNew: 'Nowy wpis w Kronice', save: 'Zapisz notatkę', added: n => `Dopisano do: ${n}`, created: n => `Dodano wpis: ${n}`,
     findPh: 'Szukaj we wszystkich działach', findHint: 'Znajdziesz tu postacie, miejsca, frakcje, zadania, wpisy Kroniki, przedmioty, zdolności i czary.', pinned: 'Przypięte wpisy. Wpisz słowo, żeby szukać wszędzie.',
     names: 'Nazwy bez wpisu', namesNote: 'Padają w notatkach i opisach, ale nie mają jeszcze swojej karty. Dotknij nazwy, żeby ją dodać.', namesMore: n => `Jeszcze ${n}`, as: { npcs: 'Postać', locations: 'Miejsce', factions: 'Frakcja' }, skip: 'Pomiń na stałe',
-    diceHint: 'Dotknij testu, ataku albo złóż własny rzut z kości.', roll: 'Rzut', throw: 'Rzuć', pickDice: 'Wybierz kości', rollCheck: m => `Rzuć k20 ${m.replace('-', '−')}`, mode: 'Rodzaj testu', normal: 'Zwykły', adv: 'Ułatwienie', dis: 'Utrudnienie',
+    diceHint: 'Dotknij testu, ataku albo złóż własny rzut z kości.', roll: 'Rzut', throw: 'Rzuć', pickDice: 'Wybierz kości', rollCheck: m => `Rzuć k20 ${m.replace('-', '−')}`, mode: 'Rodzaj testu', normal: 'Zwykły', adv: 'Ułatwienie', dis: 'Utrudnienie', even: 'ułatwienie i utrudnienie się znoszą',
     attacks: 'Ataki i zdolności', hit: 'trafienie', crit: 'krytyk', checks: 'Testy umiejętności', raw: 'Testy cech', history: 'Poprzednie rzuty', nat20: 'Naturalna 20', nat1: 'Naturalna 1',
   },
   fight: {
     start: 'Zacznij walkę', round: n => `Runda ${n}`, next: 'Nowa tura', end: 'Koniec', action: 'Akcja', bonus: 'Dodatkowa', reaction: 'Reakcja', conc: 'Koncentracja', concOn: 'Koncentracja na:', save: 'Test', stop: 'Przerwij', roll: 'Rzuć',
     test: (n, dc) => `${n}: test koncentracji, ST ${dc}`, down: '0 PŻ. Rzuty przeciw śmierci są na ekranie Walka.', downLost: n => `0 PŻ i koncentracja przerwana: ${n}`, damage: (n, left) => `Obrażenia: ${n}. Zostało ${left} PŻ.`, heal: (n, left) => `Leczenie: ${n}. Masz ${left} PŻ.`, result: (ok, dc) => (ok ? `Utrzymana, ST ${dc}` : `Przerwana, ST ${dc}`),
+    help: 'Co mogę zrobić w turze?', auto: 'Uwzględniaj stany w rzutach', fails: n => `Nieudany z powodu stanu: ${n}`,
+    acts: [
+      ['Atak', 'Jeden atak bronią albo pięścią, a przy zdolności Dodatkowy atak więcej. Zamiast ataku możesz chwycić albo przewrócić przeciwnika.'], ['Czar', 'Rzucasz czar o czasie jednej akcji. Czar z akcji dodatkowej pozwala w tej samej turze już tylko na sztuczkę.'],
+      ['Zryw (Dash)', 'Drugi raz pokonujesz swoją prędkość.'], ['Odwrót (Disengage)', 'Twój ruch w tej turze nie wywołuje ataków okazyjnych.'], ['Unik (Dodge)', 'Do twojej następnej tury ataki w ciebie mają utrudnienie, a twoje obrony Zręczności ułatwienie.'],
+      ['Pomoc (Help)', 'Sojusznik dostaje ułatwienie w następnym teście albo w ataku na wroga, przy którym stoisz.'], ['Ukrycie się (Hide)', 'Test Skradania. Ukryty atakujesz z ułatwieniem.'], ['Przygotowanie (Ready)', 'Ustalasz sygnał i czynność. Gdy sygnał padnie, wykonasz ją jako reakcję.'],
+      ['Szukanie (Search)', 'Test Percepcji albo Śledztwa.'], ['Użycie przedmiotu', 'Mikstura, dźwignia, pułapka. Jedną drobną czynność, na przykład dobycie broni, robisz za darmo.'], ['Reakcja', 'Jedna na rundę, także w cudzej turze. Najczęściej atak okazyjny, gdy wróg odchodzi z twojego zasięgu.'],
+    ],
   },
   effects: {
     title: 'Stany', note: 'Dotknij stanu, żeby go włączyć albo zdjąć.', breaks: 'Przerywa koncentrację.',
@@ -165,12 +172,19 @@ const en = {
     toLast: 'Add to the latest entry', toNew: 'New chronicle entry', save: 'Save note', added: n => `Added to: ${n}`, created: n => `Entry created: ${n}`,
     findPh: 'Search every section', findHint: 'Finds people, places, factions, quests, chronicle entries, items, abilities and spells.', pinned: 'Pinned entries. Type a word to search everywhere.',
     names: 'Names without an entry', namesNote: 'They appear in notes and descriptions but have no card yet. Tap a name to add it.', namesMore: n => `${n} more`, as: { npcs: 'Person', locations: 'Place', factions: 'Faction' }, skip: 'Always skip',
-    diceHint: 'Tap a check, an attack, or build your own roll.', roll: 'Roll', throw: 'Roll', pickDice: 'Pick dice', rollCheck: m => `Roll d20 ${m.replace('-', '−')}`, mode: 'Kind of check', normal: 'Normal', adv: 'Advantage', dis: 'Disadvantage',
+    diceHint: 'Tap a check, an attack, or build your own roll.', roll: 'Roll', throw: 'Roll', pickDice: 'Pick dice', rollCheck: m => `Roll d20 ${m.replace('-', '−')}`, mode: 'Kind of check', normal: 'Normal', adv: 'Advantage', dis: 'Disadvantage', even: 'advantage and disadvantage cancel out',
     attacks: 'Attacks and abilities', hit: 'to hit', crit: 'critical', checks: 'Skill checks', raw: 'Ability checks', history: 'Earlier rolls', nat20: 'Natural 20', nat1: 'Natural 1',
   },
   fight: {
     start: 'Start combat', round: n => `Round ${n}`, next: 'New turn', end: 'End', action: 'Action', bonus: 'Bonus', reaction: 'Reaction', conc: 'Concentration', concOn: 'Concentrate on:', save: 'Save', stop: 'Drop', roll: 'Roll',
     test: (n, dc) => `${n}: concentration save, DC ${dc}`, down: '0 HP. Death saves are on the Combat screen.', downLost: n => `0 HP and concentration lost: ${n}`, damage: (n, left) => `Damage: ${n}. ${left} HP left.`, heal: (n, left) => `Healed: ${n}. You have ${left} HP.`, result: (ok, dc) => (ok ? `Kept, DC ${dc}` : `Lost, DC ${dc}`),
+    help: 'What can I do on my turn?', auto: 'Apply conditions to rolls', fails: n => `Fails because of: ${n}`,
+    acts: [
+      ['Attack', 'One weapon or unarmed attack, more with Extra Attack. You may grapple or shove instead of an attack.'], ['Cast a spell', 'A spell that takes one action. After a bonus action spell you can only cast a cantrip this turn.'],
+      ['Dash', 'Move your speed a second time.'], ['Disengage', 'Your movement this turn provokes no opportunity attacks.'], ['Dodge', 'Until your next turn attacks against you have disadvantage and your Dexterity saves have advantage.'],
+      ['Help', 'An ally gets advantage on their next check, or on an attack against a foe next to you.'], ['Hide', 'A Stealth check. While hidden you attack with advantage.'], ['Ready', 'Pick a trigger and an action. When the trigger happens, you act as a reaction.'],
+      ['Search', 'A Perception or Investigation check.'], ['Use an object', 'A potion, a lever, a trap. One small interaction, such as drawing a weapon, is free.'], ['Reaction', 'One per round, even on another turn. Most often an opportunity attack when a foe leaves your reach.'],
+    ],
   },
   effects: {
     title: 'Conditions', note: 'Tap a condition to turn it on or off.', breaks: 'Ends concentration.',
