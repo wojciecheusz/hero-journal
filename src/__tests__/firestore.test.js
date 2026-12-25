@@ -22,6 +22,7 @@ vi.mock('../firebase/index.js', () => ({ db: { __mock: true } }));
 const { cloudSave, syncNow } = await import('../firebase/firestore.js');
 const { save, isDirty, getSyncedRev, setSyncedRev, markDirty, migrateSyncMarkers } =
   await import('../utils/storage.js');
+const { losingHeroes } = await import('../utils/backups.js');
 
 /* ── Pomocnicze ────────────────────────────────────────────────── */
 
@@ -197,6 +198,24 @@ describe('syncNow()', () => {
     expect(r.keptLocal).toEqual(['hj_char_p1']);
     expect(JSON.parse(localStorage.getItem('hj_char_p1'))).toEqual({ n: 'lokalne' });
     expect(r.pushed).toEqual(['hj_char_p1']);
+  });
+
+  it('ta sama tresc w innej kolejnosci pol to nie kolizja', async () => {
+    localStorage.setItem('hj_char_p1', JSON.stringify({ a: 1, b: { c: 2, d: 3 } }));
+    setSyncedRev('hj_char_p1', 'r1');
+    markDirty('hj_char_p1');
+    getDocsMock.mockResolvedValue(cloud([{ id: 'hj_char_p1', data: { value: { b: { d: 3, c: 2 }, a: 1 }, rev: 'r2' } }]));
+    expect((await syncNow('uid1')).keptLocal).toEqual([]);
+  });
+
+  it('przegrana wersja z chmury jest skladana w calego bohatera do kopii', () => {
+    localStorage.setItem('hj_profiles', JSON.stringify([{ id: 'p1', name: 'A' }]));
+    localStorage.setItem('hj_char_p1', JSON.stringify({ name: 'tu' }));
+    localStorage.setItem('hj_npcs_p1', JSON.stringify([{ id: 1 }]));
+    const there = new Map([['hj_profiles', { value: [{ id: 'p1', name: 'A' }, { id: 'p2', name: 'B' }] }], ['hj_char_p1', { value: { name: 'tam' } }], ['hj_char_p2', { value: { name: 'B' } }]]);
+    expect(losingHeroes(there, ['hj_char_p1'])).toEqual([{ profile: { id: 'p1', name: 'A' }, slots: { char: { name: 'tam' }, npcs: [{ id: 1 }] } }]);
+    expect(losingHeroes(there, ['hj_profiles']).map(h => h.slots.char.name)).toEqual(['B']);
+    expect(losingHeroes(there, [])).toEqual([]);
   });
 
   it('gdy zapis sie nie uda, klucz zostaje brudny i NIE jest nadpisany z chmury', async () => {

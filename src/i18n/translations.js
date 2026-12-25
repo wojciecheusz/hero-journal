@@ -104,7 +104,7 @@ export const TRANSLATIONS = {
       failedLocal:"Błąd synchronizacji — dane zapisane lokalnie",
       summary:(up, down) => `Zsynchronizowano. Wysłano: ${up}, pobrano: ${down}.`,
       upToDate:"Wszystko aktualne.",
-      keptLocal:(n) => ` ${n === 1 ? "Jeden zestaw danych zmienił się" : `${n} zestawy danych zmieniły się`} równocześnie tu i w chmurze — zachowano wersję z tego urządzenia.`,
+      keptLocal:(n) => ` ${n === 1 ? "Jeden zestaw danych zmienił się" : `${n} zestawy danych zmieniły się`} równocześnie tu i w chmurze — zachowano wersję z tego urządzenia, a druga czeka w Ustawieniach, w codziennych kopiach.`,
       error:(msg) => `Nie udało się zsynchronizować: ${msg}`,
     },
 
@@ -594,7 +594,7 @@ export const TRANSLATIONS = {
       failedLocal:"Sync error — data saved locally",
       summary:(up, down) => `Synced. Sent: ${up}, received: ${down}.`,
       upToDate:"Everything is up to date.",
-      keptLocal:(n) => ` ${n === 1 ? "One data set changed" : `${n} data sets changed`} both here and in the cloud — this device's version was kept.`,
+      keptLocal:(n) => ` ${n === 1 ? "One data set changed" : `${n} data sets changed`} both here and in the cloud — this device's version was kept, and the other one is waiting in Settings, under daily backups.`,
       error:(msg) => `Sync failed: ${msg}`,
     },
 

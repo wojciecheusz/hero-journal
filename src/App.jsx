@@ -47,7 +47,7 @@ export default function App() {
   /* Udany wynik znika sam; blad zostaje, dopoki uzytkownik go nie zamknie. */
   useEffect(() => {
     if (!toast || toast.bad) return;
-    const t = setTimeout(() => setToast(null), 4000);
+    const t = setTimeout(() => setToast(null), toast.text.length > 90 ? 12000 : 4000);
     return () => clearTimeout(t);
   }, [toast]);
 
@@ -72,7 +72,7 @@ export default function App() {
         setUser(firebaseUser);
         setAppKey(k => k + 1);
         waiting.current = !!r.offline;
-        if (r.error || r.offline) setToast(describeSync(T, r));
+        if (r.error || r.offline || r.keptLocal.length > 0) setToast(describeSync(T, r));
       } else {
         setUser(null);
       }
