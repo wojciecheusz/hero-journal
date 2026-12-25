@@ -1,4 +1,4 @@
-import { doc, setDoc, getDocs, collection, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDocsFromServer, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from './index';
 import { getSyncedRev, setSyncedRev, isDirty, clearDirty, syncableKeys } from '../utils/storage';
 
@@ -20,6 +20,17 @@ function acceptCloud(key, value, rev) {
   clearDirty(key);
 }
 
+/* Bez internetu SDK nie zglasza bledu zapisu: `setDoc` czeka na polaczenie bez
+   konca, a `getDocs` oddaje pusta odpowiedz z pamieci. Dlatego czytamy wprost
+   z serwera i nie czekamy dluzej niz WAIT. */
+const WAIT = 8000;
+const LATE = 'timeout';
+const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
+function inTime(promise, ms) {
+  let t;
+  return Promise.race([promise, new Promise((_, no) => { t = setTimeout(() => no(new Error(LATE)), ms); })]).finally(() => clearTimeout(t));
+}
+
 /**
  * Zapisuje jeden klucz do Firestore. Po sukcesie klucz przestaje byc "brudny",
  * a jego `rev` staje sie wspolnym punktem odniesienia z chmura.
@@ -37,7 +48,10 @@ export async function cloudSave(uid, key, value) {
      ktory nie przetrwalby serializacji. */
   await setDoc(doc(db, 'users', uid, 'data', key), { ...payload, updatedAt: serverTimestamp() });
   setSyncedRev(key, rev);
-  clearDirty(key);
+  /* Zapis mogl czekac na polaczenie, a wartosc zmienic sie w tym czasie: wtedy
+     klucz zostaje brudny, bo nowsza zmiana nie dotarla jeszcze do chmury. */
+  const now = readLocal(key);
+  if (!now.present || JSON.stringify(now.value ?? null) === JSON.stringify(payload.value)) clearDirty(key);
   return rev;
 }
 
@@ -50,10 +64,14 @@ export async function cloudSave(uid, key, value) {
  * `keptLocal` to prawdziwe kolizje: byly lokalne zmiany I chmura miala nowa
  * wersje. Wygrywa lokalna, bo na tym urzadzeniu uzytkownik wlasnie pracuje —
  * ale jest to raportowane, zeby nie stalo sie po cichu.
+ *
+ * `offline: true` = brak polaczenia: niczego nie zmieniono albo czesc zapisow
+ * nie zostala potwierdzona. Te klucze zostaja brudne i pojda nastepnym razem.
  */
-export async function syncNow(uid) {
+export async function syncNow(uid, wait = WAIT) {
   const out = { pushed: [], pulled: [], keptLocal: [] };
   if (!db) return out;
+  if (isOffline()) return { ...out, offline: true };
   /* Klucze wyslane w kroku 1. Snapshot chmury pochodzi SPRZED tych zapisow,
      wiec w kroku 2 wygladalyby na "nowa wersje w chmurze" i nadpisalyby to,
      co wlasnie wyslalismy. */
@@ -61,13 +79,14 @@ export async function syncNow(uid) {
 
   const cloud = new Map();
   try {
-    const snap = await getDocs(collection(db, 'users', uid, 'data'));
+    const snap = await inTime(getDocsFromServer(collection(db, 'users', uid, 'data')), wait);
     snap.forEach(d => {
       const data = d.data();
       if ('value' in data) cloud.set(d.id, data);
     });
   } catch (e) {
-    out.error = e.message;
+    if (e.message === LATE || e.code === 'unavailable' || isOffline()) out.offline = true;
+    else out.error = e.message;
     return out;
   }
 
@@ -94,8 +113,12 @@ export async function syncNow(uid) {
     if (dirty && cRev && cRev !== synced) out.keptLocal.push(key);
     const local = readLocal(key);
     if (!local.present) continue;
-    try { await cloudSave(uid, key, local.value); out.pushed.push(key); justPushed.add(key); }
-    catch (e) { out.error = e.message; }
+    justPushed.add(key);   // takze niepotwierdzony zapis: krok 2 nie moze cofnac jego wartosci
+    try { await inTime(cloudSave(uid, key, local.value), wait); out.pushed.push(key); }
+    catch (e) {
+      if (e.message === LATE) { out.offline = true; return out; }
+      out.error = e.message;
+    }
   }
 
   /* ── 2. Pobierz z chmury to, czego nie mamy ──────────────────────────

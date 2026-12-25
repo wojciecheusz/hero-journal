@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { auth, googleProvider, firebaseReady } from './firebase/index';
 import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
 import { syncNow } from './firebase/firestore';
-import { pruneOrphanedData, migrateSyncMarkers } from './utils/storage';
+import { getSyncedRev, loadProfiles, pruneOrphanedData, migrateSyncMarkers } from './utils/storage';
+import { isBusy } from './utils/appUpdate';
 import { TRANSLATIONS, detectLang } from './i18n/translations';
 import HeroJournal from './app/HeroJournal';
 import LoginScreen from './app/LoginScreen';
@@ -17,9 +18,13 @@ import './styles/hero-panel.css';
 import './styles/lists.css';
 import './styles/cards.css';
 
+/* Urzadzenie, ktore nie ma jeszcze zadnych danych ani swoich, ani z chmury */
+const firstRun = () => !getSyncedRev('hj_profiles') && loadProfiles().length === 0;
+
 /* Wynik synchronizacji w jednym zdaniu. Blad pokazujemy DOSLOWNIE — ogolne
    "nie udalo sie" nie pozwala niczego zdiagnozowac. */
 function describeSync(T, r) {
+  if (r.offline) return { text: T.SYNC.offline, bad: false };
   if (r.error) return { text: T.SYNC.error(r.error), bad: true };
   const moved = r.pushed.length + r.pulled.length;
   let text = moved === 0 ? T.SYNC.upToDate : T.SYNC.summary(r.pushed.length, r.pulled.length);
@@ -35,6 +40,7 @@ export default function App() {
   const [syncing, setSyncing]     = useState(false);
   const [loadStage, setLoadStage] = useState('auth');
   const [toast, setToast]         = useState(null);
+  const waiting = useRef(false);   // ostatnia synchronizacja nie doszla do skutku z braku internetu
 
   const T = TRANSLATIONS[detectLang()];
 
@@ -53,18 +59,46 @@ export default function App() {
         setSyncing(true);
         /* Migracja ze starego modelu znacznikow MUSI poprzedzac pierwszy sync. */
         migrateSyncMarkers();
-        const r = await syncNow(firebaseUser.uid);
+        let r = await syncNow(firebaseUser.uid);
+        /* Pusta aplikacja na nowym urzadzeniu zapisalaby pusta liste bohaterow i
+           wyslala ja pozniej do chmury, wiec pierwsze pobranie musi sie udac. */
+        while (r.offline && firstRun()) {
+          setLoadStage('offline');
+          await new Promise(done => setTimeout(done, 3000));
+          r = await syncNow(firebaseUser.uid, 60000);
+        }
         pruneOrphanedData();
         setSyncing(false);
         setUser(firebaseUser);
         setAppKey(k => k + 1);
-        if (r.error) setToast(describeSync(T, r));
+        waiting.current = !!r.offline;
+        if (r.error || r.offline) setToast(describeSync(T, r));
       } else {
         setUser(null);
       }
       setAuthReady(true);
     });
   }, [T]);
+
+  /* Po powrocie internetu nadrabiamy synchronizacje, ale dopiero gdy nic nie
+     jest otwarte: pobrane dane wymagaja wczytania ekranu od nowa. */
+  useEffect(() => {
+    if (!user?.uid) return;
+    let running = false;
+    const retry = async () => {
+      if (!waiting.current || running || navigator.onLine === false || document.visibilityState !== 'visible' || isBusy()) return;
+      running = true;
+      const r = await syncNow(user.uid, 30000);
+      running = false;
+      waiting.current = !!r.offline;
+      if (r.offline) return;
+      if (r.pulled.length > 0) setAppKey(k => k + 1);
+      if (r.error || r.pulled.length > 0 || r.keptLocal.length > 0) setToast(describeSync(T, r));
+    };
+    window.addEventListener('online', retry);
+    const t = setInterval(retry, 20000);
+    return () => { window.removeEventListener('online', retry); clearInterval(t); };
+  }, [user?.uid, T]);
 
   const handleLogin = async () => {
     setLogin(true);
@@ -83,6 +117,7 @@ export default function App() {
     if (!user?.uid) return;
     setToast({ text: T.SYNC.running, bad: false });
     const r = await syncNow(user.uid);
+    waiting.current = !!r.offline;
     setToast(describeSync(T, r));
     setAppKey(n => n + 1);
   };

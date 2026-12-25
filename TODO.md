@@ -3,6 +3,12 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P54 — Start bez internetu (2026-12-25) — UKOŃCZONE
+- [x] Po zmianach zrobionych bez internetu ponowne uruchomienie bez internetu zatrzymywało się na ekranie
+      ładowania (`setDoc` bez połączenia nigdy się nie kończy). `syncNow` czeka najwyżej 8 s, a po powrocie
+      internetu synchronizacja nadrabia się sama, gdy nic nie jest otwarte.
+- [x] Spóźniony zapis nie oznacza już nowszej zmiany jako wysłanej.
+
 ### ✅ P53 — „Co nowego” (2026-12-25) — UKOŃCZONE
 - [x] Pomoc → „Co nowego”: lista nowości, każda z przyciskiem „Pokaż”. Kropka przy pomocy znika po otwarciu.
       Przy następnych nowościach zmienić `NEWS` w `look/news.js` i listę `news` w `texts.js`.

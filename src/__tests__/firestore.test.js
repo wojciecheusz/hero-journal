@@ -13,7 +13,7 @@ vi.mock('firebase/firestore', () => ({
   doc:             (...args) => ({ path: args.slice(1).join('/') }),
   collection:      (...args) => ({ path: args.slice(1).join('/') }),
   setDoc:          setDocMock,
-  getDocs:         getDocsMock,
+  getDocsFromServer: getDocsMock,
   serverTimestamp: () => SERVER_TS,
 }));
 
@@ -241,6 +241,46 @@ describe('syncNow()', () => {
     localStorage.setItem('hj_ts_hj_char_p1', '123');
     await syncNow('uid1');
     expect(pushedKeys()).toEqual(['hj_char_p1', 'hj_profiles']);
+  });
+
+  it('bez internetu nie rusza niczego i nie czeka', async () => {
+    const spy = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    save('hj_char_p1', { n: 'lokalne' });
+    const r = await syncNow('uid1');
+    spy.mockRestore();
+    expect(r).toEqual({ pushed: [], pulled: [], keptLocal: [], offline: true });
+    expect(getDocsMock).not.toHaveBeenCalled();
+    expect(isDirty('hj_char_p1')).toBe(true);
+  });
+
+  it('gdy odczyt nie odpowiada, konczy po czasie', async () => {
+    getDocsMock.mockReturnValue(new Promise(() => {}));
+    const r = await syncNow('uid1', 20);
+    expect(r.offline).toBe(true);
+    expect(r.error).toBeUndefined();
+  });
+
+  it('gdy zapis nie zostaje potwierdzony, konczy po czasie, a zmiana zostaje do wyslania', async () => {
+    /* Regresja: setDoc bez polaczenia nigdy sie nie konczy, wiec aplikacja
+       zatrzymywala sie na ekranie ladowania. */
+    save('hj_char_p1', { n: 'lokalne' });
+    setSyncedRev('hj_char_p1', 'r1');
+    getDocsMock.mockResolvedValue(cloud([{ id: 'hj_char_p1', data: { value: { n: 'z chmury' }, rev: 'r2' } }]));
+    setDocMock.mockReturnValue(new Promise(() => {}));
+    const r = await syncNow('uid1', 20);
+    expect(r.offline).toBe(true);
+    expect(r.pushed).toEqual([]);
+    expect(isDirty('hj_char_p1')).toBe(true);
+    expect(JSON.parse(localStorage.getItem('hj_char_p1'))).toEqual({ n: 'lokalne' });
+  });
+
+  it('spozniony zapis nie uznaje nowszej zmiany za wyslana', async () => {
+    let done; setDocMock.mockReturnValue(new Promise(r => { done = r; }));
+    save('hj_char_p1', { n: 1 });
+    const p = cloudSave('uid1', 'hj_char_p1', { n: 1 });
+    save('hj_char_p1', { n: 2 });
+    done(); await p;
+    expect(isDirty('hj_char_p1')).toBe(true);
   });
 
   it('nic do zrobienia = pusty wynik', async () => {
