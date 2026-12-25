@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+SC:wght@500&family=Uncial+Antiqua&display=swap');
+@import '../../fonts/manuskrypt.css';
 /* Iluminowany manuskrypt: otwarta księga z zakładkami, inicjały, rozety, droga pielgrzyma */
 .ms { height: 100%; display: flex; flex-direction: column; background: var(--cloth); padding: calc(12px + var(--hj-safe-top)) 34px calc(24px + var(--hj-safe-bottom)) 28px; font-variant-numeric: lining-nums; overflow-wrap: break-word; }
 .ms .top { flex: none; height: 58px; padding-left: 32px; display: flex; align-items: flex-end; justify-content: space-between; } .ms .top nav { display: flex; align-items: flex-end; gap: 8px; } .ms .top nav button { width: 164px; height: 50px; display: flex; align-items: center; justify-content: center; gap: 9px; font: 500 18px var(--fh); background: var(--tab); color: var(--tabT); border-radius: 6px 6px 0 0; } .ms .top nav svg { color: var(--tabI); } .ms .top nav .on { height: 58px; background: var(--bg); color: var(--redT); } .ms .top nav .on svg { color: inherit; }

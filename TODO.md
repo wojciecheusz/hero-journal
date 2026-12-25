@@ -3,6 +3,12 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P50 — Pisma bez internetu i sprawna aktualizacja (2026-12-25) — UKOŃCZONE
+- [x] Pisma leżą w `src/fonts/` (OFL) zamiast na serwerze Google: od drugiego otwarcia aplikacji
+      CSP blokowało ich pobieranie przez service worker i style traciły swoje kroje.
+- [x] `utils/appUpdate.js`: po powrocie do aplikacji sprawdza nową wersję i odświeża się,
+      gdy nic nie jest otwarte; brakujący plik starej wersji też kończy się odświeżeniem.
+
 ### ✅ P49 — Mapa powiązań (2026-12-25) — UKOŃCZONE
 - [x] Świat → przycisk obok Filtrów: frakcje z członkami wokół, niżej postacie bez frakcji
       (`look/worldmap.js`, `look/MapView.jsx`). Dotknięcie znaku pokazuje jego wątki:

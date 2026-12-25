@@ -1,6 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Marcellus&display=swap');
-/* Cyfry z Philosophera: zero w Marcellusie wygląda jak litera O */
-@import url('https://fonts.googleapis.com/css2?family=Philosopher&text=0123456789&display=swap');
+@import '../../fonts/gwiazdy.css';
+/* Z Philosophera są tylko cyfry: zero w Marcellusie wygląda jak litera O */
 /* Magia i gwiazdy: obserwatorium z orbitami, konstelacjami i astrolabium */
 .gz { height: 100%; display: flex; background: radial-gradient(circle at 52% 48%, var(--bg2) 0%, var(--bg) 62%); --sel: rgba(var(--vl), .22); padding-left: 88px; font-size: 16px; font-variant-numeric: lining-nums; overflow-wrap: break-word; }
 .gz .skyb { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--sk); pointer-events: none; }
