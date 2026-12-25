@@ -94,6 +94,13 @@
 .ryc-sheen i { position: absolute; top: 0; bottom: 0; left: -45%; width: 38%; background: linear-gradient(100deg, transparent, #fff6da 50%, transparent); }
 .ryc-light { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; opacity: 0; mix-blend-mode: screen; background: radial-gradient(closest-side, rgba(255,176,72,.95), rgba(255,140,40,.35) 55%, rgba(255,140,40,0)); }
 .ryc-spark { position: absolute; bottom: 8%; width: 4px; height: 4px; border-radius: 50%; background: #ffe2a0; opacity: 0; }
+.ryc-px { display: none; position: absolute; left: 50%; top: 50%; width: max(100cqw, 80cqh); aspect-ratio: 4 / 5; transform: translate(-50%, -50%); background: var(--pm) center / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-look="manuskrypt"] .ryc-px { background-image: var(--pk); } :root[data-look="gwiazdy"] .ryc-px { background-image: var(--pg); }
+.ryc-px.whole, .ryc.contain .ryc-px { width: 100%; height: 100%; aspect-ratio: auto; background-size: contain; }
+.ryc-px.sheet { background-size: var(--bs); background-position: var(--bp); } .ryc.contain .ryc-px.sheet { width: min(100cqw, 80cqh); height: auto; aspect-ratio: 4 / 5; background-size: var(--bs); }
+.ryc-plate .ryc-px.sheet, .ryc-plate.contain .ryc-px.sheet { width: min(80cqw, 64cqh); }
+:root[data-art="pixel"][data-look="manuskrypt"] :is(.ryc-plate, .ryc:has(> .whole)) { background: radial-gradient(closest-side, #ecdcae, #cfb57a); }
+:root[data-art="pixel"] .ryc-px { display: block; } :root[data-art="pixel"] .has-px :is(.ryc-zoom, .ryc-spark) { display: none; }
 .ryc-empty { color: var(--arch, var(--gold)); display: grid; place-items: center; }
 .ryc-empty .ryc-icon { width: min(46cqw, 46cqh) !important; height: min(46cqw, 46cqh) !important; opacity: .8; }
 .ryc-hatch { position: absolute; inset: 0; opacity: .2; background: repeating-linear-gradient(-45deg, currentColor 0 1px, transparent 1px 7px); -webkit-mask: radial-gradient(closest-side, transparent 52%, #000); mask: radial-gradient(closest-side, transparent 52%, #000); }

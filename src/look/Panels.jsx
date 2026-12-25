@@ -4,8 +4,8 @@ import { useEscape } from '../hooks/useEscape';
 import Icon from '../shared/icons';
 import { displayTag } from '../utils/tags';
 import { SPELL_SLOT_LABELS, STAT_KEYS } from '../constants/gameConstants';
-import { STYLES, MODES, ANIMS, CLASSIC } from './useLook';
-import { ENGRAVINGS, decor } from './art';
+import { STYLES, MODES, ANIMS, ARTS, CLASSIC } from './useLook';
+import { library, decor } from './art';
 import { Seg, ArtPicker } from './EditWindow';
 
 export function Toast({ toast, X, onClose }) {
@@ -50,11 +50,13 @@ export function SettingsView({ T, X, lang, look, setLook, hero, api, onClose }) 
               <img src={decor(`styl-${s}`)} alt=""/><span>{S.styles[s]}</span></button>))}</div>
           <H>{S.mode}</H>
           <Seg value={look.mode} label={S.mode} options={MODES.map(m => [m, S.modes[m]])} onChange={mode => setLook({ mode })}/>
+          <H>{S.art}</H>
+          <Seg value={look.art} label={S.art} options={ARTS.map(a => [a, S.arts[a]])} onChange={art => setLook({ art })}/>
           <H>{S.anim}</H>
           <Seg value={look.anim} label={S.anim} options={ANIMS.map(m => [m, S.anims[m]])} onChange={anim => setLook({ anim })}/>
           <p className="lk-note">{S.animNote}</p>
           <H>{S.library}</H>
-          <Line title={S.libraryN(ENGRAVINGS.length)} note={S.libraryNote}><button className="lk-btn" onClick={api.openLibrary}>{S.browse}</button></Line>
+          <Line title={S.libraryN(library(look.art === 'pixel').length)} note={S.libraryNote}><button className="lk-btn" onClick={api.openLibrary}>{S.browse}</button></Line>
           <H>{S.old}</H>
           <Line title={S.old} note={S.oldNote}><button className="lk-btn" onClick={run(() => setLook({ style: CLASSIC }))}>{S.oldBtn}</button></Line>
         </div>
@@ -107,12 +109,12 @@ export function HelpView({ X, nav, fresh, onNews, onClose }) {
   );
 }
 
-export const LibraryView = ({ X, lang, onClose }) => (
-  <Sheet title={X.settings.library} onClose={onClose} X={X} className="full"><p className="lk-note">{X.settings.libraryNote}</p><ArtPicker X={X} lang={lang}/></Sheet>
+export const LibraryView = ({ X, lang, pixel, onClose }) => (
+  <Sheet title={X.settings.library} onClose={onClose} X={X} className="full"><p className="lk-note">{X.settings.libraryNote}</p><ArtPicker X={X} lang={lang} pixel={pixel}/></Sheet>
 );
 
-export function ArtChange({ X, lang, kind, entry, onPick, onClose }) {
-  return <Sheet title={X.edit_.engraving} onClose={onClose} X={X} className="full"><ArtPicker X={X} lang={lang} kind={kind} entry={entry} value={entry.image} onChange={x => { onPick(x); onClose(); }}/></Sheet>;
+export function ArtChange({ X, lang, pixel, kind, entry, onPick, onClose }) {
+  return <Sheet title={X.edit_.engraving} onClose={onClose} X={X} className="full"><ArtPicker X={X} lang={lang} pixel={pixel} kind={kind} entry={entry} value={entry.image} onChange={x => { onPick(x); onClose(); }}/></Sheet>;
 }
 
 export function FilterView({ X, lang, groups, value, onChange, count, onClose }) {

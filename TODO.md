@@ -3,6 +3,12 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P59 — Grafiki w pixel arcie (2026-12-25) — UKOŃCZONE
+- [x] Ustawienia → Grafiki: „Ryciny” (domyślne, bez zmian) albo „Pixel art”. Każdy styl ma własne barwy i tła.
+- [x] Uniwersalny zestaw 105 grafik: postacie i stwory, miejsca w rzucie izometrycznym, przedmioty, wydarzenia, znaki frakcji i szkół magii.
+- [x] Dobór sam z nazwy, roli i rodzaju wpisu (`look/guess.js`); w edycji wpisu można wybrać inną grafikę albo żadną.
+- Nowa grafika: rysunek w `scripts/pixelart`, `python3 scripts/pixelart/zestaw.py`, wiersz w `look/zestaw.js`.
+
 ### ✅ P58 — Poprawki po przeglądzie przy 50 wpisach
 - Manuskrypt, lista Kroniki: numer sesji nie łamie się na dwie linie.
 - Mapa powiązań: długie nazwy skracają się po trzech liniach, a przy dużej frakcji podpisy nie nachodzą na siebie.

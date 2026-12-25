@@ -187,7 +187,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   };
   const hero = useCharacterEditors({ char, setChar, T, X, openPad, openXp: () => setPanel('xp'), onRoll: rollNow, onHp, concentrating: !!fight.conc });
   const conSave = hero.saves[2].value;
-  const heroArt = artFor('char', char);
+  const pixel = look.art === 'pixel', heroArt = artFor('char', char, pixel);
 
   /* ── Lista bieżącej zakładki ── */
   const kind = tab === 'character' ? null : tab;
@@ -197,7 +197,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
     if (!kind || kind === 'sessions') return null;
     let items = applyFilters(searchIn(kind, all, q), fl);
     if (kind === 'quests' && questTab !== 'all') items = items.filter(e => (questTab === 'active' ? e.status === 'active' : e.status !== 'active'));
-    const sections = sectionsOf(kind, items, T, X).map(s => ({ ...s, rows: s.items.map(e => ({ ...rowOf(kind, e, T), entry: e, art: artFor(kind, e) })) }));
+    const sections = sectionsOf(kind, items, T, X).map(s => ({ ...s, rows: s.items.map(e => ({ ...rowOf(kind, e, T), entry: e })) }));
     return { sections, shown: items.length };
   }, [kind, all, q, fl, questTab, T, X]);
 
@@ -212,7 +212,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   /* ── Kronika ── */
   const chron = useMemo(() => {
     if (kind !== 'sessions') return null;
-    const items = chronicleOf(all).map(i => ({ ...i, title: i.title || X.session(i.n), day: i.date ? formatDay(i.date, lang) : X.noDate, art: artFor('sessions', i.session) }));
+    const items = chronicleOf(all).map(i => ({ ...i, title: i.title || X.session(i.n), day: i.date ? formatDay(i.date, lang) : X.noDate }));
     const found = q.trim() ? new Set(searchIn('sessions', all, q).map(s => s.id)) : null;
     return found ? items.filter(i => found.has(i.id)) : items;
   }, [kind, all, q, lang, X]);
@@ -225,7 +225,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   const rel = useMemo(() => (entry ? relationsOf(kind, entry, data, matcher, T, X) : { nodes: EMPTY, sessions: EMPTY }), [kind, entry, data, matcher, T, X]);
 
   const detail = entry && {
-    kind, entry, id: entry.id, self: { tab: kind, name: (entry.name ?? entry.title ?? '').trim() }, art: artFor(kind, entry), rel,
+    kind, entry, id: entry.id, self: { tab: kind, name: (entry.name ?? entry.title ?? '').trim() }, art: artFor(kind, entry, pixel), rel,
     row: kind === 'sessions' ? { icon: 'book-open', tone: 'blue', name: chronSel.title } : rowOf(kind, entry, T),
     ...describe(kind, entry, { T, X, rel, lang }),
     edit: field => openEdit(kind, entry, field), pin: () => patch(kind, entry.id, { pinned: !entry.pinned }), patch: p => patch(kind, entry.id, p),
@@ -270,7 +270,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
       {panel === 'settings' && <SettingsView T={T} X={X} lang={lang} look={look} setLook={setLook} hero={hero} api={{ ...api, openLibrary: () => setPanel('library'), openBackups: () => setPanel('backups'), openTrash: () => setPanel('trash'), trashN: trash.length, story: data.sessions.some(s => (s.notes || '').trim()),
         shareStory: () => { close(); share(shareText(X.share.book(hero.name), chronicleText(data.sessions, X, lang))); },
         saveStory: () => { close(); share(shareFile(`${X.share.book(hero.name).replace(/[^\p{L}\p{N}]+/gu, '_')}.html`, chronicleHtml(data.sessions, hero.name, X, lang))); } }} onClose={close}/>}
-      {panel === 'library' && <LibraryView X={X} lang={lang} onClose={() => setPanel('settings')}/>}
+      {panel === 'library' && <LibraryView X={X} lang={lang} pixel={pixel} onClose={() => setPanel('settings')}/>}
       {panel === 'trash' && <TrashView T={T} X={X} lang={lang} items={trash} onRestore={restore} onClose={() => setPanel('settings')}/>}
       {panel === 'backups' && <BackupsView X={X} lang={lang} onLoad={json => { close(); api.onImport(json); }} onClose={() => setPanel('settings')}/>}
       {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} matcher={matcher} hero={hero} rolls={rolls} roller={roller} fight={fight} setFight={setFight} onFight={() => setCombat(true)} onShare={s => { close(); share(shareText(nameOf(s), entryText(s, X, lang))); }} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
@@ -285,10 +285,10 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
       {panel === 'conditions' && <ConditionsView T={T} X={X} char={char} setChar={setChar} conc={fight.conc} onBreak={() => setConc(null)} onClose={close}/>}
       {panel === 'exhaustion' && <ExhaustionModal T={T} char={char} setChar={setChar} onClose={close}/>}
       {panel === 'slots' && <SlotsModal T={T} X={X} char={char} setChar={setChar} openPad={openPad} onClose={close}/>}
-      {artTarget && <ArtChange X={X} lang={lang} kind={panel.kind} entry={artTarget} onClose={close}
+      {artTarget && <ArtChange X={X} lang={lang} pixel={pixel} kind={panel.kind} entry={artTarget} onClose={close}
         onPick={image => (panel.kind === 'char' ? saveSheet({ image }) : patch(panel.kind, panel.id, { image }))}/>}
       {rest && <RestModal type={rest} char={char} setChar={setChar} inventory={data.inventory} setInventory={restAll} onClose={() => setRest(null)}/>}
-      {edit && <EditWindow key={edit.key} edit={edit} pid={pid} T={T} X={X} lang={lang} data={data} toast={setToast} onClose={() => setEdit(null)}
+      {edit && <EditWindow key={edit.key} edit={edit} pixel={pixel} pid={pid} T={T} X={X} lang={lang} data={data} toast={setToast} onClose={() => setEdit(null)}
         onSave={(ch, full) => (edit.kind === 'sheet' ? saveSheet(ch) : edit.isNew ? create(edit.kind, full) : patch(edit.kind, edit.entry.id, cleanName(edit.kind, ch)))}
         onDelete={edit.isNew ? null : () => removeEntry(edit.kind, edit.entry)}/>}
       {pad && <NumberPad pad={pad} X={X} onClose={closePad}/>}

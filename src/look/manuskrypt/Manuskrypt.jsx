@@ -1,5 +1,5 @@
 import Engraving from '../Engraving';
-import { decor } from '../art';
+import { decor, pixelDecor } from '../art';
 import { NAV, statBelow } from '../model';
 import { formatDay } from '../../utils/dates';
 import { Ic, PinIcon, EditIcon, QuillIcon, HelpIcon, GearIcon, ProfRow, Search, FilterBtn, Texts, Tags, CardArt, NoCard } from '../parts';
@@ -29,7 +29,7 @@ const Title = ({ text, s, as: H = 'h1' }) => <div className="inih"><Initial l={t
 const Rub = ({ children, n, end }) => <div className="rub"><h2>{children}{n != null && <span> {n}</span>}</h2>{end}</div>;
 const Dots = () => <i className="dots"/>;
 const Plate = ({ children, className = '' }) => <div className={`plate ${className}`}><div>{children}</div></div>;
-const Oak = () => { const m = `url("${decor('dab-papier')}")`; return <div className="oak" style={{ WebkitMaskImage: m, maskImage: m }}/>; };
+const Oak = () => { const m = `url("${decor('dab-papier')}")`; return <><div className="oak" style={{ WebkitMaskImage: m, maskImage: m }}/><div className="oak px" style={{ '--px': `url("${pixelDecor('drzewo-manuskrypt')}")` }}/></>; };
 
 function Top({ v }) {
   const { hero: h, X } = v;

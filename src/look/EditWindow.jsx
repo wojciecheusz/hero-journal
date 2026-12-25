@@ -6,7 +6,7 @@ import { restoreFlattened } from '../utils/markdown';
 import { canonTag, displayTag, hasTag } from '../utils/tags';
 import { useViewport } from './useViewport';
 import { fieldsOf, fieldValue, NAME_KEY, same, withPending, packDraft, openDraft } from './schema';
-import { ENGRAVINGS, ART_KINDS, ART_KIND_FOR, artFor, engraving, keepArt } from './art';
+import { library, artKinds, ART_KIND_FOR, artFor, keepArt } from './art';
 import Engraving from './Engraving';
 
 /* ── Szkic w pamięci urządzenia (klucz spoza „hj_", więc bez chmury) ── */
@@ -143,15 +143,15 @@ function GoalsField({ value, onChange, X, text: t, onText: setT }) {
 }
 
 /* Wybór ryciny z biblioteki. value: undefined = rycina wpisu, id, "none" */
-export function ArtPicker({ kind, entry, value, onChange, X, lang }) {
-  const own = kind && artFor(kind, { ...entry, image: undefined });
+export function ArtPicker({ kind, entry, value, onChange, X, lang, pixel }) {
+  const own = kind && artFor(kind, { ...entry, image: undefined }, pixel);
   const [group, setGroup] = useState('all');
-  const list = ENGRAVINGS.filter(e => group === 'all' || e.kind === group);
+  const list = library(pixel).filter(e => group === 'all' || e.kind === group);
   const order = kind && group === 'all' ? [...list].sort((a, b) => (b.kind === ART_KIND_FOR[kind]) - (a.kind === ART_KIND_FOR[kind])) : list;
-  const current = value === 'none' ? null : value || own?.id || null;
+  const current = value === 'none' ? null : (kind ? artFor(kind, { ...entry, image: value }, pixel)?.id : value) || null;
   return (
     <div className="lk-lib">
-      <Seg value={group} label={X.edit_.engraving} onChange={setGroup} options={['all', ...ART_KINDS].map(k => [k, X.kinds[k]])}/>
+      <Seg value={group} label={X.edit_.engraving} onChange={setGroup} options={['all', ...artKinds(pixel)].map(k => [k, X.kinds[k]])}/>
       <div className="lk-lib-grid">
         {onChange && group === 'all' && <button className={`lk-card none${current ? '' : ' on'}`} onClick={() => onChange(own ? 'none' : undefined)}><span>{X.edit_.noEngraving}</span></button>}
         {order.map(a => {
@@ -169,7 +169,7 @@ export function ArtPicker({ kind, entry, value, onChange, X, lang }) {
 }
 
 function Field({ f, v, put, ctx, big, onBig, autoFocus }) {
-  const { X, lang, data, kind, allTags, pend, setPend, artEntry } = ctx;
+  const { X, lang, pixel, data, kind, allTags, pend, setPend, artEntry } = ctx;
   const val = v[f.key];
   const set = x => put(f.key, x);
   const text = pend[f.key] || '', onText = t => setPend(p => ({ ...p, [f.key]: t, goalId: p.goalId || Date.now() }));
@@ -188,12 +188,12 @@ function Field({ f, v, put, ctx, big, onBig, autoFocus }) {
       {f.type === 'tags' && <TagsField value={val} onChange={set} X={X} lang={lang} suggestions={allTags} text={text} onText={onText}/>}
       {f.type === 'uses' && <UsesField f={f} value={val} onChange={set} X={X}/>}
       {f.type === 'goals' && <GoalsField value={val} onChange={set} X={X} text={text} onText={onText}/>}
-      {f.type === 'image' && <ArtPicker kind={kind === 'sheet' ? 'char' : kind} entry={artEntry} value={val} onChange={set} X={X} lang={lang}/>}
+      {f.type === 'image' && <ArtPicker kind={kind === 'sheet' ? 'char' : kind} entry={artEntry} value={val} onChange={set} X={X} lang={lang} pixel={pixel}/>}
     </div>
   );
 }
 
-export default function EditWindow({ edit, pid, T, X, lang, data, onSave, onDelete, onClose, toast }) {
+export default function EditWindow({ edit, pid, T, X, lang, pixel, data, onSave, onDelete, onClose, toast }) {
   const { kind, entry, isNew, field } = edit;
   const key = draftKey(pid, kind, isNew ? 'new' : entry.id ?? 'x');
   const base = useMemo(() => {
@@ -288,12 +288,12 @@ export default function EditWindow({ edit, pid, T, X, lang, data, onSave, onDele
             </div>
           ) : <>
             <div className="lk-form">{fields.filter(f => f.type !== 'image').map(f => <Field key={f.key} f={f} v={raw} put={put} ctx={ctx} onBig={() => setBigNew(f.key)}/>)}</div>
-            <div className="lk-side"><h3>{X.edit_.engraving}<small>{X.edit_.inLibrary(ENGRAVINGS.length)}</small></h3>
-              <ArtPicker kind={kind} entry={artEntry} value={v.image} onChange={x => put('image', x)} X={X} lang={lang}/></div>
+            <div className="lk-side"><h3>{X.edit_.engraving}<small>{X.edit_.inLibrary(library(pixel).length)}</small></h3>
+              <ArtPicker kind={kind} entry={artEntry} value={v.image} onChange={x => put('image', x)} X={X} lang={lang} pixel={pixel}/></div>
           </>) : <>
             <nav className="lk-fields">
               {fields.map(f => <button key={f.key} className={f.key === active.key ? 'on' : ''} onClick={() => setCur(f.key)}><span>{f.label}</span>
-                <small>{f.type === 'image' ? (v.image === 'none' ? X.edit_.noEngraving : (engraving(v.image) || artFor(artKind, artEntry))?.[lang] || X.edit_.noEngraving) : fieldValue(f, v, X)}</small></button>)}
+                <small>{f.type === 'image' ? (v.image === 'none' ? X.edit_.noEngraving : artFor(artKind, { ...artEntry, image: v.image ?? artEntry.image }, pixel)?.[lang] || X.edit_.noEngraving) : fieldValue(f, v, X)}</small></button>)}
               {onDelete && kind !== 'sheet' && <button className={`del${sure ? ' sure' : ''}`} onClick={() => { if (!sure) return setSure(true); finish(); onDelete(); onClose(); }}><span>{sure ? X.edit_.removeSure : X.edit_.remove}</span><Icon name="trash"/></button>}
             </nav>
             <div className="lk-main"><Field key={active.key} f={active} v={raw} put={put} ctx={ctx} big/></div>

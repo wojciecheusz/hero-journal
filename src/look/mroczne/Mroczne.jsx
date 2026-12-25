@@ -1,5 +1,5 @@
 import Engraving from '../Engraving';
-import { decor } from '../art';
+import { decor, pixelDecor } from '../art';
 import { NAV, statBelow } from '../model';
 import { Ic, PinIcon, EditIcon, QuillIcon, HelpIcon, GearIcon, ProfRow, Search, FilterBtn, Texts, Tags, CardArt, NoCard } from '../parts';
 import { shortDay, useSlider, goNode, boxGo, relPageOf } from '../partsLib';
@@ -44,7 +44,7 @@ function Character({ v }) {
   const { hero: h, X, T, combat } = v;
   return (
     <div className={`post${combat ? ' fight' : ''}`}>
-      <div className="abbey"><i style={{ WebkitMaskImage: `url("${decor('opactwo')}")`, maskImage: `url("${decor('opactwo')}")` }}/></div>
+      <div className="abbey"><i style={{ WebkitMaskImage: `url("${decor('opactwo')}")`, maskImage: `url("${decor('opactwo')}")` }}/><b style={{ '--px': `url("${pixelDecor('opactwo-mroczne')}")` }}/></div>
       <div className="hero">
         <Arch className="portrait" onClick={v.artHero} label={X.edit_.engraving}><Engraving art={v.heroArt} icon="user" live/></Arch>
         <div className="who">

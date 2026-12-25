@@ -27,6 +27,8 @@
 .mr .post > * { position: relative; }
 .mr .abbey { position: absolute !important; left: 21%; right: 0; top: -40px; height: 392px; overflow: hidden; isolation: isolate; pointer-events: none; } .mr .abbey > i { position: absolute; inset: 0; background: var(--ink); -webkit-mask: 60% 42% / cover no-repeat; mask: 60% 42% / cover no-repeat; opacity: .5; } .mr .abbey::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(var(--bg0), 0) 52%, var(--bg) 97%), linear-gradient(90deg, var(--bg) 2%, rgba(var(--bg0), .8) 32%, rgba(var(--bg0), .12) 56%, rgba(var(--bg0), .6)); }
 [data-mode="light"] .mr .abbey > i { opacity: .34; }
+.mr .abbey > b { display: none; position: absolute; inset: 0; background: var(--px) 60% 42% / cover no-repeat; image-rendering: pixelated; opacity: .72; } [data-mode="light"] .mr .abbey > b { opacity: .5; }
+:root[data-art="pixel"] .mr .abbey > b { display: block; } :root[data-art="pixel"] .mr .abbey > i { display: none; }
 .mr .fight .abbey::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 4%, rgba(var(--rl), .34) 45%); -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); z-index: 1; }
 .mr .hero { display: flex; gap: 30px; height: clamp(220px, 30.5vh, 290px); flex: none; }
 .mr .portrait { height: 100%; aspect-ratio: 212 / 278; flex: none; } .mr .portrait .ryc-zoom { top: 54%; }

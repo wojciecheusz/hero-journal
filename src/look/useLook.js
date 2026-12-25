@@ -7,7 +7,8 @@ export const STYLES = ['mroczne', 'manuskrypt', 'gwiazdy'];
 export const CLASSIC = 'klasyczny';
 export const MODES = ['light', 'dark', 'auto'];
 export const ANIMS = ['full', 'calm', 'off'];
-export const DEFAULT_LOOK = { style: 'mroczne', mode: 'dark', anim: 'full' };
+export const ARTS = ['ryciny', 'pixel'];
+export const DEFAULT_LOOK = { style: 'mroczne', mode: 'dark', anim: 'full', art: 'ryciny' };
 
 export function normalizeLook(raw) {
   const v = raw && typeof raw === 'object' ? raw : {};
@@ -17,6 +18,7 @@ export function normalizeLook(raw) {
     last: pick(v.last, STYLES, DEFAULT_LOOK.style),
     mode: pick(v.mode, MODES, DEFAULT_LOOK.mode),
     anim: pick(v.anim, ANIMS, DEFAULT_LOOK.anim),
+    art: pick(v.art, ARTS, DEFAULT_LOOK.art),
   };
 }
 
@@ -57,8 +59,9 @@ export function useLook() {
     r.dataset.look = look.style;
     r.dataset.mode = mode;
     r.dataset.anim = look.anim;
-    return () => { delete r.dataset.look; delete r.dataset.mode; delete r.dataset.anim; };
-  }, [active, look.style, look.anim, mode]);
+    r.dataset.art = look.art;
+    return () => { delete r.dataset.look; delete r.dataset.mode; delete r.dataset.anim; delete r.dataset.art; };
+  }, [active, look.style, look.anim, look.art, mode]);
 
   return { look, setLook, active, wide, mode };
 }
