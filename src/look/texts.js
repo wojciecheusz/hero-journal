@@ -95,6 +95,7 @@ const pl = {
   pad: { now: v => `teraz ${v}`, damage: 'Obrażenia', heal: 'Leczenie', temp: 'Ustaw jako tymczasowe', max: 'Ustaw jako maksimum', set: 'Zapisz', auto: v => `Auto: ${v}`, add: 'Dodaj', sub: 'Odejmij', setTo: 'Ustaw na', full: 'pełne PŻ', levelUp: 'Awansuj na wyższy poziom' },
   settings: {
     title: 'Ustawienia', style: 'Styl', styles: { mroczne: 'Mroczne fantasy', manuskrypt: 'Iluminowany manuskrypt', gwiazdy: 'Magia i gwiazdy' }, mode: 'Motyw', modes: { light: 'Jasny', dark: 'Ciemny', auto: 'Jak w iPadzie' },
+    art: 'Grafiki', arts: { ryciny: 'Ryciny', pixel: 'Pixel art' },
     anim: 'Animacje rycin', anims: { full: 'Pełne', calm: 'Spokojne', off: 'Wyłączone' }, animNote: 'Porusza się tylko otwarta rycina. „Ogranicz ruch” w iPadzie wyłącza animacje zawsze.',
     library: 'Biblioteka rycin', libraryN: n => `Liczba rycin: ${n}`, libraryNote: 'Nowe ryciny dodajesz po sesji, w rozmowie z Claude.', browse: 'Przeglądaj',
     old: 'Poprzedni wygląd', oldNote: 'Stara wersja aplikacji, zachowana w rezerwie. Dane są wspólne, wrócisz tu z jej Ustawień.', oldBtn: 'Włącz',
@@ -239,6 +240,7 @@ const en = {
   pad: { now: v => `now ${v}`, damage: 'Damage', heal: 'Heal', temp: 'Set as temporary', max: 'Set as maximum', set: 'Save', auto: v => `Auto: ${v}`, add: 'Add', sub: 'Subtract', setTo: 'Set to', full: 'full HP', levelUp: 'Level up' },
   settings: {
     title: 'Settings', style: 'Style', styles: { mroczne: 'Dark fantasy', manuskrypt: 'Illuminated manuscript', gwiazdy: 'Magic and stars' }, mode: 'Theme', modes: { light: 'Light', dark: 'Dark', auto: 'Match iPad' },
+    art: 'Artwork', arts: { ryciny: 'Engravings', pixel: 'Pixel art' },
     anim: 'Engraving animations', anims: { full: 'Full', calm: 'Calm', off: 'Off' }, animNote: 'Only the open engraving moves. “Reduce Motion” on the iPad always turns animations off.',
     library: 'Engraving library', libraryN: n => `Engravings: ${n}`, libraryNote: 'You add new engravings after a session, in a chat with Claude.', browse: 'Browse',
     old: 'Previous look', oldNote: 'The old version of the app, kept in reserve. Data is shared; its Settings bring you back.', oldBtn: 'Turn on',

@@ -11,6 +11,15 @@ import { normalize } from '../utils/search';
 const files = import.meta.glob('./art/*.webp', { eager: true, query: '?url', import: 'default' });
 const url = name => files[`./art/${name}.webp`];
 
+/* Pixel art: te same motywy z siatki 64×80, osobne barwy dla każdego stylu.
+   Rysuje je scripts/pixelart/sceny.py; motyw bez pliku pokazuje rycinę. */
+const pixels = import.meta.glob('./pixel/*.png', { eager: true, query: '?url&no-inline', import: 'default' });
+export const pixelUrls = id => (pixels[`./pixel/${id}-mroczne.png`] ? ['mroczne', 'manuskrypt', 'gwiazdy'].map(s => pixels[`./pixel/${id}-${s}.png`]) : null);
+
+/* Znaki frakcji istnieją tylko w pixel arcie, dobiera je rodzaj frakcji */
+const EMBLEMS = { order: { id: 'zakon', emblem: true }, guild: { id: 'gildia', emblem: true } };
+export const emblemFor = (kind, entry) => (kind === 'factions' && entry?.image !== 'none' && EMBLEMS[entry?.type]) || null;
+
 export const ART_KINDS = ['person', 'place', 'item', 'event'];
 
 export const ENGRAVINGS = [

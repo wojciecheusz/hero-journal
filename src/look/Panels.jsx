@@ -4,7 +4,7 @@ import { useEscape } from '../hooks/useEscape';
 import Icon from '../shared/icons';
 import { displayTag } from '../utils/tags';
 import { SPELL_SLOT_LABELS, STAT_KEYS } from '../constants/gameConstants';
-import { STYLES, MODES, ANIMS, CLASSIC } from './useLook';
+import { STYLES, MODES, ANIMS, ARTS, CLASSIC } from './useLook';
 import { ENGRAVINGS, decor } from './art';
 import { Seg, ArtPicker } from './EditWindow';
 
@@ -50,6 +50,8 @@ export function SettingsView({ T, X, lang, look, setLook, hero, api, onClose }) 
               <img src={decor(`styl-${s}`)} alt=""/><span>{S.styles[s]}</span></button>))}</div>
           <H>{S.mode}</H>
           <Seg value={look.mode} label={S.mode} options={MODES.map(m => [m, S.modes[m]])} onChange={mode => setLook({ mode })}/>
+          <H>{S.art}</H>
+          <Seg value={look.art} label={S.art} options={ARTS.map(a => [a, S.arts[a]])} onChange={art => setLook({ art })}/>
           <H>{S.anim}</H>
           <Seg value={look.anim} label={S.anim} options={ANIMS.map(m => [m, S.anims[m]])} onChange={anim => setLook({ anim })}/>
           <p className="lk-note">{S.animNote}</p>

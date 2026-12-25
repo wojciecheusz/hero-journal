@@ -8,7 +8,7 @@ import { consumeOnce, restoreCharges } from '../utils/items';
 import { formatDay } from '../utils/dates';
 import { plainText } from '../utils/markdown';
 import { TEXTS } from './texts';
-import { artFor, keepArt } from './art';
+import { artFor, emblemFor, keepArt } from './art';
 import { BLANK, NAME_KEY, fieldsOf, flatSheet } from './schema';
 import {
   GROUPS, navOf, rowOf, sectionsOf, searchIn, filterGroups, applyFilters, relationsOf, isBlank,
@@ -225,7 +225,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   const rel = useMemo(() => (entry ? relationsOf(kind, entry, data, matcher, T, X) : { nodes: EMPTY, sessions: EMPTY }), [kind, entry, data, matcher, T, X]);
 
   const detail = entry && {
-    kind, entry, id: entry.id, self: { tab: kind, name: (entry.name ?? entry.title ?? '').trim() }, art: artFor(kind, entry), rel,
+    kind, entry, id: entry.id, self: { tab: kind, name: (entry.name ?? entry.title ?? '').trim() }, art: artFor(kind, entry) || (look.art === 'pixel' ? emblemFor(kind, entry) : null), rel,
     row: kind === 'sessions' ? { icon: 'book-open', tone: 'blue', name: chronSel.title } : rowOf(kind, entry, T),
     ...describe(kind, entry, { T, X, rel, lang }),
     edit: field => openEdit(kind, entry, field), pin: () => patch(kind, entry.id, { pinned: !entry.pinned }), patch: p => patch(kind, entry.id, p),
