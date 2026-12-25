@@ -18,12 +18,9 @@ export default defineConfig({
       includeAssets: ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'],
       manifest: manifestJson,
       workbox: {
-        /* Ryciny (webp) pobierają się od razu, żeby działały bez internetu */
+        /* Ryciny (webp) i pisma (woff2) pobierają się od razu, żeby działały bez internetu */
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,json,webp}'],
-        runtimeCaching: [
-          { urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i, handler: 'CacheFirst', options: { cacheName: 'google-fonts-cache', expiration: { maxEntries: 10, maxAgeSeconds: 60*60*24*365 } } },
-          { urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i, handler: 'CacheFirst', options: { cacheName: 'gstatic-fonts-cache', expiration: { maxEntries: 60, maxAgeSeconds: 60*60*24*365 } } }
-        ]
+        globIgnores: ['screenshots/**']
       }
     })
   ]
