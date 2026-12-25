@@ -3,6 +3,10 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P58 — Poprawki po przeglądzie przy 50 wpisach
+- Manuskrypt, lista Kroniki: numer sesji nie łamie się na dwie linie.
+- Mapa powiązań: długie nazwy skracają się po trzech liniach, a przy dużej frakcji podpisy nie nachodzą na siebie.
+
 ### ✅ P57 — Kontrola synchronizacji (2026-12-25) — UKOŃCZONE
 - [x] Samo otwarcie aplikacji nie oznacza już listy bohaterów jako zmienionej.
 - [x] Zapis w trakcie pracy sprawdza chmurę (`saveChecked`); obca zmiana trafia do kopii, a bez połączenia nic nie idzie w ciemno.
