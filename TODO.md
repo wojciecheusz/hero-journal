@@ -3,6 +3,10 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P53 — „Co nowego” (2026-12-25) — UKOŃCZONE
+- [x] Pomoc → „Co nowego”: lista nowości, każda z przyciskiem „Pokaż”. Kropka przy pomocy znika po otwarciu.
+      Przy następnych nowościach zmienić `NEWS` w `look/news.js` i listę `news` w `texts.js`.
+
 ### ✅ P52 — Stany w rzutach i ściąga z akcji (2026-12-25) — UKOŃCZONE
 - [x] Kości: stany i wyczerpanie same dają ułatwienie, utrudnienie albo porażkę (`fight.js`: `rollEffect`,
       `mixMode`), powód widać przy wyniku, a przełącznik to wyłącza.
