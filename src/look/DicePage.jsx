@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import Icon from '../shared/icons';
+import { CONDITIONS } from '../constants/gameConstants';
 import { numMod } from '../utils/math';
 import { Seg } from './EditWindow';
 import { combatLists, rowOf } from './model';
@@ -40,6 +41,7 @@ export default function DicePage({ T, X, lang, data, hero, rolls, roller, fight,
   const [mode, setMode] = useState('0');
   const [pool, setPool] = useState(EMPTY);
   const rows = useMemo(() => rollables(combatLists(data), hero.spellAttack), [data, hero.spellAttack]);
+  const active = CONDITIONS.filter(c => data.char.conditions?.[c.key]);
   const [last, ...older] = rolls;
   const check = (label, mod, key) => { roller.check(label, mod, parseInt(mode), key); setMode('0'); };
   const chip = (label, value) => <button key={label} onClick={() => check(label, value)}><span>{label}</span><b>{minus(numMod(value))}</b></button>;
@@ -58,6 +60,7 @@ export default function DicePage({ T, X, lang, data, hero, rolls, roller, fight,
           <button disabled={pool === EMPTY} onClick={() => setPool(EMPTY)} aria-label={X.clear}><Icon name="close"/></button></div>
       </div>
       <Seg value={mode} label={N.mode} onChange={setMode} options={[['-1', N.dis], ['0', N.normal], ['1', N.adv]]}/>
+      {active.length > 0 && <div className="lk-effects">{active.map(c => <p key={c.key}><b>{T.CONDITIONS[c.key]}.</b> {X.effects[c.key]}</p>)}</div>}
       {rows.length > 0 && <><h3 className="lk-h"><span>{N.attacks}</span><i/></h3>
         <div className="lk-atk">{rows.map(r => {
           const row = rowOf(r.kind, r.entry, T), hot = last?.nat === 20 && last.key === r.key;
