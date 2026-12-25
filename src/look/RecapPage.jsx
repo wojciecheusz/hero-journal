@@ -3,10 +3,10 @@ import Icon from '../shared/icons';
 import RichText from '../shared/RichText';
 import { formatDay } from '../utils/dates';
 import { rowOf } from './model';
-import { castOf, lastSessions, openQuests, spent } from './recap';
+import { castOf, lastSessions, openQuests, spent, toLearn } from './recap';
 
-const Row = ({ T, kind, entry, sub, right, onOpen }) => {
-  const r = rowOf(kind, entry, T);
+const Row = ({ T, kind, entry, name, sub, right, onOpen }) => {
+  const r = kind === 'sessions' ? { icon: 'book-open', tone: 'blue', name } : rowOf(kind, entry, T);
   return <button onClick={() => onOpen(kind, entry)}><span className={`t-${r.tone}`}><Icon name={r.icon} size={22} color="currentColor"/></span><span><b>{r.name}</b>{(sub ?? r.sub) && <small>{sub ?? r.sub}</small>}</span>{right && <em>{right}</em>}</button>;
 };
 
@@ -18,6 +18,8 @@ export default function RecapPage({ T, X, lang, data, matcher, hero, onOpen, onS
   const [all, setAll] = useState(false);
   const cast = useMemo(() => castOf(list, data, matcher), [list, data, matcher]);
   const quests = useMemo(() => openQuests(data.quests), [data.quests]);
+  const learn = useMemo(() => toLearn(data, T, X, [...list, ...cast.map(c => c.entry)]), [data, T, X, list, cast]);
+  const [allLearn, setAllLearn] = useState(false);
   const used = useMemo(() => spent(data, data.char), [data]);
   const { hp } = hero;
   const state = [
@@ -38,6 +40,9 @@ export default function RecapPage({ T, X, lang, data, matcher, hero, onOpen, onS
       {cast.length > 0 && <><h3 className="lk-h"><span>{R.cast} {cast.length}</span><i/></h3>
         {(all ? cast : cast.slice(0, 6)).map(c => <Row key={`${c.kind}${c.entry.id}`} T={T} kind={c.kind} entry={c.entry} onOpen={onOpen}/>)}
         {!all && cast.length > 6 && <button className="lk-chip more" onClick={() => setAll(true)}>{X.handy.namesMore(cast.length - 6)}</button>}</>}
+      {learn.length > 0 && <><h3 className="lk-h"><span>{R.learn} {learn.length}</span><i/></h3>
+        {(allLearn ? learn : learn.slice(0, 5)).map(l => <Row key={`${l.kind}${l.entry.id}`} T={T} kind={l.kind} entry={l.entry} name={l.kind === 'sessions' ? (l.entry.title || '').trim() || X.session(l.entry.number) : ''} sub={[...l.asks, l.fields.length && R.unknown(l.fields.join(', '))].filter(Boolean).join(' ')} onOpen={onOpen}/>)}
+        {!allLearn && learn.length > 5 && <button className="lk-chip more" onClick={() => setAllLearn(true)}>{X.handy.namesMore(learn.length - 5)}</button>}</>}
       <h3 className="lk-h"><span>{R.hero}</span><i/></h3>
       {state.length ? <dl className="lk-state">{state.map(([k, val]) => <div key={k}><dt>{k}</dt><dd>{val}</dd></div>)}</dl> : <p className="lk-note">{R.fresh}</p>}
     </div>

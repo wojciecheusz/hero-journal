@@ -3,6 +3,10 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P55 — „Do ustalenia” (2026-12-25) — UKOŃCZONE
+- [x] Podręczne → Ostatnio: pola z „?” oraz pytania z opisów i notatek, najpierw z ostatnich sesji
+      (`recap.js`: `toLearn`, `questionsIn`). Tylko odczyt: pozycja znika po uzupełnieniu wpisu.
+
 ### ✅ P54 — Start bez internetu (2026-12-25) — UKOŃCZONE
 - [x] Po zmianach zrobionych bez internetu ponowne uruchomienie bez internetu zatrzymywało się na ekranie
       ładowania (`setDoc` bez połączenia nigdy się nie kończy). `syncNow` czeka najwyżej 8 s, a po powrocie

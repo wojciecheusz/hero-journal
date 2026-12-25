@@ -3,6 +3,7 @@ import { splitByLinks } from '../utils/entityLinks';
 import { plainText } from '../utils/markdown';
 import { chargesLeft, hasCharges } from '../utils/items';
 import { questProgress, usesLeft } from './model';
+import { fieldsOf } from './schema';
 
 /* Trzy ostatnie wpisy; rozwinięty jest najnowszy, który ma notatki */
 export function lastSessions(sessions, n = 3) {
@@ -24,6 +25,26 @@ export function castOf(list, data, matcher) {
 
 export const openQuests = quests => quests.filter(q => q.status === 'active')
   .map(entry => ({ entry, next: (entry.kroks || []).find(k => !k.done)?.text || '', progress: questProgress(entry) }));
+
+/* Pytania z opisu; kwestie w cudzysłowie to dialog, nie zagadka */
+export function questionsIn(text) {
+  const plain = plainText(String(text || '')).replace(/[„"”“][^„"”“]*\?[^„"”“]*["”“]/g, '. ');
+  return (plain.match(/[^.!?…·—]*\?+/g) || []).map(q => `${q.replace(/[\s(?]+$/, '').replace(/\s+/g, ' ').trim()}?`).filter(q => q.replace(/[^\p{L}]/gu, '').length > 5);
+}
+
+/* „Do ustalenia": pola ze znakiem zapytania i pytania z notatek. Najpierw to,
+   co było na ostatnich sesjach. Nic nie zapisuje: wpis znika sam po uzupełnieniu. */
+export function toLearn(data, T, X, recent = []) {
+  const near = new Set(recent.map(e => e.id)), out = [];
+  ['npcs', 'locations', 'factions', 'quests', 'sessions'].forEach(kind => (data[kind] || []).forEach(entry => {
+    if (kind === 'quests' && entry.status !== 'active') return;
+    const F = fieldsOf(kind, entry, T, X);
+    const fields = F.filter(f => f.type === 'text' && f.key !== 'title' && String(entry[f.key] ?? '').includes('?')).map(f => f.label);
+    const asks = F.filter(f => f.type === 'long').flatMap(f => questionsIn(entry[f.key]));
+    if (fields.length || asks.length) out.push({ kind, entry, fields, asks, near: near.has(entry.id) });
+  }));
+  return out.sort((a, b) => b.near - a.near || (b.asks.length > 0) - (a.asks.length > 0));
+}
 
 /* Rzeczy z ładunkami i komórki, które nie są pełne */
 export function spent(data, char) {
