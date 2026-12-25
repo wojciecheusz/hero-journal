@@ -1,6 +1,6 @@
-import { doc, setDoc, getDocsFromServer, collection, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDocFromServer, getDocsFromServer, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from './index';
-import { getSyncedRev, setSyncedRev, isDirty, clearDirty, syncableKeys } from '../utils/storage';
+import { getSyncedRev, setSyncedRev, isDirty, clearDirty, syncableKeys, syncedRevs, isOrphan } from '../utils/storage';
 import { saveLosing } from '../utils/backups';
 
 /* Identyfikator wersji dokumentu. Nieprzezroczysty — porownywany WYLACZNIE na
@@ -61,6 +61,32 @@ export async function cloudSave(uid, key, value) {
 }
 
 /**
+ * Zapis w trakcie pracy. Aplikacja bywa otwarta calymi dniami, wiec w chmurze moze
+ * juz lezec zmiana z innego urzadzenia: zanim ja nadpiszemy, odkladamy ja do kopii.
+ * Bez polaczenia nic nie wysylamy (SDK nadpisaloby chmure w ciemno po powrocie
+ * internetu): klucz zostaje brudny, a App nadrobi to pelna synchronizacja.
+ */
+export const UNSENT = 'hj-unsent';
+const inFlight = new Map();
+export async function saveChecked(uid, key, value) {
+  if (!db) return null;
+  const later = () => { window.dispatchEvent(new Event(UNSENT)); return null; };
+  if (isOffline()) return later();
+  if (!inFlight.has(key)) {
+    try {
+      const d = (await inTime(getDocFromServer(doc(db, 'users', uid, 'data', key)), 4000)).data();
+      if (d?.rev && d.rev !== getSyncedRev(key) && stable(d.value) !== stable(value)) await inTime(saveLosing(new Map([[key, d]]), [key]), 3000).catch(() => {});
+    } catch (e) { if (e.message === LATE || e.code === 'unavailable') return later(); }
+    /* W tym czasie wartosc mogla sie zmienic; nowsza ma swoj wlasny zapis w kolejce */
+    const now = readLocal(key);
+    if (!now.present || JSON.stringify(now.value ?? null) !== JSON.stringify(value ?? null)) return null;
+  }
+  const sent = cloudSave(uid, key, value);
+  inFlight.set(key, sent);
+  try { return await sent; } finally { if (inFlight.get(key) === sent) inFlight.delete(key); }
+}
+
+/**
  * JEDNA dwukierunkowa synchronizacja — cala obsluga przycisku "Synchronizuj
  * dane" i logowania. Najpierw wypycha lokalne zmiany, potem pobiera z chmury
  * to, czego to urzadzenie jeszcze nie widzialo.
@@ -82,6 +108,8 @@ export async function syncNow(uid, wait = WAIT) {
      co wlasnie wyslalismy. */
   const justPushed = new Set();
 
+  /* Stan sprzed pobrania: co zapisalo sie w trakcie, jest nowsze niz ten odczyt */
+  const before = syncedRevs();
   const cloud = new Map();
   try {
     const snap = await inTime(getDocsFromServer(collection(db, 'users', uid, 'data')), wait);
@@ -136,14 +164,18 @@ export async function syncNow(uid, wait = WAIT) {
   /* ── 2. Pobierz z chmury to, czego nie mamy ──────────────────────────
      Po kroku 1 brudne sa tylko klucze, ktorych zapis sie NIE udal — tych nie
      nadpisujemy, zeby nie zgubic lokalnej zmiany. */
-  for (const [key, data] of cloud) {
+  /* Lista bohaterow pierwsza: dane usunietych, ktore zostaly w chmurze, pomijamy */
+  for (const [key, data] of [...cloud].sort(([a], [b]) => (b === 'hj_profiles') - (a === 'hj_profiles'))) {
     const cRev = cloudRevOf(key);
     if (justPushed.has(key)) continue;
     if (isDirty(key)) continue;
     if (!cRev) continue;                       // dokument legacy bez `rev`
-    if (cRev === getSyncedRev(key)) continue;  // juz to mamy
-    acceptCloud(key, data.value, cRev);
-    out.pulled.push(key);
+    const synced = getSyncedRev(key);
+    if (cRev === synced && localStorage.getItem(key) !== null) continue;   // juz to mamy
+    if (isOrphan(key)) continue;
+    if (synced !== (before.get(key) ?? null)) continue;   // zapisane stad juz po odczycie
+    try { acceptCloud(key, data.value, cRev); out.pulled.push(key); }
+    catch (e) { out.error = e.message; }       // pelna pamiec: zostaje poprzednia wersja
   }
 
   return out;

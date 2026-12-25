@@ -31,7 +31,7 @@ async function open() {
 beforeEach(() => {
   localStorage.clear();
   fake.write.mockReset().mockResolvedValue(undefined);
-  fake.read.mockReset().mockResolvedValue({ forEach: f => f({ id: 'hj_char_z', data: () => ({ value: 1, rev: 'n' }) }) });
+  fake.read.mockReset().mockResolvedValue({ forEach: f => f({ id: 'hj_char_t', data: () => ({ value: 1, rev: 'n' }) }) });
   online = false;
 });
 
@@ -50,9 +50,34 @@ describe('Start bez internetu', () => {
     window.dispatchEvent(new Event('online'));
     await wait(100);
     expect(localStorage.getItem('hj_dirty_hj_profiles')).toBeNull();
-    expect(localStorage.getItem('hj_char_z')).toBe('1');
+    expect(localStorage.getItem('hj_char_t')).toBe('1');
     expect(app.text()).toContain('Zsynchronizowano');
     app.root.unmount();
+  });
+
+  it('po dłuższej przerwie pobiera zmiany z innego urządzenia, ale nie w trakcie pisania', async () => {
+    online = true;
+    localStorage.setItem('hj_lang', '"pl"');
+    localStorage.setItem('hj_profiles', '[{"id":"t"},{"id":"z"}]');
+    localStorage.setItem('hj_syn_hj_profiles', 'r1');
+    localStorage.setItem('hj_active_profile', '"t"');
+    localStorage.setItem('hj_syn_hj_active_profile', 'r1');
+    const app = await open();
+    fake.read.mockClear().mockResolvedValue({ forEach: f => { f({ id: 'hj_char_t', data: () => ({ value: 'z PC', rev: 'pc' }) }); f({ id: 'hj_active_profile', data: () => ({ value: 'z', rev: 'pc' }) }); } });
+    let shown = 'visible';
+    const state = vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => shown), clock = vi.spyOn(Date, 'now');
+    const away = async ms => { const t = performance.timeOrigin + performance.now(); shown = 'hidden'; clock.mockReturnValue(t); document.dispatchEvent(new Event('visibilitychange')); shown = 'visible'; clock.mockReturnValue(t + ms); document.dispatchEvent(new Event('visibilitychange')); await wait(100); };
+    await away(5000);
+    expect(fake.read).not.toHaveBeenCalled();
+    const field = document.body.appendChild(document.createElement('input'));
+    field.focus();
+    await away(90000);
+    expect(fake.read).not.toHaveBeenCalled();
+    field.remove();
+    await away(90000);
+    expect(localStorage.getItem('hj_char_t')).toBe('"z PC"');
+    expect(localStorage.getItem('hj_active_profile')).toBe('"t"');
+    state.mockRestore(); clock.mockRestore(); app.root.unmount();
   });
 
   it('na nowym urządzeniu czeka na pierwsze pobranie, zamiast otworzyć pustą aplikację', async () => {

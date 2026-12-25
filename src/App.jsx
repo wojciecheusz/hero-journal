@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { auth, googleProvider, firebaseReady } from './firebase/index';
 import { signInWithPopup, signOut, onAuthStateChanged } from 'firebase/auth';
-import { syncNow } from './firebase/firestore';
-import { getSyncedRev, loadProfiles, pruneOrphanedData, migrateSyncMarkers } from './utils/storage';
+import { syncNow, UNSENT } from './firebase/firestore';
+import { getSyncedRev, keepActiveId, loadActiveId, loadProfiles, pruneOrphanedData, migrateSyncMarkers } from './utils/storage';
 import { isBusy } from './utils/appUpdate';
 import { TRANSLATIONS, detectLang } from './i18n/translations';
 import HeroJournal from './app/HeroJournal';
@@ -20,6 +20,8 @@ import './styles/cards.css';
 
 /* Urzadzenie, ktore nie ma jeszcze zadnych danych ani swoich, ani z chmury */
 const firstRun = () => !getSyncedRev('hj_profiles') && loadProfiles().length === 0;
+
+const AWAY = 60000;
 
 /* Wynik synchronizacji w jednym zdaniu. Blad pokazujemy DOSLOWNIE — ogolne
    "nie udalo sie" nie pozwala niczego zdiagnozowac. */
@@ -84,20 +86,31 @@ export default function App() {
      jest otwarte: pobrane dane wymagaja wczytania ekranu od nowa. */
   useEffect(() => {
     if (!user?.uid) return;
-    let running = false;
+    let running = false, hidden = 0;
     const retry = async () => {
       if (!waiting.current || running || navigator.onLine === false || document.visibilityState !== 'visible' || isBusy()) return;
       running = true;
-      const r = await syncNow(user.uid, 30000);
+      const hero = loadActiveId(), r = await syncNow(user.uid, 30000);
+      keepActiveId(hero);
       running = false;
       waiting.current = !!r.offline;
       if (r.offline) return;
       if (r.pulled.length > 0) setAppKey(k => k + 1);
       if (r.error || r.pulled.length > 0 || r.keptLocal.length > 0) setToast(describeSync(T, r));
     };
+    /* iPad trzyma aplikacje otwarta calymi dniami: po dluzszej przerwie sprawdzamy,
+       czy na innym urzadzeniu cos sie zmienilo, zanim stary ekran to nadpisze. */
+    const back = () => {
+      if (document.visibilityState !== 'visible') { hidden = Date.now(); return; }
+      if (hidden && Date.now() - hidden > AWAY) waiting.current = true;
+      retry();
+    };
+    const unsent = () => { waiting.current = true; };
+    window.addEventListener(UNSENT, unsent);
     window.addEventListener('online', retry);
+    document.addEventListener('visibilitychange', back);
     const t = setInterval(retry, 20000);
-    return () => { window.removeEventListener('online', retry); clearInterval(t); };
+    return () => { window.removeEventListener(UNSENT, unsent); window.removeEventListener('online', retry); document.removeEventListener('visibilitychange', back); clearInterval(t); };
   }, [user?.uid, T]);
 
   const handleLogin = async () => {

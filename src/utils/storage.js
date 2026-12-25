@@ -50,6 +50,21 @@ export function syncableKeys() {
   return out;
 }
 
+/* Potwierdzone wersje wszystkich kluczy naraz */
+export function syncedRevs() {
+  const out = new Map();
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(SYN_PREFIX)) out.set(k.slice(SYN_PREFIX.length), localStorage.getItem(k)); } } catch { /* localStorage niedostepny */ }
+  return out;
+}
+
+/* Czy klucz to dane bohatera, ktorego nie ma juz na liscie */
+export function isOrphan(key) {
+  const m = /^hj_([a-z]+)_(.+)$/.exec(key);
+  if (!m || !CHAR_SLOTS.includes(m[1])) return false;
+  const list = loadProfiles();
+  return Array.isArray(list) && list.length > 0 && !list.some(p => p.id === m[2]);
+}
+
 /* Usuwa znaczniki po kluczu, ktory przestal istniec. */
 export const clearSyncMarkers = key => {
   try { localStorage.removeItem(SYN_PREFIX + key); localStorage.removeItem(DIRTY_PREFIX + key); } catch { /* localStorage niedostepny: tryb prywatny lub brak miejsca */ }
@@ -86,7 +101,11 @@ export const load = (key, fb) => {
 
 export const save = (key, val) => {
   try {
-    localStorage.setItem(key, JSON.stringify(val));
+    /* Ten sam zapis to nie zmiana: bez tego samo otwarcie aplikacji oznaczalo liste
+       bohaterow jako zmieniona tutaj i przegrywaly z nia zmiany z innego urzadzenia. */
+    const text = JSON.stringify(val);
+    if (text !== undefined && localStorage.getItem(key) === text) return;
+    localStorage.setItem(key, text);
     /* Tylko oznaczenie "sa lokalne zmiany". Potwierdzenie (hj_syn_) ustawia
        wylacznie cloudSave po UDANYM zapisie — patrz komentarz przy prefiksach. */
     markDirty(key);
@@ -115,6 +134,8 @@ export const deleteCharData = id => CHAR_SLOTS.forEach(s => {
 export const loadProfiles  = () => load("hj_profiles", []);
 export const saveProfiles  = p  => save("hj_profiles", p);
 export const loadActiveId  = () => load("hj_active_profile", null);
+/* Bohater otwarty na tym urzadzeniu zostaje otwarty, nawet gdy inne przelaczylo sie na innego */
+export const keepActiveId  = id => { if (id && loadProfiles().some(p => p.id === id)) try { localStorage.setItem("hj_active_profile", JSON.stringify(id)); } catch { /* brak miejsca */ } };
 export const saveActiveId  = id => save("hj_active_profile", id);
 
 const PROTECTED_KEYS = new Set([
@@ -129,6 +150,8 @@ const PROTECTED_KEYS = new Set([
 export function pruneOrphanedData() {
   try {
     const knownIds = new Set(loadProfiles().map(p => p.id));
+    /* Brak listy albo lista nie do odczytania to nie powod, zeby skasowac bohaterow */
+    if (!knownIds.size) return { removed: 0, kept: 0 };
     const slotSet = new Set(CHAR_SLOTS);
     let removed = 0;
     let kept = 0;

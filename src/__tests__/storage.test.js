@@ -137,6 +137,13 @@ describe('pruneOrphanedData()', () => {
     expect(LS.getItem('hj_char_profile_abc')).not.toBeNull();
   });
 
+  it('uszkodzona lista bohaterów nie kasuje ich danych', () => {
+    LS.setItem('hj_profiles', '[{"id":');
+    LS.setItem('hj_char_profile_111', '{}');
+    pruneOrphanedData();
+    expect(LS.getItem('hj_char_profile_111')).not.toBeNull();
+  });
+
   it('działa bez błędu gdy localStorage jest pusty', () => {
     expect(() => pruneOrphanedData()).not.toThrow();
     const { removed } = pruneOrphanedData();

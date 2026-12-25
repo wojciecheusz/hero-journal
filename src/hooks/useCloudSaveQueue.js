@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { setCloudSaveHook, clearCloudSaveHook } from '../utils/storage';
-import { cloudSave } from '../firebase/firestore';
+import { saveChecked, UNSENT } from '../firebase/firestore';
 
 /**
  * Kolejkuje zapisy do chmury (debounce 1.5 s per klucz).
@@ -21,7 +21,7 @@ export function useCloudSaveQueue(user) {
     setCloudSaveHook((key, val) => {
       clearTimeout(queue.get(key));
       queue.set(key, setTimeout(() => {
-        cloudSave(uid, key, val)
+        saveChecked(uid, key, val)
           .then(() => {
             errCountRef.current = 0;
             setSyncWarning(false);
@@ -36,7 +36,11 @@ export function useCloudSaveQueue(user) {
         queue.delete(key);
       }, 1500));
     });
-    return () => { clearCloudSaveHook(); queue.forEach(clearTimeout); queue.clear(); };
+    return () => {
+      clearCloudSaveHook();
+      if (queue.size) window.dispatchEvent(new Event(UNSENT));   // dosle je pelna synchronizacja
+      queue.forEach(clearTimeout); queue.clear();
+    };
   }, [user?.uid]);
 
   const dismissSyncError = () => {
