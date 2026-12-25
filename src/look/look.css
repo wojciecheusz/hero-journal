@@ -220,7 +220,7 @@ body:has(.lk-edit, .lk-panel, .lk-pad, .hj-modal, .modal-box) .lk-root .ryc *, .
 .lk-name { padding: 12px 14px 14px; margin: 4px 0 8px; border: 1px solid var(--gold); border-radius: var(--r2); background: var(--field); } .lk-found .lk-name > button { width: 100%; display: block; min-height: 44px; padding: 7px 0 !important; line-height: 1.3; } .lk-name > button span { display: block; font-size: 16.5px; } .lk-found .lk-name > b { font: 600 21px/1.2 var(--fh); color: var(--goldT); } .lk-found .lk-name .lk-opts { margin-top: 12px; } .lk-found .lk-name .lk-opts button { min-height: 46px; display: inline-block; border: 1px solid var(--gold) !important; padding: 0 14px !important; } .lk-found .lk-name .lk-opts .skip { border-color: var(--line) !important; color: var(--dim); }
 
 .lk-recap section.on { border-bottom: 1px solid var(--line2); } .lk-recap section.on > button { border: 0 !important; } .lk-recap .txt { padding: 2px 4px 16px; line-height: 1.5; } .lk-recap .txt > .lk-btn { width: auto; min-height: 44px; display: inline-block; margin-top: 12px; padding: 0 18px !important; }
-.lk-recap button > em { margin-left: auto; font-style: normal; color: var(--dim); } .lk-found .more { width: auto; margin-top: 10px !important; }
+.lk-recap .txt > .lk-btn + .lk-btn { margin-left: 10px; } .lk-recap button > em { margin-left: auto; font-style: normal; color: var(--dim); } .lk-found .more { width: auto; margin-top: 10px !important; }
 .lk-state > div { display: flex; justify-content: space-between; gap: 16px; min-height: 40px; align-items: center; border-bottom: 1px solid var(--line2); } .lk-state dd { font-weight: 600; text-align: right; }
 .handy .lk-seg button { padding-inline: 4px; }
 

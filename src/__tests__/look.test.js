@@ -9,6 +9,7 @@ import { noteTarget, appendNote, withoutNote, searchAll, snippetOf } from '../lo
 import { putTrash, readTrash, takeTrash, restoreInto } from '../look/trash';
 import { staleKeys, renamedCopy } from '../utils/backups';
 import { concentrationDc, endFight, isConcentration, nextTurn, NO_FIGHT, toggleUsed } from '../look/fight';
+import { chronicleHtml, chronicleText, entryText } from '../look/share';
 import { castOf, lastSessions, openQuests, spent } from '../look/recap';
 import { stem, unknownNames } from '../look/names';
 import { buildLinkMatcher, linkableEntities } from '../utils/entityLinks';
@@ -261,4 +262,18 @@ describe('Pomocnik walki', () => {
   });
   it('ST koncentracji to połowa obrażeń, najmniej 10', () => { expect([1, 21, 22, 45].map(concentrationDc)).toEqual([10, 10, 11, 22]); });
   it('rozpoznaje czar z koncentracją', () => { expect([{ duration: 'Koncentracja do 1 godziny' }, { duration: 'Concentration, 1 min' }, { duration: 'Natychmiastowy' }, {}].map(isConcentration)).toEqual([true, true, false, false]); });
+});
+
+describe('Kronika dla drużyny', () => {
+  const X = TEXTS.pl;
+  const sessions = [{ id: 2, number: 2, title: '', date: '2026-06-17', notes: '**Uwaga** na <script>alert(1)</script>\n\n- miecz\n- lina' }, { id: 3, number: 1, title: 'Początek', notes: 'Karczma.' }, { id: 4, number: 0, title: 'Pusty', notes: ' ' }];
+  it('tekst jest bez znaczników, od najstarszego wpisu', () => {
+    expect(entryText(sessions[0], X, 'pl')).toBe('Sesja 2, 17 czerwca 2026\n\nUwaga na <script>alert(1)</script>\n\n• miecz\n• lina');
+    const t = chronicleText(sessions, X, 'pl');
+    expect(t.indexOf('Początek')).toBeLessThan(t.indexOf('Sesja 2')); expect(t).not.toContain('Pusty');
+  });
+  it('plik nie wykona niczego z notatek', () => {
+    const h = chronicleHtml(sessions, 'A & <b>', X, 'pl');
+    expect(h).not.toContain('<script'); expect(h).toContain('&lt;script&gt;'); expect(h).toContain('A &amp; &lt;b&gt;'); expect(h).toContain('<strong>Uwaga</strong>');
+  });
 });

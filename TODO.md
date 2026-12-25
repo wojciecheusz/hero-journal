@@ -3,6 +3,11 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P48 — Kronika dla drużyny (2026-12-25) — UKOŃCZONE
+- [x] „Udostępnij” przy wpisie w Podręcznych → Ostatnio oraz w Ustawieniach dla całej Kroniki
+      (`look/share.js`): systemowe okno iPada, a bez niego schowek.
+- [x] Cała Kronika jako jeden plik HTML do czytania i druku. Wychodzą tylko tytuły, daty i notatki.
+
 ### ✅ P47 — Bezpieczniejsze PŻ i opisane stany (2026-12-25) — UKOŃCZONE
 - [x] Obrażenia i leczenie z klawiatury liczb mają „Cofnij”; spadek do 0 PŻ sam otwiera tryb Walka,
       a leczenie z zera kasuje rzuty przeciw śmierci.

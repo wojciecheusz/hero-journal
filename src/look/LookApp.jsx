@@ -23,6 +23,7 @@ import { BackupsView, TrashView } from './Rescue';
 import Handy from './Handy';
 import { concentrationDc, isConcentration, readFight, writeFight } from './fight';
 import ConditionsView from './ConditionsView';
+import { chronicleHtml, chronicleText, entryText, shareFile, shareText } from './share';
 import { Toast, SettingsView, HelpView, LibraryView, ArtChange, FilterView, HeroSheet, SlotsModal } from './Panels';
 import './look.css';
 
@@ -103,6 +104,9 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
     setTrash(putTrash(pid, kind, e));
     setToast(X.deleted((e.name ?? e.title) || X.session(e.number)), () => { setList(kind, l => [...l.slice(0, at), e, ...l.slice(at)]); setTrash(takeTrash(pid, kind, e.id)); });
   };
+  /* Udostępnianie zaczyna się w dotknięciu, bo Safari inaczej go nie otworzy */
+  const share = work => work.then(r => X.share[r] && setToast(X.share[r]));
+  const nameOf = s => (s.title || '').trim() || X.session(s.number);
   const [trash, setTrash] = useState(() => readTrash(pid));
   const restore = (kind, e) => {
     setList(kind, l => restoreInto(kind, l, e));
@@ -256,11 +260,13 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
     <div className="lk-root">
       <Suspense fallback={<div className="lk-wait">{T.UI.loadingTab}</div>}><Skin v={v}/></Suspense>
 
-      {panel === 'settings' && <SettingsView T={T} X={X} lang={lang} look={look} setLook={setLook} hero={hero} api={{ ...api, openLibrary: () => setPanel('library'), openBackups: () => setPanel('backups'), openTrash: () => setPanel('trash'), trashN: trash.length }} onClose={close}/>}
+      {panel === 'settings' && <SettingsView T={T} X={X} lang={lang} look={look} setLook={setLook} hero={hero} api={{ ...api, openLibrary: () => setPanel('library'), openBackups: () => setPanel('backups'), openTrash: () => setPanel('trash'), trashN: trash.length, story: data.sessions.some(s => (s.notes || '').trim()),
+        shareStory: () => { close(); share(shareText(X.share.book(hero.name), chronicleText(data.sessions, X, lang))); },
+        saveStory: () => { close(); share(shareFile(`${X.share.book(hero.name).replace(/[^\p{L}\p{N}]+/gu, '_')}.html`, chronicleHtml(data.sessions, hero.name, X, lang))); } }} onClose={close}/>}
       {panel === 'library' && <LibraryView X={X} lang={lang} onClose={() => setPanel('settings')}/>}
       {panel === 'trash' && <TrashView T={T} X={X} lang={lang} items={trash} onRestore={restore} onClose={() => setPanel('settings')}/>}
       {panel === 'backups' && <BackupsView X={X} lang={lang} onLoad={json => { close(); api.onImport(json); }} onClose={() => setPanel('settings')}/>}
-      {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} matcher={matcher} hero={hero} rolls={rolls} roller={roller} fight={fight} setFight={setFight} onFight={() => setCombat(true)} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
+      {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} matcher={matcher} hero={hero} rolls={rolls} roller={roller} fight={fight} setFight={setFight} onFight={() => setCombat(true)} onShare={s => { close(); share(shareText(nameOf(s), entryText(s, X, lang))); }} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
         onNew={(k, name) => { close(); setTab(k); openNew(k, name); }} onOpen={(k, e) => { close(); go(k, e.name ?? e.title, e.id); }}/>}
       {panel === 'help' && <HelpView X={X} nav={nav} onClose={close}/>}
       {panel === 'filter' && kind && list && <FilterView X={X} lang={lang} groups={filterGroups(kind, all, T, X)} value={fl} count={list.shown} onChange={f => setFilters(o => ({ ...o, [kind]: f }))} onClose={close}/>}
