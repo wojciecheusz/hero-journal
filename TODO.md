@@ -3,6 +3,12 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P47 — Bezpieczniejsze PŻ i opisane stany (2026-12-25) — UKOŃCZONE
+- [x] Obrażenia i leczenie z klawiatury liczb mają „Cofnij”; spadek do 0 PŻ sam otwiera tryb Walka,
+      a leczenie z zera kasuje rzuty przeciw śmierci.
+- [x] Okno stanów opisuje, co każdy stan robi (`look/ConditionsView.jsx`), a włączone stany widać też
+      przy kościach. Stany, które odbierają działanie, przerywają koncentrację.
+
 ### ✅ P46 — Pomocnik walki: tura i koncentracja (2026-12-25) — UKOŃCZONE
 - [x] Podręczne → Kości: runda, akcja, akcja dodatkowa, reakcja; „Nowa tura” odnawia wszystkie
       (`look/fight.js`, stan tylko na urządzeniu w `hjfight:…`).

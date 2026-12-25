@@ -15,5 +15,7 @@ export const endFight = f => ({ ...f, round: 0, used: {} });
 export const toggleUsed = (f, k) => ({ ...f, used: { ...f.used, [k]: !f.used[k] } });
 
 export const isConcentration = spell => /koncentr|concentr/i.test(`${spell.duration || ''}`);
+/* Stany, w których nie da się utrzymać koncentracji */
+export const HELPLESS = ['incapacitated', 'paralyzed', 'petrified', 'stunned', 'unconscious'];
 /* ST testu po obrażeniach: połowa obrażeń, najmniej 10 */
 export const concentrationDc = damage => Math.max(10, Math.floor(damage / 2));

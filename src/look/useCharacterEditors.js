@@ -6,7 +6,7 @@ import { heroNumbers, nextProf, profState, withOverride, withProf } from './mode
 const int = v => parseInt(v) || 0;
 
 /* Liczby bohatera razem z tym, co się dzieje po ich dotknięciu */
-export function useCharacterEditors({ char, setChar, T, X, openPad, openXp, onRoll, onDamage, concentrating }) {
+export function useCharacterEditors({ char, setChar, T, X, openPad, openXp, onRoll, onHp, concentrating }) {
   const pb = char.profBonus || 2;
   const N = heroNumbers(char, pb);
   const hp = { current: int(char.hp?.current), max: Math.max(1, int(char.hp?.max)), temp: int(char.hp?.temp) };
@@ -14,12 +14,19 @@ export function useCharacterEditors({ char, setChar, T, X, openPad, openXp, onRo
   const xp = xpProgress(char);
   const field = (key, extra = {}) => value => setChar(c => ({ ...c, [key]: value ?? undefined, ...extra }));
 
-  const setHp = (op, n) => { if (op === 'damage' && n > 0) onDamage(n, applyDamage(hp, n).current); changeHp(op, n); };
+  /* Klawiatura daje „Cofnij", bo pomyłka o jedną cyfrę potrafi położyć bohatera */
+  const setHp = (op, n, pad) => {
+    const was = { hp: char.hp, deathSaves: char.deathSaves }, left = op === 'damage' ? applyDamage(hp, n).current : op === 'heal' ? applyHeal(hp, n).current : hp.current;
+    changeHp(op, n);
+    if (n > 0 && ['damage', 'heal'].includes(op)) onHp({ op, n, left, down: left === 0 && hp.current > 0, undo: pad ? () => setChar(c => ({ ...c, ...was })) : null });
+  };
   const changeHp = (op, n) => setChar(c => {
     const h = { ...c.hp, current: int(c.hp?.current), max: Math.max(1, int(c.hp?.max)), temp: int(c.hp?.temp) };
     if (op === 'max') { const max = Math.max(1, n); return { ...c, hp: { ...h, max, current: Math.min(h.current, max) } }; }
     if (op === 'temp') return { ...c, hp: n === 0 ? { ...h, temp: 0 } : applyTempHp(h, n) };
-    return { ...c, hp: op === 'heal' ? applyHeal(h, n) : applyDamage(h, n) };
+    const next = op === 'heal' ? applyHeal(h, n) : applyDamage(h, n);
+    /* Leczenie z zera kończy rzuty przeciw śmierci */
+    return { ...c, hp: next, ...(h.current === 0 && next.current > 0 && { deathSaves: { successes: 0, failures: 0 } }) };
   });
 
   const roll = (label, n) => ({ label: X.handy.rollCheck(numMod(n)), icon: 'dice', run: () => onRoll(label, n) });
@@ -59,7 +66,7 @@ export function useCharacterEditors({ char, setChar, T, X, openPad, openXp, onRo
   const xpPad = e => openPad(e, { title: X.xp, mode: 'delta', value: xp.xp, max: 9999999, onSet: n => setChar(c => ({ ...c, xp: n })), extra: { label: xp.canLevelUp ? T.HERO.levelUpTitle(xp.level + 1) : X.pad.levelUp, run: openXp } });
   return {
     name: char.name?.trim() || '—', className, level: totalLevel, classLabel: `${className}, ${X.levelN(totalLevel)}`, race: char.race || '', pb, initiative: N.initiative, spellAttack: N.attack,
-    hp: { ...hp, pct: clamp((hp.current / hp.max) * 100, 0, 100), step: d => setHp(d > 0 ? 'heal' : 'damage', Math.abs(d)), edit: e => openPad(e, { title: X.hp, sub: X.pad.now(`${hp.current} / ${hp.max}`), mode: 'hp', value: hp, onHp: setHp }),
+    hp: { ...hp, pct: clamp((hp.current / hp.max) * 100, 0, 100), step: d => setHp(d > 0 ? 'heal' : 'damage', Math.abs(d)), edit: e => openPad(e, { title: X.hp, sub: X.pad.now(`${hp.current} / ${hp.max}`), mode: 'hp', value: hp, onHp: (op, n) => setHp(op, n, true) }),
       editTemp: e => openPad(e, { title: X.temp, value: hp.temp, onSet: n => setChar(c => ({ ...c, hp: { ...c.hp, temp: n } })) }) },
     xp: { ...xp, edit: xpPad }, stats, abilities, saves, skills, conditions: conds, exhaustion: int(char.conditions?.exhaustion),
     death: { ...ds, set: (k, i) => setChar(c => ({ ...c, deathSaves: { ...ds, [k]: ds[k] === i ? i - 1 : i } })) },

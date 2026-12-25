@@ -47,7 +47,15 @@ const pl = {
   },
   fight: {
     start: 'Zacznij walkę', round: n => `Runda ${n}`, next: 'Nowa tura', end: 'Koniec', action: 'Akcja', bonus: 'Dodatkowa', reaction: 'Reakcja', conc: 'Koncentracja', concOn: 'Koncentracja na:', save: 'Test', stop: 'Przerwij', roll: 'Rzuć',
-    test: (n, dc) => `${n}: test koncentracji, ST ${dc}`, lost: n => `Koncentracja przerwana: ${n}`, result: (ok, dc) => (ok ? `Utrzymana, ST ${dc}` : `Przerwana, ST ${dc}`),
+    test: (n, dc) => `${n}: test koncentracji, ST ${dc}`, down: '0 PŻ. Rzuty przeciw śmierci są na ekranie Walka.', downLost: n => `0 PŻ i koncentracja przerwana: ${n}`, damage: (n, left) => `Obrażenia: ${n}. Zostało ${left} PŻ.`, heal: (n, left) => `Leczenie: ${n}. Masz ${left} PŻ.`, result: (ok, dc) => (ok ? `Utrzymana, ST ${dc}` : `Przerwana, ST ${dc}`),
+  },
+  effects: {
+    title: 'Stany', note: 'Dotknij stanu, żeby go włączyć albo zdjąć.', breaks: 'Przerywa koncentrację.',
+    blinded: 'Nie widzisz. Twoje ataki mają utrudnienie, a ataki w ciebie ułatwienie.', charmed: 'Nie możesz atakować tego, kto cię zauroczył. On ma ułatwienie w testach społecznych wobec ciebie.', deafened: 'Nie słyszysz. Testy oparte na słuchu się nie udają.',
+    frightened: 'Gdy widzisz źródło strachu, masz utrudnienie w atakach i testach cech. Nie możesz się do niego zbliżyć.', grappled: 'Prędkość spada do 0. W zasadach z 2024 masz też utrudnienie w atakach na innych niż chwytający.', incapacitated: 'Nie masz akcji, akcji dodatkowej ani reakcji.',
+    invisible: 'Nie widać cię. Twoje ataki mają ułatwienie, a ataki w ciebie utrudnienie.', paralyzed: 'Nie działasz, nie ruszasz się i nie mówisz. Nie udają ci się obrony Siły i Zręczności. Ataki w ciebie mają ułatwienie, a trafienie z bliska to krytyk.', petrified: 'Jesteś z kamienia i nie działasz. Nie udają ci się obrony Siły i Zręczności, ataki w ciebie mają ułatwienie, ale obrażenia dzielisz na pół.',
+    poisoned: 'Utrudnienie w atakach i testach cech.', prone: 'Twoje ataki mają utrudnienie. Ataki z bliska w ciebie mają ułatwienie, z daleka utrudnienie. Wstanie kosztuje połowę prędkości.', restrained: 'Prędkość 0. Twoje ataki i obrony Zręczności mają utrudnienie, a ataki w ciebie ułatwienie.',
+    stunned: 'Nie działasz. Nie udają ci się obrony Siły i Zręczności, a ataki w ciebie mają ułatwienie.', unconscious: 'Leżysz i nie działasz. Nie udają ci się obrony Siły i Zręczności. Ataki w ciebie mają ułatwienie, a trafienie z bliska to krytyk.',
   },
   recap: {
     none: 'Tu pojawią się ostatnie wpisy Kroniki.', empty: 'Ten wpis nie ma jeszcze notatek.', openEntry: 'Otwórz w Kronice', quests: 'Zadania w toku', next: t => `Teraz: ${t}`, cast: 'Pojawili się', hero: 'Stan bohatera', slots: 'Komórki', fresh: 'W pełni sił: zdrowie, czary i zdolności są odnowione.',
@@ -157,7 +165,15 @@ const en = {
   },
   fight: {
     start: 'Start combat', round: n => `Round ${n}`, next: 'New turn', end: 'End', action: 'Action', bonus: 'Bonus', reaction: 'Reaction', conc: 'Concentration', concOn: 'Concentrate on:', save: 'Save', stop: 'Drop', roll: 'Roll',
-    test: (n, dc) => `${n}: concentration save, DC ${dc}`, lost: n => `Concentration lost: ${n}`, result: (ok, dc) => (ok ? `Kept, DC ${dc}` : `Lost, DC ${dc}`),
+    test: (n, dc) => `${n}: concentration save, DC ${dc}`, down: '0 HP. Death saves are on the Combat screen.', downLost: n => `0 HP and concentration lost: ${n}`, damage: (n, left) => `Damage: ${n}. ${left} HP left.`, heal: (n, left) => `Healed: ${n}. You have ${left} HP.`, result: (ok, dc) => (ok ? `Kept, DC ${dc}` : `Lost, DC ${dc}`),
+  },
+  effects: {
+    title: 'Conditions', note: 'Tap a condition to turn it on or off.', breaks: 'Ends concentration.',
+    blinded: 'You cannot see. Your attacks have disadvantage, attacks against you have advantage.', charmed: 'You cannot attack the charmer, who has advantage on social checks with you.', deafened: 'You cannot hear. Checks that rely on hearing fail.',
+    frightened: 'While you see the source of fear, you have disadvantage on attacks and ability checks. You cannot move closer to it.', grappled: 'Your speed is 0. In the 2024 rules you also have disadvantage on attacks against anyone but the grappler.', incapacitated: 'No action, bonus action or reaction.',
+    invisible: 'You are unseen. Your attacks have advantage, attacks against you have disadvantage.', paralyzed: 'You cannot act, move or speak. You fail Strength and Dexterity saves. Attacks against you have advantage and hits from up close are critical.', petrified: 'You are stone and cannot act. You fail Strength and Dexterity saves, attacks against you have advantage, but damage is halved.',
+    poisoned: 'Disadvantage on attacks and ability checks.', prone: 'Your attacks have disadvantage. Attacks from up close have advantage against you, from afar disadvantage. Standing up costs half your speed.', restrained: 'Speed 0. Your attacks and Dexterity saves have disadvantage, attacks against you have advantage.',
+    stunned: 'You cannot act. You fail Strength and Dexterity saves, and attacks against you have advantage.', unconscious: 'You are prone and cannot act. You fail Strength and Dexterity saves. Attacks against you have advantage and hits from up close are critical.',
   },
   recap: {
     none: 'Your latest chronicle entries will appear here.', empty: 'This entry has no notes yet.', openEntry: 'Open in Chronicle', quests: 'Quests in progress', next: t => `Next: ${t}`, cast: 'Who and what appeared', hero: 'Hero status', slots: 'Slots', fresh: 'Fully rested: health, spells and abilities are restored.',
