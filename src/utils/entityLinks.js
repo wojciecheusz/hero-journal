@@ -5,7 +5,6 @@
    - samo imię postaci, jeśli wskazuje dokładnie jedną: „Valerius",
    - polską odmianę: „Alistaira", „Elary", „Złotego Języka", „Thorne'a". */
 
-const LETTER = /[\p{L}\p{N}]/u;
 const QUOTES = '"„”“';
 /* Końcówki rzeczowników i przymiotników po odcięciu końcowej samogłoski */
 const ENDINGS = ["iego","iemu","owie","owi","ego","emu","ami","ach","iej","iem","imi","ymi","ej","em","ie","ze","om","ów","ym","im","ia","ią","ię","iu","io","a","ą","e","ę","i","o","u","y"];
@@ -28,6 +27,20 @@ const phrasePattern = phrase => phrase.split(/\s+/).map(wordPattern).join('\\s+'
 
 const clean = s => s.replace(/\s+/g, ' ').trim();
 
+/* Klucz z pierwszych dwóch liter (albo jednego innego znaku). Jeden wzorzec z setkami nazw
+   przeglądał każdą w każdym miejscu tekstu, przez co długa kampania otwierała się z opóźnieniem. */
+const PAIR = /^\p{L}{2}/u;
+const startOf = s => {
+  const two = s.slice(0, 2);
+  if (PAIR.test(two)) return two.toLowerCase();
+  const one = String.fromCodePoint(s.codePointAt(0));
+  return QUOTES.includes(one) ? '"' : /['’]/.test(one) ? "'" : one.toLowerCase();
+};
+/* Koniec słowa. Zakresy zamiast \p{L}, bo taki wzorzec z flagą i składa się kilkanaście razy szybciej */
+const WORD_END = '(?![0-9a-z\\u00c0-\\u024f])';
+/* Miejsca, w których nazwa może się zacząć: początek słowa albo inny znak */
+const STARTS = /[\p{L}\p{N}]+|[^\s\p{L}\p{N}]/gu;
+
 /* Dodatkowe nazwy, pod którymi wpis może paść w tekście */
 function aliases(name, type) {
   const out = [];
@@ -44,7 +57,7 @@ function aliases(name, type) {
 
 /**
  * @param {Array<{name:string, tab:string, type:string}>} entities – przy tej samej nazwie wygrywa późniejszy
- * @returns {{regex:RegExp, candidates:Array}|null}
+ * @returns {{byStart:Map<string, Array>}|null} nazwy pogrupowane po początku, w grupie od najdłuższej
  */
 export function buildLinkMatcher(entities) {
   const exact = new Map();
@@ -63,7 +76,13 @@ export function buildLinkMatcher(entities) {
     ...[...short.values()].filter(Boolean),
   ].sort((a, b) => b.phrase.length - a.phrase.length);
   if (!candidates.length) return null;
-  return { regex: new RegExp(candidates.map(c => `(${phrasePattern(c.phrase)})(?![\\p{L}\\p{N}])`).join('|'), 'giu'), candidates };
+  const byStart = new Map();
+  for (const c of candidates) {
+    const key = startOf(c.phrase);
+    if (!byStart.has(key)) byStart.set(key, []);
+    byStart.get(key).push(c);
+  }
+  return { byStart };
 }
 
 /** Dzieli tekst na kawałki: zwykły tekst (string) i trafienia ({ text, entity }). */
@@ -71,19 +90,22 @@ export function splitByLinks(text, matcher) {
   if (!text) return [];
   if (!matcher) return [text];
   const out = [];
-  const re = new RegExp(matcher.regex.source, matcher.regex.flags);
-  let last = 0, m;
-  while ((m = re.exec(text))) {
-    const found = m[0];
-    const cand = matcher.candidates[m.slice(1).findIndex(g => g !== undefined)];
-    /* Środek innego słowa albo pospolite słowo małą literą („jony" dla postaci Jon) */
-    const inWord = m.index > 0 && LETTER.test(text[m.index - 1]);
-    const isName = ['npc', 'location', 'faction'].includes(cand.entity.type);
-    const lowercase = isName && found.toLowerCase() !== cand.entity.name.toLowerCase() && found[0] !== found[0].toUpperCase();
-    if (inWord || lowercase) { re.lastIndex = m.index + 1; continue; }
-    if (m.index > last) out.push(text.slice(last, m.index));
-    out.push({ text: found, entity: cand.entity });
-    last = m.index + found.length;
+  let last = 0;
+  for (const { index } of text.matchAll(STARTS)) {
+    if (index < last) continue;
+    for (const cand of matcher.byStart.get(startOf(text.slice(index, index + 2))) || []) {
+      cand.re ||= new RegExp(`(?:${phrasePattern(cand.phrase)})${WORD_END}`, 'iuy');
+      cand.re.lastIndex = index;
+      const found = cand.re.exec(text)?.[0];
+      if (!found) continue;
+      /* Pospolite słowo małą literą („jony" dla postaci Jon) */
+      const isName = ['npc', 'location', 'faction'].includes(cand.entity.type);
+      if (isName && found.toLowerCase() !== cand.entity.name.toLowerCase() && found[0] !== found[0].toUpperCase()) break;
+      if (index > last) out.push(text.slice(last, index));
+      out.push({ text: found, entity: cand.entity });
+      last = index + found.length;
+      break;
+    }
   }
   if (last < text.length) out.push(text.slice(last));
   return out;

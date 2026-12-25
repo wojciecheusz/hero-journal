@@ -3,6 +3,10 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P51 — Szybkie linki przy długiej kampanii (2026-12-25) — UKOŃCZONE
+- [x] `utils/entityLinks.js`: nazwy pogrupowane po pierwszych literach zamiast jednego
+      wzorca z setkami nazw. Te same wyniki, przy 150 postaciach kilka razy szybciej.
+
 ### ✅ P50 — Pisma bez internetu i sprawna aktualizacja (2026-12-25) — UKOŃCZONE
 - [x] Pisma leżą w `src/fonts/` (OFL) zamiast na serwerze Google: od drugiego otwarcia aplikacji
       CSP blokowało ich pobieranie przez service worker i style traciły swoje kroje.
