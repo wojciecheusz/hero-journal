@@ -57,6 +57,7 @@ const pl = {
     poisoned: 'Utrudnienie w atakach i testach cech.', prone: 'Twoje ataki mają utrudnienie. Ataki z bliska w ciebie mają ułatwienie, z daleka utrudnienie. Wstanie kosztuje połowę prędkości.', restrained: 'Prędkość 0. Twoje ataki i obrony Zręczności mają utrudnienie, a ataki w ciebie ułatwienie.',
     stunned: 'Nie działasz. Nie udają ci się obrony Siły i Zręczności, a ataki w ciebie mają ułatwienie.', unconscious: 'Leżysz i nie działasz. Nie udają ci się obrony Siły i Zręczności. Ataki w ciebie mają ułatwienie, a trafienie z bliska to krytyk.',
   },
+  map: { title: 'Mapa powiązań', free: 'Bez frakcji', hint: 'Dotknij postaci albo frakcji, żeby zobaczyć jej powiązania.', empty: 'Dodaj postacie i frakcje, a pojawią się tutaj.', links: n => `Powiązania: ${n}`, open: 'Otwórz kartę' },
   share: {
     title: 'Kronika dla drużyny', msg: 'Cała Kronika jako tekst', msgNote: 'Do wklejenia w wiadomość. Wychodzą tylko tytuły, daty i notatki wpisów.', file: 'Kronika jako strona do czytania', fileNote: 'Jeden plik, który otworzy każda przeglądarka. Nadaje się też do druku.',
     send: 'Udostępnij', make: 'Zrób plik', book: n => `Kronika: ${n}`, copied: 'Skopiowano. Możesz wkleić w wiadomość.', saved: 'Plik zapisany w Pobranych.', failed: 'Nie udało się udostępnić.',
@@ -179,6 +180,7 @@ const en = {
     poisoned: 'Disadvantage on attacks and ability checks.', prone: 'Your attacks have disadvantage. Attacks from up close have advantage against you, from afar disadvantage. Standing up costs half your speed.', restrained: 'Speed 0. Your attacks and Dexterity saves have disadvantage, attacks against you have advantage.',
     stunned: 'You cannot act. You fail Strength and Dexterity saves, and attacks against you have advantage.', unconscious: 'You are prone and cannot act. You fail Strength and Dexterity saves. Attacks against you have advantage and hits from up close are critical.',
   },
+  map: { title: 'Web of ties', free: 'No faction', hint: 'Tap a person or a faction to see its ties.', empty: 'Add people and factions and they will appear here.', links: n => `Ties: ${n}`, open: 'Open card' },
   share: {
     title: 'Chronicle for the party', msg: 'Whole Chronicle as text', msgNote: 'Ready to paste into a message. Only entry titles, dates and notes go out.', file: 'Chronicle as a page to read', fileNote: 'One file that opens in any browser. It prints well too.',
     send: 'Share', make: 'Make file', book: n => `Chronicle: ${n}`, copied: 'Copied. You can paste it into a message.', saved: 'File saved to Downloads.', failed: 'Sharing did not work.',

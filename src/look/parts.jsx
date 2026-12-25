@@ -37,7 +37,9 @@ export const Search = ({ v }) => (
   <label className="search"><SearchIcon/><input type="search" enterKeyHint="search" value={v.query} placeholder={v.X.search} aria-label={v.X.search} onChange={e => v.setQuery(e.target.value)}/>
     {v.query && <button onClick={() => v.setQuery('')} aria-label={v.X.clear}><Ic n="close" s={17}/></button>}</label>
 );
-export const FilterBtn = ({ v }) => <button className={`filt${v.filterCount ? ' on' : ''}`} disabled={!v.total} onClick={v.openFilter}>{v.X.filters}{v.filterCount > 0 && ` (${v.filterCount})`}</button>;
+const MapIcon = ({ s = 22 }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 12 L5 5.5 M12 12 L19.5 7 M12 12 L17 19 M12 12 L5.5 17.5"/><circle cx="12" cy="12" r="3.1" fill="currentColor"/><circle cx="4.8" cy="5.2" r="2"/><circle cx="19.6" cy="6.8" r="2"/><circle cx="17.2" cy="19.2" r="2"/><circle cx="5.2" cy="17.8" r="2"/></svg>;
+export const FilterBtn = ({ v }) => <><button className={`filt${v.filterCount ? ' on' : ''}`} disabled={!v.total} onClick={v.openFilter}>{v.X.filters}{v.filterCount > 0 && ` (${v.filterCount})`}</button>
+  {v.nav === 'world' && <button className="filt mapb" onClick={() => v.open('map')} aria-label={v.X.map.title} title={v.X.map.title}><MapIcon/></button>}</>;
 
 /* Pusta karta: przy pustej liście zaprasza do pierwszego wpisu */
 export const NoCard = ({ v, btn }) => (v.total ? <p className="none pad">{v.list && !v.list.shown ? v.X.nothing : v.X.noSel}</p>

@@ -10,6 +10,7 @@ import { putTrash, readTrash, takeTrash, restoreInto } from '../look/trash';
 import { staleKeys, renamedCopy } from '../utils/backups';
 import { concentrationDc, endFight, isConcentration, nextTurn, NO_FIGHT, toggleUsed } from '../look/fight';
 import { chronicleHtml, chronicleText, entryText } from '../look/share';
+import { mapLayout, worldGraph } from '../look/worldmap';
 import { castOf, lastSessions, openQuests, spent } from '../look/recap';
 import { stem, unknownNames } from '../look/names';
 import { buildLinkMatcher, linkableEntities } from '../utils/entityLinks';
@@ -275,5 +276,31 @@ describe('Kronika dla drużyny', () => {
   it('plik nie wykona niczego z notatek', () => {
     const h = chronicleHtml(sessions, 'A & <b>', X, 'pl');
     expect(h).not.toContain('<script'); expect(h).toContain('&lt;script&gt;'); expect(h).toContain('A &amp; &lt;b&gt;'); expect(h).toContain('<strong>Uwaga</strong>');
+  });
+});
+
+describe('Mapa powiązań', () => {
+  const data = {
+    inventory: [], skills: [], spells: [], quests: [], locations: [],
+    npcs: [{ id: 1, name: 'Jorun', affiliation: 'Szare Dłonie', connections: 'Mirela' }, { id: 2, name: 'Mirela', notes: 'Boi się Joruna i Bractwa Świtu.' }, { id: 3, name: 'Tasza' }, { id: 4, name: 'Orwen' }],
+    factions: [{ id: 1, name: 'Bractwo Świtu', leader: 'Orwen' }, { id: 2, name: 'Szare Dłonie' }],
+  };
+  const g = worldGraph(data, buildLinkMatcher(linkableEntities(data)));
+  it('przypisuje do frakcji po przynależności albo przywództwie', () => {
+    expect(g.groups.map(x => [x.hub.entry.name, x.members.map(m => m.entry.name)])).toEqual([['Bractwo Świtu', ['Orwen']], ['Szare Dłonie', ['Jorun']]]);
+    expect(g.free.map(m => m.entry.name)).toEqual(['Mirela', 'Tasza']);
+  });
+  it('wzmianka nie zastępuje mocniejszego powiązania i nic się nie powtarza', () => {
+    const e = g.edges.filter(x => [x.a, x.b].sort().join() === 'npcs/1,npcs/2');
+    expect(e).toHaveLength(1); expect(e[0].strong).toBe(true);
+  });
+  it('znaki mieszczą się na szerokości i nie leżą na sobie', () => {
+    const many = { groups: [9, 5, 2, 1, 0].map((n, i) => ({ hub: { key: `f${i}` }, members: Array.from({ length: n }, (_, k) => ({ key: `m${i}-${k}` })) })), free: Array.from({ length: 13 }, (_, k) => ({ key: `x${k}` })) };
+    [720, 1080].forEach(w => {
+      const { pos, height } = mapLayout(many, w), p = Object.values(pos);
+      expect(p).toHaveLength(35);
+      p.forEach(([x, y]) => { expect(x).toBeGreaterThanOrEqual(56); expect(x).toBeLessThanOrEqual(w - 56); expect(y).toBeLessThan(height); });
+      p.forEach((a, i) => p.slice(i + 1).forEach(b => expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(60)));
+    });
   });
 });

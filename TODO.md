@@ -3,6 +3,11 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P49 — Mapa powiązań (2026-12-25) — UKOŃCZONE
+- [x] Świat → przycisk obok Filtrów: frakcje z członkami wokół, niżej postacie bez frakcji
+      (`look/worldmap.js`, `look/MapView.jsx`). Dotknięcie znaku pokazuje jego wątki:
+      linia ciągła z pól karty, przerywana z opisów.
+
 ### ✅ P48 — Kronika dla drużyny (2026-12-25) — UKOŃCZONE
 - [x] „Udostępnij” przy wpisie w Podręcznych → Ostatnio oraz w Ustawieniach dla całej Kroniki
       (`look/share.js`): systemowe okno iPada, a bez niego schowek.

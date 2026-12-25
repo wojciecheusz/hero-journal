@@ -24,6 +24,7 @@ import Handy from './Handy';
 import { concentrationDc, isConcentration, readFight, writeFight } from './fight';
 import ConditionsView from './ConditionsView';
 import { chronicleHtml, chronicleText, entryText, shareFile, shareText } from './share';
+import MapView from './MapView';
 import { Toast, SettingsView, HelpView, LibraryView, ArtChange, FilterView, HeroSheet, SlotsModal } from './Panels';
 import './look.css';
 
@@ -268,6 +269,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
       {panel === 'backups' && <BackupsView X={X} lang={lang} onLoad={json => { close(); api.onImport(json); }} onClose={() => setPanel('settings')}/>}
       {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} matcher={matcher} hero={hero} rolls={rolls} roller={roller} fight={fight} setFight={setFight} onFight={() => setCombat(true)} onShare={s => { close(); share(shareText(nameOf(s), entryText(s, X, lang))); }} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
         onNew={(k, name) => { close(); setTab(k); openNew(k, name); }} onOpen={(k, e) => { close(); go(k, e.name ?? e.title, e.id); }}/>}
+      {panel === 'map' && <MapView T={T} X={X} data={data} matcher={matcher} onClose={close} onOpen={(k, e) => { close(); go(k, e.name, e.id); }}/>}
       {panel === 'help' && <HelpView X={X} nav={nav} onClose={close}/>}
       {panel === 'filter' && kind && list && <FilterView X={X} lang={lang} groups={filterGroups(kind, all, T, X)} value={fl} count={list.shown} onChange={f => setFilters(o => ({ ...o, [kind]: f }))} onClose={close}/>}
       {panel === 'sheet' && <HeroSheet T={T} X={X} char={char} onClose={close} onEdit={openSheet} onDetails={() => setPanel('details')} onArt={() => setPanel({ art: true, kind: 'char' })}/>}
