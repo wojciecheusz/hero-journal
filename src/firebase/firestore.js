@@ -1,6 +1,7 @@
 import { doc, setDoc, getDocsFromServer, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from './index';
 import { getSyncedRev, setSyncedRev, isDirty, clearDirty, syncableKeys } from '../utils/storage';
+import { saveLosing } from '../utils/backups';
 
 /* Identyfikator wersji dokumentu. Nieprzezroczysty — porownywany WYLACZNIE na
    rownosc, nigdy na kolejnosc. Dlatego rozjazd zegarow miedzy urzadzeniami nie
@@ -13,6 +14,10 @@ function readLocal(key) {
   try { return { present: true, value: JSON.parse(raw) }; }
   catch { return { present: false, value: null }; }
 }
+
+/* Rowna tresc bez wzgledu na kolejnosc pol (Firestore jej nie zachowuje) */
+const stable = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)
+  ? Object.fromEntries(Object.keys(x).sort().map(n => [n, x[n]])) : x));
 
 function acceptCloud(key, value, rev) {
   localStorage.setItem(key, JSON.stringify(value));
@@ -104,13 +109,20 @@ export async function syncNow(uid, wait = WAIT) {
      dzialajace na nowym modelu, a nasza kopia jest sprzed migracji. Bez tego
      warunku kazde urzadzenie nadpisywaloby poprzednie i "wygrywalby" ten, kto
      zsynchronizowal sie ostatni. */
-  for (const key of syncableKeys()) {
+  const keys = syncableKeys();
+  for (const key of keys) {
+    const cRev = cloudRevOf(key), local = readLocal(key);
+    if (isDirty(key) && cRev && cRev !== getSyncedRev(key) && local.present && stable(local.value) !== stable(cloud.get(key).value)) out.keptLocal.push(key);
+  }
+  /* Wersja z chmury zaraz zniknie, wiec najpierw odkladamy ja do kopii na urzadzeniu */
+  if (out.keptLocal.length) await inTime(saveLosing(cloud, out.keptLocal), 3000).catch(() => {});
+
+  for (const key of keys) {
     const dirty = isDirty(key);
     const synced = getSyncedRev(key);
     const cRev = cloudRevOf(key);
     const neverSynced = !synced && !cRev;
     if (!dirty && !neverSynced) continue;
-    if (dirty && cRev && cRev !== synced) out.keptLocal.push(key);
     const local = readLocal(key);
     if (!local.present) continue;
     justPushed.add(key);   // takze niepotwierdzony zapis: krok 2 nie moze cofnac jego wartosci

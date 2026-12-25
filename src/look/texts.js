@@ -88,8 +88,8 @@ const pl = {
   },
   rescue: {
     trash: 'Ostatnio usunięte', trashN: n => (n ? `Wpisów do przywrócenia: ${n}` : 'Nic tu nie ma.'), trashNote: 'Usunięte na tym iPadzie, najnowsze na górze. Mieści się tu 100 wpisów.', trashEmpty: 'Nic tu nie ma. Usunięte wpisy będą czekać w tym miejscu.', deletedOn: d => `usunięto ${d}`, restore: 'Przywróć', restored: n => `Przywrócono: ${n}`,
-    backups: 'Codzienne kopie', backupsShort: 'Robią się same na tym iPadzie, z ostatnich 14 dni gry.', backupsNote: 'Kopia powstaje raz dziennie, przy pierwszym otwarciu, oraz przed wyczyszczeniem albo usunięciem bohatera. Wczytanie dodaje nowego bohatera obok obecnego, niczego nie nadpisuje.', backupsEmpty: 'Pierwsza kopia zrobi się za chwilę.',
-    entries: n => `wpisów: ${n}`, why: { reset: 'Przed wyczyszczeniem karty', delete: 'Przed usunięciem bohatera' }, file: 'Pobierz plik', load: 'Wczytaj obok', suffix: d => `kopia ${d}`,
+    backups: 'Codzienne kopie', backupsShort: 'Robią się same na tym iPadzie, z ostatnich 14 dni gry.', backupsNote: 'Kopia powstaje raz dziennie, przy pierwszym otwarciu, oraz przed wyczyszczeniem albo usunięciem bohatera. Trafia tu też druga wersja, gdy coś zmieni się naraz na dwóch urządzeniach. Wczytanie dodaje nowego bohatera obok obecnego, niczego nie nadpisuje.', backupsEmpty: 'Pierwsza kopia zrobi się za chwilę.',
+    entries: n => `wpisów: ${n}`, why: { reset: 'Przed wyczyszczeniem karty', delete: 'Przed usunięciem bohatera', sync: 'Wersja z innego urządzenia' }, file: 'Pobierz plik', load: 'Wczytaj obok', suffix: d => `kopia ${d}`,
   },
   kinds: { all: 'Wszystkie', person: 'Postacie', place: 'Miejsca', item: 'Przedmioty', event: 'Wydarzenia' }, kindOne: { person: 'Postać', place: 'Miejsce', item: 'Przedmiot', event: 'Wydarzenie' },
   pad: { now: v => `teraz ${v}`, damage: 'Obrażenia', heal: 'Leczenie', temp: 'Ustaw jako tymczasowe', max: 'Ustaw jako maksimum', set: 'Zapisz', auto: v => `Auto: ${v}`, add: 'Dodaj', sub: 'Odejmij', setTo: 'Ustaw na', full: 'pełne PŻ', levelUp: 'Awansuj na wyższy poziom' },
@@ -232,8 +232,8 @@ const en = {
   },
   rescue: {
     trash: 'Recently deleted', trashN: n => (n ? `Entries to restore: ${n}` : 'Nothing here.'), trashNote: 'Deleted on this iPad, newest first. Holds up to 100 entries.', trashEmpty: 'Nothing here. Deleted entries will wait in this place.', deletedOn: d => `deleted ${d}`, restore: 'Restore', restored: n => `Restored: ${n}`,
-    backups: 'Daily backups', backupsShort: 'Made automatically on this iPad, from the last 14 days of play.', backupsNote: 'A backup is made once a day when you first open the app, and before a hero is cleared or deleted. Loading one adds a new hero next to the current one and overwrites nothing.', backupsEmpty: 'The first backup will be made in a moment.',
-    entries: n => `entries: ${n}`, why: { reset: 'Before clearing the sheet', delete: 'Before deleting the hero' }, file: 'Download', load: 'Load alongside', suffix: d => `backup ${d}`,
+    backups: 'Daily backups', backupsShort: 'Made automatically on this iPad, from the last 14 days of play.', backupsNote: 'A backup is made once a day when you first open the app, and before a hero is cleared or deleted. When something changes on two devices at once, the other version lands here too. Loading one adds a new hero next to the current one and overwrites nothing.', backupsEmpty: 'The first backup will be made in a moment.',
+    entries: n => `entries: ${n}`, why: { reset: 'Before clearing the sheet', delete: 'Before deleting the hero', sync: 'Version from another device' }, file: 'Download', load: 'Load alongside', suffix: d => `backup ${d}`,
   },
   kinds: { all: 'All', person: 'People', place: 'Places', item: 'Items', event: 'Events' }, kindOne: { person: 'Person', place: 'Place', item: 'Item', event: 'Event' },
   pad: { now: v => `now ${v}`, damage: 'Damage', heal: 'Heal', temp: 'Set as temporary', max: 'Set as maximum', set: 'Save', auto: v => `Auto: ${v}`, add: 'Add', sub: 'Subtract', setTo: 'Set to', full: 'full HP', levelUp: 'Level up' },

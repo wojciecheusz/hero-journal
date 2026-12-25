@@ -3,6 +3,10 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P56 — Zmiany na dwóch urządzeniach naraz (2026-12-25) — UKOŃCZONE
+- [x] Gdy to samo zmieni się tu i w chmurze, wygrywa urządzenie, a wersja z chmury trafia do codziennych kopii
+      (`backups.js`: `losingHeroes`, `saveLosing`). Ta sama treść nie jest już zgłaszana jako kolizja.
+
 ### ✅ P55 — „Do ustalenia” (2026-12-25) — UKOŃCZONE
 - [x] Podręczne → Ostatnio: pola z „?” oraz pytania z opisów i notatek, najpierw z ostatnich sesji
       (`recap.js`: `toLearn`, `questionsIn`). Tylko odczyt: pozycja znika po uzupełnieniu wpisu.
