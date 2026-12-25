@@ -69,6 +69,9 @@ export function SettingsView({ T, X, lang, look, setLook, hero, api, onClose }) 
           <input ref={file} type="file" accept=".json,application/json" hidden onChange={load}/>
           <Line title={X.rescue.backups} note={X.rescue.backupsShort}><button className="lk-btn" onClick={api.openBackups}>{S.browse}</button></Line>
           <Line title={X.rescue.trash} note={X.rescue.trashN(api.trashN)}><button className="lk-btn" disabled={!api.trashN} onClick={api.openTrash}>{S.browse}</button></Line>
+          <H>{X.share.title}</H>
+          <Line title={X.share.msg} note={X.share.msgNote}><button className="lk-btn" disabled={!api.story} onClick={api.shareStory}>{X.share.send}</button></Line>
+          <Line title={X.share.file} note={X.share.fileNote}><button className="lk-btn" disabled={!api.story} onClick={api.saveStory}>{X.share.make}</button></Line>
           {api.user && api.onLogout && <Line title={S.google} note={S.logged}><button className="lk-btn" onClick={run(api.onLogout)}>{S.logout}</button></Line>}
           <H>{S.danger}</H>
           <Line title={S.reset} note={S.resetNote}><button className="lk-btn bad" onClick={run(api.openReset)}>{S.resetBtn}</button></Line>

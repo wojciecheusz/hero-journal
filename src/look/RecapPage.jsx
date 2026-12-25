@@ -11,7 +11,7 @@ const Row = ({ T, kind, entry, sub, right, onOpen }) => {
 };
 
 /* „Ostatnio": przypomnienie przed sesją na jednym ekranie */
-export default function RecapPage({ T, X, lang, data, matcher, hero, onOpen }) {
+export default function RecapPage({ T, X, lang, data, matcher, hero, onOpen, onShare }) {
   const R = X.recap;
   const { list, open: first } = useMemo(() => lastSessions(data.sessions), [data.sessions]);
   const [open, setOpen] = useState(first);
@@ -31,7 +31,7 @@ export default function RecapPage({ T, X, lang, data, matcher, hero, onOpen }) {
       {list.map(s => { const on = s.id === open, name = (s.title || '').trim() || X.session(s.number), text = (s.notes || '').trim(); return (
         <section key={s.id} className={on ? 'on' : ''}>
           <button aria-expanded={on} onClick={() => setOpen(on ? null : s.id)}><span className="t-blue"><Icon name="book-open" size={22} color="currentColor"/></span><span><b>{name}</b><small>{[s.date && formatDay(s.date, lang), !text && X.noNotes].filter(Boolean).join(', ')}</small></span></button>
-          {on && <div className="txt">{text ? <RichText text={text} self={{ tab: 'sessions', name }}/> : <p>{R.empty}</p>}<button className="lk-btn" onClick={() => onOpen('sessions', s)}>{R.openEntry}</button></div>}
+          {on && <div className="txt">{text ? <RichText text={text} self={{ tab: 'sessions', name }}/> : <p>{R.empty}</p>}<button className="lk-btn" onClick={() => onOpen('sessions', s)}>{R.openEntry}</button>{text && <button className="lk-btn" onClick={() => onShare(s)}>{X.share.send}</button>}</div>}
         </section>); })}
       {quests.length > 0 && <><h3 className="lk-h"><span>{R.quests} {quests.length}</span><i/></h3>
         {quests.map(q => <Row key={q.entry.id} T={T} kind="quests" entry={q.entry} sub={q.next ? R.next(q.next) : ''} right={q.progress[1] > 0 && `${q.progress[0]}/${q.progress[1]}`} onOpen={onOpen}/>)}</>}
