@@ -3,6 +3,12 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P57 — Kontrola synchronizacji (2026-12-25) — UKOŃCZONE
+- [x] Samo otwarcie aplikacji nie oznacza już listy bohaterów jako zmienionej.
+- [x] Zapis w trakcie pracy sprawdza chmurę (`saveChecked`); obca zmiana trafia do kopii, a bez połączenia nic nie idzie w ciemno.
+- [x] Po przerwie dłuższej niż minuta aplikacja sama pobiera zmiany z innego urządzenia.
+- [x] `twoDevices.test.js`: losowe zmiany na dwóch urządzeniach, nic nie ginie po cichu.
+
 ### ✅ P56 — Zmiany na dwóch urządzeniach naraz (2026-12-25) — UKOŃCZONE
 - [x] Gdy to samo zmieni się tu i w chmurze, wygrywa urządzenie, a wersja z chmury trafia do codziennych kopii
       (`backups.js`: `losingHeroes`, `saveLosing`). Ta sama treść nie jest już zgłaszana jako kolizja.

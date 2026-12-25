@@ -2,9 +2,10 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 /* ── Mocki SDK Firestore ───────────────────────────────────────── */
-const { setDocMock, getDocsMock } = vi.hoisted(() => ({
+const { setDocMock, getDocsMock, getDocMock } = vi.hoisted(() => ({
   setDocMock:  vi.fn(),
   getDocsMock: vi.fn(),
+  getDocMock:  vi.fn(),
 }));
 
 const SERVER_TS = { __sentinel: 'serverTimestamp' };
@@ -14,12 +15,13 @@ vi.mock('firebase/firestore', () => ({
   collection:      (...args) => ({ path: args.slice(1).join('/') }),
   setDoc:          setDocMock,
   getDocsFromServer: getDocsMock,
+  getDocFromServer: getDocMock,
   serverTimestamp: () => SERVER_TS,
 }));
 
 vi.mock('../firebase/index.js', () => ({ db: { __mock: true } }));
 
-const { cloudSave, syncNow } = await import('../firebase/firestore.js');
+const { cloudSave, saveChecked, syncNow, UNSENT } = await import('../firebase/firestore.js');
 const { save, isDirty, getSyncedRev, setSyncedRev, markDirty, migrateSyncMarkers } =
   await import('../utils/storage.js');
 const { losingHeroes } = await import('../utils/backups.js');
@@ -103,6 +105,25 @@ describe('cloudSave()', () => {
     const rev = await cloudSave('uid1', 'hj_char_p1', { name: 'Aria' });
     expect(getSyncedRev('hj_char_p1')).toBe(rev);
     expect(isDirty('hj_char_p1')).toBe(false);
+  });
+});
+
+describe('saveChecked()', () => {
+  it('bez odpowiedzi serwera nic nie wysyla, zostawia klucz brudny i zglasza to aplikacji', async () => {
+    const heard = vi.fn();
+    window.addEventListener(UNSENT, heard, { once: true });
+    getDocMock.mockRejectedValue(Object.assign(new Error('x'), { code: 'unavailable' }));
+    save('hj_char_p1', { n: 1 });
+    await saveChecked('uid1', 'hj_char_p1', { n: 1 });
+    expect([setDocMock.mock.calls.length, isDirty('hj_char_p1'), heard.mock.calls.length]).toEqual([0, true, 1]);
+  });
+  it('pomija wartosc, ktora zmienila sie w trakcie sprawdzania', async () => {
+    save('hj_char_p1', { n: 1 });
+    getDocMock.mockImplementation(async () => { save('hj_char_p1', { n: 2 }); return { data: () => undefined }; });
+    await saveChecked('uid1', 'hj_char_p1', { n: 1 });
+    expect(setDocMock).not.toHaveBeenCalled();
+    await saveChecked('uid1', 'hj_char_p1', { n: 2 });
+    expect(lastPayload().value).toEqual({ n: 2 });
   });
 });
 
@@ -216,6 +237,50 @@ describe('syncNow()', () => {
     expect(losingHeroes(there, ['hj_char_p1'])).toEqual([{ profile: { id: 'p1', name: 'A' }, slots: { char: { name: 'tam' }, npcs: [{ id: 1 }] } }]);
     expect(losingHeroes(there, ['hj_profiles']).map(h => h.slots.char.name)).toEqual(['B']);
     expect(losingHeroes(there, [])).toEqual([]);
+  });
+
+  it('zmiana zapisana w trakcie pobierania nie cofa sie do starszej wersji z chmury', async () => {
+    localStorage.setItem('hj_char_p1', JSON.stringify({ n: 'stare' }));
+    setSyncedRev('hj_char_p1', 'r1');
+    getDocsMock.mockImplementation(async () => {
+      const seen = cloud([{ id: 'hj_char_p1', data: { value: { n: 'z PC' }, rev: 'r2' } }]);
+      save('hj_char_p1', { n: 'nowe' });
+      await cloudSave('uid1', 'hj_char_p1', { n: 'nowe' });
+      return seen;
+    });
+    await syncNow('uid1');
+    expect(JSON.parse(localStorage.getItem('hj_char_p1'))).toEqual({ n: 'nowe' });
+  });
+
+  it('pelna pamiec urzadzenia nie zatrzymuje startu i zostawia poprzednia wersje', async () => {
+    localStorage.setItem('hj_char_p1', JSON.stringify({ n: 'stare' }));
+    setSyncedRev('hj_char_p1', 'r1');
+    getDocsMock.mockResolvedValue(cloud([{ id: 'hj_char_p1', data: { value: { n: 'duze' }, rev: 'r2' } }]));
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+    const r = await syncNow('uid1');
+    full.mockRestore();
+    expect([r.error, r.pulled]).toEqual(['quota', []]);
+    expect(JSON.parse(localStorage.getItem('hj_char_p1'))).toEqual({ n: 'stare' });
+    expect(getSyncedRev('hj_char_p1')).toBe('r1');
+  });
+
+  it('dane bohatera spoza listy czekaja, az pojawi sie na liscie, i wtedy przychodza w calosci', async () => {
+    localStorage.setItem('hj_profiles', '[{"id":"p1"}]');
+    setSyncedRev('hj_profiles', 'r1');
+    const char = { id: 'hj_char_p2', data: { value: { n: 'z PC' }, rev: 'c' } };
+    getDocsMock.mockResolvedValue(cloud([char]));
+    expect((await syncNow('uid1')).pulled).toEqual([]);
+    setSyncedRev('hj_char_p2', 'c');   // starsza wersja aplikacji potrafila zostawic sam znacznik
+    getDocsMock.mockResolvedValue(cloud([char, { id: 'hj_profiles', data: { value: [{ id: 'p1' }, { id: 'p2' }], rev: 'r2' } }]));
+    expect((await syncNow('uid1')).pulled).toEqual(['hj_profiles', 'hj_char_p2']);
+  });
+
+  it('ponowny zapis tej samej tresci nie udaje zmiany', () => {
+    localStorage.setItem('hj_profiles', '[{"id":"p1"}]');
+    save('hj_profiles', [{ id: 'p1' }]);
+    expect(isDirty('hj_profiles')).toBe(false);
+    save('hj_profiles', [{ id: 'p1', level: 2 }]);
+    expect(isDirty('hj_profiles')).toBe(true);
   });
 
   it('gdy zapis sie nie uda, klucz zostaje brudny i NIE jest nadpisany z chmury', async () => {
