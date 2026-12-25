@@ -11,7 +11,7 @@ import { staleKeys, renamedCopy } from '../utils/backups';
 import { concentrationDc, endFight, isConcentration, nextTurn, NO_FIGHT, toggleUsed, rollEffect, mixMode } from '../look/fight';
 import { chronicleHtml, chronicleText, entryText } from '../look/share';
 import { mapLayout, worldGraph } from '../look/worldmap';
-import { castOf, lastSessions, openQuests, spent } from '../look/recap';
+import { castOf, lastSessions, openQuests, questionsIn, spent, toLearn } from '../look/recap';
 import { stem, unknownNames } from '../look/names';
 import { buildLinkMatcher, linkableEntities } from '../utils/entityLinks';
 import { parseDice, formatDice, diceIn, rollDice, rollCheck, crit, addDie, random, rollables } from '../look/dice';
@@ -248,6 +248,14 @@ describe('Ostatnio', () => {
   it('otwiera najnowszy wpis z notatkami', () => { const r = lastSessions(data.sessions); expect([r.open, r.list.length]).toEqual([8, 3]); expect(lastSessions([])).toEqual({ list: [], open: null }); });
   it('zbiera postacie i frakcje bez powtórek', () => { expect(castOf(data.sessions, data, m).map(c => c.entry.name)).toEqual(['Jorun', 'Szare Dłonie']); });
   it('pokazuje najbliższy cel', () => { expect(openQuests(data.quests).map(q => [q.entry.name, q.next, q.progress])).toEqual([['Klucz', 'B', [1, 2]]]); });
+  it('wyławia pytania, ale nie dialogi', () => {
+    expect(questionsIn('Znaleźliśmy klucz. Kto go zgubił? Kapłan spytał: „Czy to wasz klucz?” Szef to Rurik (?)')).toEqual(['Kto go zgubił?', 'Szef to Rurik?']);
+    expect([questionsIn('?'), questionsIn(null), questionsIn('Nic.')]).toEqual([[], [], []]);
+  });
+  it('zbiera niewiadome, najpierw z ostatnich sesji', () => {
+    const d = { npcs: [{ id: 1, name: 'Aron', role: '?', connections: '?' }, { id: 2, name: 'Bela', role: 'kowal' }, { id: 3, name: 'Celia', affiliation: 'Straż?' }], quests: [{ id: 4, name: 'Stare', status: 'completed', description: 'Kto to zrobił?' }] };
+    expect(toLearn(d, T, X, [d.npcs[2]]).map(l => [l.entry.name, l.fields])).toEqual([['Celia', [T.NPCS.affiliation]], ['Aron', [T.NPCS.role, X.connections]]]);
+  });
   it('wymienia tylko to, co zużyte', () => {
     const r = spent(data, { spellSlots: { level1: { max: 4, used: 1 }, level2: { max: 2, used: 0 } } });
     expect([r.items.map(i => [i.name, i.left, i.max]), r.slots]).toEqual([[['Różdżka', 2, 3]], [{ lv: 'level1', left: 3, max: 4 }]]);

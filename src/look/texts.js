@@ -69,7 +69,7 @@ const pl = {
     title: 'Co nowego', show: 'Pokaż',
     list: [
       ['Szybka notatka', 'Zapisz, co się wydarzyło, bez szukania wpisu. Trafi do dzisiejszej sesji albo zacznie nową.', 'handy', 'note'],
-      ['Ostatnio', 'Przed grą przypomni ostatnie sesje, zadania w toku i stan bohatera.', 'handy', 'recap'],
+      ['Ostatnio', 'Przed grą przypomni ostatnie sesje, zadania w toku, stan bohatera i to, co jest jeszcze do ustalenia. Wpisz „?” w polu, którego nie znasz, a trafi na tę listę.', 'handy', 'recap'],
       ['Szukanie wszędzie', 'Jedno pole dla wszystkich działów. Podpowie też nazwy z notatek, które nie mają jeszcze wpisu.', 'handy', 'find'],
       ['Kości i walka', 'Testy, ataki i obrażenia jednym dotknięciem, licznik rund, akcje w turze i koncentracja.', 'handy', 'dice'],
       ['Stany', 'Każdy stan ma krótki opis i sam wpływa na rzuty.', 'conditions'],
@@ -84,7 +84,7 @@ const pl = {
     send: 'Udostępnij', make: 'Zrób plik', book: n => `Kronika: ${n}`, copied: 'Skopiowano. Możesz wkleić w wiadomość.', saved: 'Plik zapisany w Pobranych.', failed: 'Nie udało się udostępnić.',
   },
   recap: {
-    none: 'Tu pojawią się ostatnie wpisy Kroniki.', empty: 'Ten wpis nie ma jeszcze notatek.', openEntry: 'Otwórz w Kronice', quests: 'Zadania w toku', next: t => `Teraz: ${t}`, cast: 'Pojawili się', hero: 'Stan bohatera', slots: 'Komórki', fresh: 'W pełni sił: zdrowie, czary i zdolności są odnowione.',
+    none: 'Tu pojawią się ostatnie wpisy Kroniki.', empty: 'Ten wpis nie ma jeszcze notatek.', openEntry: 'Otwórz w Kronice', quests: 'Zadania w toku', next: t => `Teraz: ${t}`, cast: 'Pojawili się', learn: 'Do ustalenia', unknown: f => `Nieznane: ${f.toLowerCase()}.`, hero: 'Stan bohatera', slots: 'Komórki', fresh: 'W pełni sił: zdrowie, czary i zdolności są odnowione.',
   },
   rescue: {
     trash: 'Ostatnio usunięte', trashN: n => (n ? `Wpisów do przywrócenia: ${n}` : 'Nic tu nie ma.'), trashNote: 'Usunięte na tym iPadzie, najnowsze na górze. Mieści się tu 100 wpisów.', trashEmpty: 'Nic tu nie ma. Usunięte wpisy będą czekać w tym miejscu.', deletedOn: d => `usunięto ${d}`, restore: 'Przywróć', restored: n => `Przywrócono: ${n}`,
@@ -213,7 +213,7 @@ const en = {
     title: 'What’s new', show: 'Show',
     list: [
       ['Quick note', 'Write down what happened without looking for the entry. It joins today’s session or starts a new one.', 'handy', 'note'],
-      ['Recap', 'Before a game it brings back the latest sessions, quests in progress and hero status.', 'handy', 'recap'],
+      ['Recap', 'Before a game it brings back the latest sessions, quests in progress, hero status and what is still to find out. Type “?” in a field you don’t know and it joins that list.', 'handy', 'recap'],
       ['Search everywhere', 'One field for every section. It also lists names from notes that have no entry yet.', 'handy', 'find'],
       ['Dice and combat', 'Checks, attacks and damage in one tap, a round counter, actions in a turn and concentration.', 'handy', 'dice'],
       ['Conditions', 'Each condition has a short description and affects your rolls on its own.', 'conditions'],
@@ -228,7 +228,7 @@ const en = {
     send: 'Share', make: 'Make file', book: n => `Chronicle: ${n}`, copied: 'Copied. You can paste it into a message.', saved: 'File saved to Downloads.', failed: 'Sharing did not work.',
   },
   recap: {
-    none: 'Your latest chronicle entries will appear here.', empty: 'This entry has no notes yet.', openEntry: 'Open in Chronicle', quests: 'Quests in progress', next: t => `Next: ${t}`, cast: 'Who and what appeared', hero: 'Hero status', slots: 'Slots', fresh: 'Fully rested: health, spells and abilities are restored.',
+    none: 'Your latest chronicle entries will appear here.', empty: 'This entry has no notes yet.', openEntry: 'Open in Chronicle', quests: 'Quests in progress', next: t => `Next: ${t}`, cast: 'Who and what appeared', learn: 'To find out', unknown: f => `Unknown: ${f.toLowerCase()}.`, hero: 'Hero status', slots: 'Slots', fresh: 'Fully rested: health, spells and abilities are restored.',
   },
   rescue: {
     trash: 'Recently deleted', trashN: n => (n ? `Entries to restore: ${n}` : 'Nothing here.'), trashNote: 'Deleted on this iPad, newest first. Holds up to 100 entries.', trashEmpty: 'Nothing here. Deleted entries will wait in this place.', deletedOn: d => `deleted ${d}`, restore: 'Restore', restored: n => `Restored: ${n}`,
