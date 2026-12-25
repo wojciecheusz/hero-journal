@@ -3,6 +3,11 @@
 ## Do zrobienia
 <!-- Zadania oczekujące na wykonanie -->
 
+### ✅ P52 — Stany w rzutach i ściąga z akcji (2026-12-25) — UKOŃCZONE
+- [x] Kości: stany i wyczerpanie same dają ułatwienie, utrudnienie albo porażkę (`fight.js`: `rollEffect`,
+      `mixMode`), powód widać przy wyniku, a przełącznik to wyłącza.
+- [x] „Co mogę zrobić w turze?” w bloku walki: krótka lista akcji.
+
 ### ✅ P51 — Szybkie linki przy długiej kampanii (2026-12-25) — UKOŃCZONE
 - [x] `utils/entityLinks.js`: nazwy pogrupowane po pierwszych literach zamiast jednego
       wzorca z setkami nazw. Te same wyniki, przy 150 postaciach kilka razy szybciej.

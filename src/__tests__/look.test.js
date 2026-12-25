@@ -8,7 +8,7 @@ import { normalizeLook, DEFAULT_LOOK } from '../look/useLook';
 import { noteTarget, appendNote, withoutNote, searchAll, snippetOf } from '../look/handyLib';
 import { putTrash, readTrash, takeTrash, restoreInto } from '../look/trash';
 import { staleKeys, renamedCopy } from '../utils/backups';
-import { concentrationDc, endFight, isConcentration, nextTurn, NO_FIGHT, toggleUsed } from '../look/fight';
+import { concentrationDc, endFight, isConcentration, nextTurn, NO_FIGHT, toggleUsed, rollEffect, mixMode } from '../look/fight';
 import { chronicleHtml, chronicleText, entryText } from '../look/share';
 import { mapLayout, worldGraph } from '../look/worldmap';
 import { castOf, lastSessions, openQuests, spent } from '../look/recap';
@@ -259,7 +259,7 @@ describe('Pomocnik walki', () => {
     let f = toggleUsed(nextTurn({ ...NO_FIGHT, conc: 'Lot' }), 'reaction');
     expect([f.round, f.used]).toEqual([1, { reaction: true }]);
     f = nextTurn(f); expect([f.round, f.used]).toEqual([2, {}]);
-    expect(endFight(f)).toEqual({ round: 0, used: {}, conc: 'Lot' });
+    expect(endFight(f)).toEqual({ round: 0, used: {}, conc: 'Lot', byHand: false });
   });
   it('ST koncentracji to połowa obrażeń, najmniej 10', () => { expect([1, 21, 22, 45].map(concentrationDc)).toEqual([10, 10, 11, 22]); });
   it('rozpoznaje czar z koncentracją', () => { expect([{ duration: 'Koncentracja do 1 godziny' }, { duration: 'Concentration, 1 min' }, { duration: 'Natychmiastowy' }, {}].map(isConcentration)).toEqual([true, true, false, false]); });
@@ -302,5 +302,27 @@ describe('Mapa powiązań', () => {
       p.forEach(([x, y]) => { expect(x).toBeGreaterThanOrEqual(56); expect(x).toBeLessThanOrEqual(w - 56); expect(y).toBeLessThan(height); });
       p.forEach((a, i) => p.slice(i + 1).forEach(b => expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(60)));
     });
+  });
+});
+
+describe('Stany w rzutach', () => {
+  it('daje utrudnienie, ułatwienie i pewną porażkę', () => {
+    expect(rollEffect('attack', { poisoned: true, invisible: true })).toEqual({ adv: ['invisible'], dis: ['poisoned'], fail: [] });
+    expect(rollEffect('save:DEX', { restrained: true, stunned: true })).toEqual({ adv: [], dis: ['restrained'], fail: ['stunned'] });
+    expect(rollEffect('save:WIS', { poisoned: true, stunned: true })).toEqual({ adv: [], dis: [], fail: [] });
+  });
+  it('wyczerpanie działa od poziomu 1 w testach i od 3 w atakach i obronach', () => {
+    expect(rollEffect('check', { exhaustion: 1 }).dis).toEqual(['exhaustion']);
+    expect(rollEffect('attack', { exhaustion: 2 }).dis).toEqual([]);
+    expect(rollEffect('save:CON', { exhaustion: 3 }).dis).toEqual(['exhaustion']);
+    expect(rollEffect('', { exhaustion: 6, poisoned: true }).dis).toEqual([]);
+    expect(rollEffect('check', undefined).dis).toEqual([]);
+  });
+  it('ułatwienie i utrudnienie znoszą się', () => {
+    const fx = (adv, dis) => ({ adv, dis });
+    expect(mixMode(0, fx([], ['a', 'b']))).toBe(-1);
+    expect(mixMode(1, fx([], ['a', 'b']))).toBe(0);
+    expect(mixMode(1, fx(['a'], []))).toBe(1);
+    expect(mixMode(0, fx([], []))).toBe(0);
   });
 });

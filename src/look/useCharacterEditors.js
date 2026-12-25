@@ -29,17 +29,17 @@ export function useCharacterEditors({ char, setChar, T, X, openPad, openXp, onRo
     return { ...c, hp: next, ...(h.current === 0 && next.current > 0 && { deathSaves: { successes: 0, failures: 0 } }) };
   });
 
-  const roll = (label, n) => ({ label: X.handy.rollCheck(numMod(n)), icon: 'dice', run: () => onRoll(label, n) });
+  const roll = (label, n, kind) => ({ label: X.handy.rollCheck(numMod(n)), icon: 'dice', run: () => onRoll(label, n, kind) });
   const stat = (key, value, opts, onSet) => ({ key, label: X.stat[key], short: X.statShort[key], value, text: opts.signed ? numMod(value) : String(value), edit: e => openPad(e, { title: X.stat[key], value, ...opts, onSet }) });
   const auto = (v, a) => ({ auto: a, isAuto: v === undefined || v === null || v === '' });
   const stats = [
     stat('ac', int(char.ac), { max: 40 }, field('ac')),
-    stat('initiative', N.initiative, { signed: true, min: -20, max: 30, ...auto(char.initiativeBonus, N.auto.initiative), extra: roll(X.stat.initiative, N.initiative) }, field('initiativeBonus')),
+    stat('initiative', N.initiative, { signed: true, min: -20, max: 30, ...auto(char.initiativeBonus, N.auto.initiative), extra: roll(X.stat.initiative, N.initiative, 'check') }, field('initiativeBonus')),
     stat('speed', int(char.speed), { max: 500 }, field('speed')),
     stat('prof', pb, { signed: true, min: 1, max: 12 }, field('profBonus')),
     stat('perception', N.perception, { max: 50, ...auto(char.passivePerceptionOverride, N.auto.perception) }, field('passivePerceptionOverride')),
     stat('dc', N.dc, { max: 50, ...auto(char.skillDCOverride, N.auto.dc) }, field('skillDCOverride')),
-    stat('attack', N.attack, { signed: true, min: -20, max: 30, ...auto(char.spellAttackOverride, N.auto.attack), extra: roll(X.stat.attack, N.attack) }, field('spellAttackOverride')),
+    stat('attack', N.attack, { signed: true, min: -20, max: 30, ...auto(char.spellAttackOverride, N.auto.attack), extra: roll(X.stat.attack, N.attack, 'attack') }, field('spellAttackOverride')),
   ];
 
   const line = (set, { key, label, attr }) => {
@@ -49,7 +49,7 @@ export function useCharacterEditors({ char, setChar, T, X, openPad, openXp, onRo
     const value = N.over(raw, computed);
     return {
       key, label, attr, state: st, value, text: numMod(value), manual: value !== computed, cycle: () => setChar(c => withProf(c, set, key, nextProf[profState(c, set, key)])),
-      edit: e => openPad(e, { title: label, value, signed: true, min: -20, max: 40, auto: computed, isAuto: raw === undefined || raw === '', extra: roll(`${label}${set === 'skill' ? '' : ` (${X.save})`}`, value), onSet: x => setChar(c => withOverride(c, set, key, x)) }),
+      edit: e => openPad(e, { title: label, value, signed: true, min: -20, max: 40, auto: computed, isAuto: raw === undefined || raw === '', extra: roll(`${label}${set === 'skill' ? '' : ` (${X.save})`}`, value, set === 'skill' ? 'check' : `save:${attr}`), onSet: x => setChar(c => withOverride(c, set, key, x)) }),
     };
   };
   const saves = T.SAVING_THROWS.map(s => line('savingThrow', s));
@@ -58,7 +58,7 @@ export function useCharacterEditors({ char, setChar, T, X, openPad, openXp, onRo
   const abilities = STAT_KEYS.map((k, i) => {
     const score = int(char.stats?.[k]) || 10;
     return { key: k, icon: `stat-${k.toLowerCase()}`, label: T.SAVING_THROWS[i].label, score, mod: numMod(N.mod(k)), save: saves[i], strong: saves[i].state !== 'none',
-      edit: e => openPad(e, { title: T.SAVING_THROWS[i].label, value: score, min: 1, max: 30, extra: roll(T.SAVING_THROWS[i].label, N.mod(k)), onSet: x => setChar(c => ({ ...c, stats: { ...c.stats, [k]: x } })) }) };
+      edit: e => openPad(e, { title: T.SAVING_THROWS[i].label, value: score, min: 1, max: 30, extra: roll(T.SAVING_THROWS[i].label, N.mod(k), 'check'), onSet: x => setChar(c => ({ ...c, stats: { ...c.stats, [k]: x } })) }) };
   });
 
   const conds = CONDITIONS.filter(c => char.conditions?.[c.key]).map(c => T.CONDITIONS[c.key]).concat(concentrating ? X.fight.conc : []);
