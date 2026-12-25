@@ -31,7 +31,7 @@ export default function MapView({ T, X, data, matcher, onOpen, onClose }) {
           </svg>
           {graph.free.length > 0 && <h3 className="lk-h" style={{ top: freeY }}><span>{M.free} {graph.free.length}</span><i/></h3>}
           {nodes.map(n => { const r = rowOf(n.kind, n.entry, T); return (
-            <button key={n.key} className={`t-${r.tone}${n.hub ? ' hub' : ''}${n.key === sel ? ' on' : near.has(n.key) ? ' near' : ''}`} style={{ left: pos[n.key][0], top: pos[n.key][1] }} aria-pressed={n.key === sel} onClick={e => { e.stopPropagation(); setSel(n.key === sel ? null : n.key); }}>
+            <button key={n.key} className={`t-${r.tone}${n.hub ? ' hub' : ''}${n.key === sel ? ' on' : near.has(n.key) ? ' near' : ''}`} style={{ left: pos[n.key][0], top: pos[n.key][1], '--w': `${pos[n.key][2] || 114}px` }} aria-pressed={n.key === sel} onClick={e => { e.stopPropagation(); setSel(n.key === sel ? null : n.key); }}>
               <i><Icon name={r.icon} size={n.hub ? 28 : 21} color="currentColor"/></i><b>{r.name}</b></button>); })}
         </>}
       </div>

@@ -47,13 +47,15 @@ export function mapLayout({ groups, free }, width) {
       /* Dwie osoby stoją po bokach, więcej tworzy wieniec od góry */
       const at = g.members.map((_, k) => { const a = n < 3 ? Math.PI * (1 - k) : -Math.PI / 2 + (2 * Math.PI * k) / n; return [rx * Math.cos(a), ry * Math.sin(a)]; });
       const ys = [0, ...at.map(p => p[1])];
-      return { g, at, up: -Math.min(...ys), down: Math.max(...ys) };
+      /* W ciasnym wieńcu podpisy są węższe, żeby sąsiedzi u dołu na siebie nie wchodzili */
+      const w = n > 7 ? Math.max(84, Math.min(114, Math.floor(2 * rx * Math.sin(Math.PI / n)) - 6)) : 114;
+      return { g, at, w, up: -Math.min(...ys), down: Math.max(...ys) };
     });
     const up = Math.max(...row.map(r => r.up)), down = Math.max(...row.map(r => r.down)), cy = y + 34 + up;
     row.forEach((r, c) => {
       const cx = cw * (c + 0.5);
       pos[r.g.hub.key] = [cx, cy];
-      r.g.members.forEach((m, k) => { pos[m.key] = [cx + r.at[k][0], cy + r.at[k][1]]; });
+      r.g.members.forEach((m, k) => { pos[m.key] = [cx + r.at[k][0], cy + r.at[k][1], r.w]; });
     });
     y = cy + down + 24 + LABEL;
   }
