@@ -65,6 +65,20 @@ const pl = {
     stunned: 'Nie działasz. Nie udają ci się obrony Siły i Zręczności, a ataki w ciebie mają ułatwienie.', unconscious: 'Leżysz i nie działasz. Nie udają ci się obrony Siły i Zręczności. Ataki w ciebie mają ułatwienie, a trafienie z bliska to krytyk.',
   },
   map: { title: 'Mapa powiązań', free: 'Bez frakcji', hint: 'Dotknij postaci albo frakcji, żeby zobaczyć jej powiązania.', empty: 'Dodaj postacie i frakcje, a pojawią się tutaj.', links: n => `Powiązania: ${n}`, open: 'Otwórz kartę' },
+  news: {
+    title: 'Co nowego', show: 'Pokaż',
+    list: [
+      ['Szybka notatka', 'Zapisz, co się wydarzyło, bez szukania wpisu. Trafi do dzisiejszej sesji albo zacznie nową.', 'handy', 'note'],
+      ['Ostatnio', 'Przed grą przypomni ostatnie sesje, zadania w toku i stan bohatera.', 'handy', 'recap'],
+      ['Szukanie wszędzie', 'Jedno pole dla wszystkich działów. Podpowie też nazwy z notatek, które nie mają jeszcze wpisu.', 'handy', 'find'],
+      ['Kości i walka', 'Testy, ataki i obrażenia jednym dotknięciem, licznik rund, akcje w turze i koncentracja.', 'handy', 'dice'],
+      ['Stany', 'Każdy stan ma krótki opis i sam wpływa na rzuty.', 'conditions'],
+      ['Mapa powiązań', 'Frakcje, ich ludzie i to, kto z kim się łączy. Znajdziesz ją w Świecie, obok Filtrów.', 'map'],
+      ['Kronika dla drużyny', 'Wyślij wpis albo całą Kronikę jako tekst lub stronę do czytania.', 'settings'],
+      ['Ostatnio usunięte i kopie', 'Usunięte wpisy można przywrócić, a kopia bohatera robi się sama każdego dnia gry.', 'settings'],
+      ['Bez internetu', 'Aplikacja zachowuje pełny wygląd także bez połączenia i sama się aktualizuje.'],
+    ],
+  },
   share: {
     title: 'Kronika dla drużyny', msg: 'Cała Kronika jako tekst', msgNote: 'Do wklejenia w wiadomość. Wychodzą tylko tytuły, daty i notatki wpisów.', file: 'Kronika jako strona do czytania', fileNote: 'Jeden plik, który otworzy każda przeglądarka. Nadaje się też do druku.',
     send: 'Udostępnij', make: 'Zrób plik', book: n => `Kronika: ${n}`, copied: 'Skopiowano. Możesz wkleić w wiadomość.', saved: 'Plik zapisany w Pobranych.', failed: 'Nie udało się udostępnić.',
@@ -195,6 +209,20 @@ const en = {
     stunned: 'You cannot act. You fail Strength and Dexterity saves, and attacks against you have advantage.', unconscious: 'You are prone and cannot act. You fail Strength and Dexterity saves. Attacks against you have advantage and hits from up close are critical.',
   },
   map: { title: 'Web of ties', free: 'No faction', hint: 'Tap a person or a faction to see its ties.', empty: 'Add people and factions and they will appear here.', links: n => `Ties: ${n}`, open: 'Open card' },
+  news: {
+    title: 'What’s new', show: 'Show',
+    list: [
+      ['Quick note', 'Write down what happened without looking for the entry. It joins today’s session or starts a new one.', 'handy', 'note'],
+      ['Recap', 'Before a game it brings back the latest sessions, quests in progress and hero status.', 'handy', 'recap'],
+      ['Search everywhere', 'One field for every section. It also lists names from notes that have no entry yet.', 'handy', 'find'],
+      ['Dice and combat', 'Checks, attacks and damage in one tap, a round counter, actions in a turn and concentration.', 'handy', 'dice'],
+      ['Conditions', 'Each condition has a short description and affects your rolls on its own.', 'conditions'],
+      ['Web of ties', 'Factions, their people and who is tied to whom. Find it in World, next to Filters.', 'map'],
+      ['Chronicle for the party', 'Send one entry or the whole Chronicle as text or as a page to read.', 'settings'],
+      ['Recently deleted and backups', 'Deleted entries can be restored, and a hero backup is made on every day of play.', 'settings'],
+      ['Offline', 'The app keeps its full look without a connection and updates itself.'],
+    ],
+  },
   share: {
     title: 'Chronicle for the party', msg: 'Whole Chronicle as text', msgNote: 'Ready to paste into a message. Only entry titles, dates and notes go out.', file: 'Chronicle as a page to read', fileNote: 'One file that opens in any browser. It prints well too.',
     send: 'Share', make: 'Make file', book: n => `Chronicle: ${n}`, copied: 'Copied. You can paste it into a message.', saved: 'File saved to Downloads.', failed: 'Sharing did not work.',

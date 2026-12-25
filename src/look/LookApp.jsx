@@ -25,7 +25,8 @@ import { concentrationDc, isConcentration, mixMode, readFight, rollEffect, write
 import ConditionsView from './ConditionsView';
 import { chronicleHtml, chronicleText, entryText, shareFile, shareText } from './share';
 import MapView from './MapView';
-import { Toast, SettingsView, HelpView, LibraryView, ArtChange, FilterView, HeroSheet, SlotsModal } from './Panels';
+import { markNews, newsSeen } from './news';
+import { Toast, SettingsView, HelpView, NewsView, LibraryView, ArtChange, FilterView, HeroSheet, SlotsModal } from './Panels';
 import './look.css';
 
 const SKINS = {
@@ -56,6 +57,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
   const [relPage, setRelPage] = useState(0);
   const [pad, setPad] = useState(null);
   const [panel, setPanel] = useState(null);
+  const [news, setNews] = useState(() => !newsSeen());
   const [handyPage, setHandyPage] = useState('note');  // Podręczne pamiętają ostatnią stronę
   const [edit, setEdit] = useState(null);
   const [toast, setToastRaw] = useState(null);
@@ -248,7 +250,7 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
     navTo: n => setTab(n === 'equipment' || n === 'world' ? (n === 'world' ? 'world-all' : 'equipment') : n),
     total: all.length, query: q, setQuery: x => { setQuery(o => ({ ...o, [kind]: x })); setStart(null); }, filterCount: fl.length, openFilter: () => setPanel('filter'),
     pick: id => pick(kind, id), selId: entry?.id, add: () => openNew(kind), go, use: spend, usesLeft: (k, e) => usesLeft(k, e, char),
-    open: name => setPanel(name), rest: setRest, artHero: () => setPanel({ art: true, kind: 'char' }),
+    news, open: name => setPanel(name), rest: setRest, artHero: () => setPanel({ art: true, kind: 'char' }),
     coins: ['gold', 'silver', 'copper'].map(k => ({ key: k, n: parseInt(coins[k]) || 0, label: X[k], edit: e => openPad(e, { title: X.coins[k], mode: 'delta', value: parseInt(coins[k]) || 0, max: 999999, onSet: n => setChar(c => ({ ...c, coins: { ...c.coins, [k]: n } })) }) })),
     equippedN: data.inventory.filter(i => i.equipped).length,
     relCounts: ['ally', 'hostile', 'neutral', 'unknown', 'dead'].map(r => [r, data.npcs.filter(n => (T.REL_LABELS[n.relation] ? n.relation : 'unknown') === r).length]),
@@ -274,7 +276,8 @@ export default function LookApp({ lang, data, setters, tab, setTab, openEntity, 
       {panel === 'handy' && <Handy T={T} X={X} lang={lang} pid={pid} data={data} matcher={matcher} hero={hero} rolls={rolls} roller={roller} fight={fight} setFight={setFight} onFight={() => setCombat(true)} onShare={s => { close(); share(shareText(nameOf(s), entryText(s, X, lang))); }} page={handyPage} setPage={setHandyPage} onNote={saveNote} onClose={close}
         onNew={(k, name) => { close(); setTab(k); openNew(k, name); }} onOpen={(k, e) => { close(); go(k, e.name ?? e.title, e.id); }}/>}
       {panel === 'map' && <MapView T={T} X={X} data={data} matcher={matcher} onClose={close} onOpen={(k, e) => { close(); go(k, e.name, e.id); }}/>}
-      {panel === 'help' && <HelpView X={X} nav={nav} onClose={close}/>}
+      {panel === 'help' && <HelpView X={X} nav={nav} fresh={news} onNews={() => setPanel('news')} onClose={close}/>}
+      {panel === 'news' && <NewsView X={X} onSeen={() => { markNews(); setNews(false); }} onGo={(to, page) => { if (page) setHandyPage(page); setPanel(to); }} onClose={close}/>}
       {panel === 'filter' && kind && list && <FilterView X={X} lang={lang} groups={filterGroups(kind, all, T, X)} value={fl} count={list.shown} onChange={f => setFilters(o => ({ ...o, [kind]: f }))} onClose={close}/>}
       {panel === 'sheet' && <HeroSheet T={T} X={X} char={char} onClose={close} onEdit={openSheet} onDetails={() => setPanel('details')} onArt={() => setPanel({ art: true, kind: 'char' })}/>}
       {panel === 'details' && <HeroDetailsModal T={T} char={char} setChar={fn => setChar(c => keepArt('char', c, typeof fn === 'function' ? fn(c) : fn))} onClose={() => setPanel('sheet')}/>}

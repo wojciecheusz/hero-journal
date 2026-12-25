@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Portal, Modal } from '../shared/Overlay';
 import { useEscape } from '../hooks/useEscape';
 import Icon from '../shared/icons';
@@ -82,12 +82,24 @@ export function SettingsView({ T, X, lang, look, setLook, hero, api, onClose }) 
   );
 }
 
-export function HelpView({ X, nav, onClose }) {
+/* Każda nowość ma przycisk, który od razu ją otwiera */
+export function NewsView({ X, onSeen, onGo, onClose }) {
+  const seen = useRef(onSeen);
+  useEffect(() => { seen.current(); }, []);
+  return (
+    <Sheet title={X.news.title} onClose={onClose} X={X} className="side">
+      <ul className="lk-news">{X.news.list.map(([t, d, to, page]) => <li key={t}><div><b>{t}</b><p>{d}</p></div>{to && <button className="lk-btn" onClick={() => onGo(to, page)} aria-label={`${X.news.show}: ${t}`}>{X.news.show}</button>}</li>)}</ul>
+    </Sheet>
+  );
+}
+
+export function HelpView({ X, nav, fresh, onNews, onClose }) {
   const [cur, setCur] = useState(nav);
   const [pick, setPick] = useState(false);
   const items = [...X.help[cur], ...X.help.common];
   return (
     <Sheet title={X.help.title(X.nav[cur])} onClose={onClose} X={X} className="side">
+      <button className={`lk-btn block${fresh ? ' main' : ''}`} onClick={onNews}>{X.news.title}</button>
       <ol className="lk-help">{items.map(([t, d], i) => <li key={t}><i>{i + 1}</i><div><b>{t}</b><p>{d}</p></div></li>)}</ol>
       {pick ? <div className="lk-opts center">{Object.entries(X.nav).map(([k, l]) => <button key={k} className={k === cur ? 'on' : ''} onClick={() => { setCur(k); setPick(false); }}>{l}</button>)}</div>
         : <button className="lk-btn block" onClick={() => setPick(true)}>{X.help.others}</button>}
